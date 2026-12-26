@@ -243,6 +243,56 @@
       .image-resize-handle { display:none !important; }
     }
 
+    html { scrollbar-gutter:stable; }
+    #week-label { display:inline-flex; justify-content:center; align-items:center; width:136px; min-width:136px; flex:0 0 136px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .block-drag-ghost.will-delete { background:#a63636; }
+    .time-dial { width:44px; height:96px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(#e7ecea,#fff 30%,#fff 70%,#e7ecea); border:1px solid #d3ded9; border-radius:10px; font-variant-numeric:tabular-nums; user-select:none; touch-action:none; cursor:ns-resize; }
+    .time-dial:focus { outline:2px solid #0071e3; outline-offset:2px; }
+    .time-dial button { height:16px; line-height:14px; width:100%; font-size:11px; color:#42675d; }
+    .dial-neighbor { font-size:10px; line-height:12px; color:#8b9c96; }
+    .dial-value { font-size:19px; font-weight:700; line-height:24px; border-block:1px solid #dce5e0; width:100%; text-align:center; background:#fff9; }
+    .dial-colon { font-size:20px; font-weight:bold; padding:0 3px; }
+    .workspace-modal { position:fixed; inset:0; z-index:60; background:#14221ecc; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .workspace-modal.hidden { display:none; }
+    .workspace-window { width:min(1480px,96vw); height:94vh; border-radius:16px; background:#f0f2f2; display:flex; flex-direction:column; min-height:0; overflow:hidden; box-shadow:0 18px 80px #0005; }
+    .workspace-titlebar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:12px 18px; background:white; border-bottom:1px solid #dae2df; font-size:13px; flex:none; }
+    .workspace-window button,.ribbon-upload,.ribbon-popover>summary { padding:6px 10px; border:1px solid #d4deda; border-radius:7px; background:white; font-size:12px; cursor:pointer; white-space:nowrap; }
+    .workspace-window button:hover,.ribbon-upload:hover { background:#edf3f0; }
+    .workspace-window button:disabled { opacity:.4; cursor:default; }
+    .workspace-window .primary-action { background:#1e3932; border-color:#1e3932; color:white; }
+    .workspace-window select,.workspace-window input:not([type=file]):not([type=range]):not([type=checkbox]) { border:1px solid #d4deda; border-radius:6px; padding:5px 7px; background:white; font-size:12px; max-width:210px; }
+    .workspace-window input[type=number] { width:64px; }
+    .ribbon-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+    .ribbon-group label { display:flex; align-items:center; gap:5px; font-size:12px; }
+    .template-ribbon { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 16px; background:white; border-bottom:1px solid #d4deda; z-index:20; flex:none; }
+    .template-ribbon>.ribbon-group { border-right:1px solid #e3e8e6; padding-right:10px; }
+    .image-tools { border:0; padding:0; margin:0; min-width:0; }
+    .image-tools:disabled { opacity:.4; }
+    .image-tools:disabled summary { pointer-events:none; }
+    .ribbon-popover { position:relative; font-size:12px; }
+    .ribbon-popover>summary { list-style:none; }
+    .ribbon-panel { position:absolute; top:calc(100% + 8px); left:0; width:270px; background:white; box-shadow:0 8px 30px #0003; border:1px solid #d4deda; border-radius:10px; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; z-index:25; }
+    .ribbon-panel label { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+    .ribbon-panel p { grid-column:1/-1; }
+    .template-statusbar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 16px; font-size:11px; color:#51635c; flex:none; }
+    .template-statusbar .fit-ok,.template-statusbar .fit-error { padding:4px 8px; border-radius:5px; }
+    .template-canvas-viewport { flex:1 1 0; min-height:0; overflow:auto; padding:24px; background:#dce1df; }
+    #template-stage { position:relative; margin:0 auto; }
+    #template-page { transform-origin:top left; position:absolute; top:0; left:0; }
+    .page-spacer { flex:0 0 auto; }
+    .page-art { position:absolute; inset:0; z-index:10; pointer-events:none; }
+    .page-art .design-image { pointer-events:auto; }
+    .page-art .image-selected { z-index:auto; outline:2px solid #0071e3; }
+    .design-editing .page-art { border:1px solid #dce3e0; }
+    .image-resize-handle { width:9px; height:9px; background:white; border:1px solid #0071e3; border-radius:1px; bottom:auto; right:auto; }
+    .handle-nw { left:-5px; top:-5px; cursor:nwse-resize; }.handle-n { left:calc(50% - 4px); top:-5px; cursor:ns-resize; }.handle-ne { right:-5px; top:-5px; cursor:nesw-resize; }
+    .handle-e { right:-5px; top:calc(50% - 4px); cursor:ew-resize; }.handle-se { right:-5px; bottom:-5px; cursor:nwse-resize; }.handle-s { left:calc(50% - 4px); bottom:-5px; cursor:ns-resize; }
+    .handle-sw { left:-5px; bottom:-5px; cursor:nesw-resize; }.handle-w { left:-5px; top:calc(50% - 4px); cursor:ew-resize; }
+    .preview-window .preview-scroll { flex:1 1 auto; max-height:none; padding:24px; }
+    .preview-window #a4-preview-sheet { margin:0 auto; }
+    .preview-window .fit-status { margin:8px 18px; }
+    #template-zoom { width:90px; }
+
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -271,6 +321,7 @@
       <div class="flex items-center gap-2">
         <select id="profile-select" onchange="switchProfile(this.value)" class="text-xs bg-white border border-[#E5E5EA] rounded-full px-3 py-1.5 font-medium"></select>
         <button onclick="openProfileModal('edit')" class="text-xs px-3 py-1.5 rounded-full border border-[#E5E5EA] bg-white hover:bg-[#F5F5F7]">学級設定</button>
+        <button onclick="openTemplateEditor()" class="text-xs px-3 py-1.5 rounded-full border border-[#E5E5EA] bg-white">テンプレート</button>
         <button onclick="openPrintPreviewModal()" class="text-xs px-4 py-1.5 rounded-full bg-[#1E3932] text-white font-semibold hover:bg-[#2A4D3E]">印刷 / PDF</button>
       </div>
     </div>
@@ -534,47 +585,35 @@
     </div>
   </div>
 
-  <!-- A4 印刷プレビューモーダル -->
-  <div id="print-preview-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex-col items-center p-4 overflow-auto">
-    <div class="w-full flex items-center justify-between bg-white rounded-full px-4 py-2 mb-3 shadow">
-      <span id="preview-meta-label" class="text-xs font-bold"></span>
-      <div class="flex gap-2"><button id="print-confirm-button" onclick="printFromModal()" class="px-4 py-2 rounded-full bg-[#1E3932] text-white text-xs">印刷 / PDF保存</button><button onclick="closePrintPreviewModal()" class="px-4 py-2 text-xs">閉じる</button></div>
-    </div>
-    <div id="print-fit-status" role="status" aria-live="polite"></div>
-    <div class="print-workspace">
-      <aside class="design-controls">
-        <h3>先生ごとの印刷デザイン</h3>
-        <p>画像は上下のエリアに配置します。時間割と重ならず、先生ごとに自動保存されます。</p>
-        <label>用紙の向き<select id="design-orientation" onchange="updatePrintDesign('orientation',this.value)"><option value="landscape">A4 横</option><option value="portrait">A4 縦</option></select></label>
-        <label>文字の種類<select id="design-font" onchange="updatePrintDesign('fontFamily',this.value)"><option value="gothic">ゴシック</option><option value="maru">丸ゴシック</option><option value="mincho">明朝</option></select></label>
-        <label>基本文字サイズ<input id="design-font-size" type="number" min="10" max="18" onchange="updatePrintDesign('fontSize',this.value)"></label>
-        <label>上の画像エリア mm<input id="design-header-size" type="number" min="0" max="55" onchange="updatePrintDesign('headerMm',this.value)"></label>
-        <label>下の画像エリア mm<input id="design-footer-size" type="number" min="0" max="55" onchange="updatePrintDesign('footerMm',this.value)"></label>
-        <hr>
-        <label class="design-upload">＋ 画像を追加<input id="design-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange="addDesignImages(this.files)" class="hidden"></label>
-        <p>この画面で Ctrl / ⌘ + V でも画像を貼り付けできます。PNG / JPEG / WebP / GIF、最大8枚。</p>
-        <label>編集する画像<select id="design-image-list" onchange="selectDesignImage(this.value)"></select></label>
-        <div id="design-image-properties" hidden>
-          <label>配置エリア<select id="image-zone" onchange="updateDesignImage('zone',this.value)"><option value="header">上</option><option value="footer">下</option></select></label>
-          <label>左から mm<input id="image-x" type="number" step="0.5" min="0" onchange="updateDesignImage('x',this.value)"></label>
-          <label>上から mm<input id="image-y" type="number" step="0.5" min="0" onchange="updateDesignImage('y',this.value)"></label>
-          <label>幅 mm<input id="image-width" type="number" step="0.5" min="2" onchange="updateDesignImage('width',this.value)"></label>
-          <label>高さ mm<input id="image-height" type="number" step="0.5" min="2" onchange="updateDesignImage('height',this.value)"></label>
-          <label>縦横比を固定<input id="image-ratio" type="checkbox" onchange="updateDesignImage('lockRatio',this.checked)"></label>
-          <hr><h3>トリミング（切り取る割合 %）</h3>
-          <label>左<input id="crop-left" type="number" min="0" max="90" onchange="updateDesignImage('left',this.value)"></label>
-          <label>右<input id="crop-right" type="number" min="0" max="90" onchange="updateDesignImage('right',this.value)"></label>
-          <label>上<input id="crop-top" type="number" min="0" max="90" onchange="updateDesignImage('top',this.value)"></label>
-          <label>下<input id="crop-bottom" type="number" min="0" max="90" onchange="updateDesignImage('bottom',this.value)"></label>
-          <button onclick="resetImageCrop()">トリミングを戻す</button><button onclick="removeDesignImage()">画像を外す</button>
-          <div class="flex flex-wrap gap-1 mt-2"><button onclick="transformDesignImage('left')">左に90°</button><button onclick="transformDesignImage('right')">右に90°</button><button onclick="transformDesignImage('horizontal')">左右反転</button><button onclick="transformDesignImage('vertical')">上下反転</button></div>
-          <p>画像をドラッグして移動、右下で拡大縮小。選択後の矢印キーでも移動できます。</p>
-        </div>
-        <hr><button id="print-design-undo" onclick="undoPrintDesign()">元に戻す</button><button id="print-design-redo" onclick="undoPrintDesign(true)">やり直す</button>
-        <p>印刷設定はA4・倍率100%・余白なし・ヘッダーとフッターOFFを推奨します。</p>
-      </aside>
+  <!-- 印刷は確認に専念し、テンプレートは別の編集ウィンドウで作る -->
+  <div id="print-preview-modal" class="workspace-modal hidden" onclick="if(event.target===this)closePrintPreviewModal()">
+    <section class="workspace-window preview-window" role="dialog" aria-modal="true" aria-label="印刷プレビュー">
+      <header class="workspace-titlebar"><strong id="preview-meta-label"></strong><div class="ribbon-group"><label>テンプレート <select id="preview-template-choice" onchange="applyPrintTemplate(this.value)"></select></label><button onclick="openTemplateEditor()">テンプレートを編集</button><button id="print-confirm-button" class="primary-action" onclick="printFromModal()">印刷 / PDF保存</button><button onclick="closePrintPreviewModal()" aria-label="印刷プレビューを閉じる">✕</button></div></header>
+      <div id="print-fit-status" role="status" aria-live="polite"></div>
       <div class="preview-scroll"><div id="a4-preview-sheet" class="a4-sheet"></div></div>
-    </div>
+    </section>
+  </div>
+  <div id="template-editor-modal" class="workspace-modal hidden" onclick="if(event.target===this)closeTemplateEditor()">
+    <section class="workspace-window template-window" role="dialog" aria-modal="true" aria-label="印刷テンプレートの作成">
+      <header class="workspace-titlebar">
+        <strong>印刷テンプレート</strong>
+        <div class="ribbon-group"><label>保存済み <select id="template-library" onchange="loadPrintTemplate(this.value)"></select></label><button onclick="newPrintTemplate()">＋ 新規</button><input id="template-name" aria-label="テンプレート名" maxlength="60" placeholder="テンプレート名" onchange="namePrintTemplate(this.value)"><button onclick="savePrintTemplate()">保存</button><button onclick="savePrintTemplate(true)">別名で保存</button><button class="primary-action" onclick="savePrintTemplate(false,true)">保存して印刷へ</button><button onclick="closeTemplateEditor()" aria-label="テンプレート編集を閉じる">✕</button></div>
+      </header>
+      <div class="template-ribbon">
+        <div class="ribbon-group"><label>用紙 <select id="design-orientation" onchange="updatePrintDesign('orientation',this.value)"><option value="landscape">A4 横</option><option value="portrait">A4 縦</option></select></label><select id="design-font" aria-label="文字の種類" onchange="updatePrintDesign('fontFamily',this.value)"><option value="gothic">ゴシック</option><option value="maru">丸ゴシック</option><option value="mincho">明朝</option></select><input id="design-font-size" aria-label="基本文字サイズ" type="number" min="10" max="18" onchange="updatePrintDesign('fontSize',this.value)"></div>
+        <div class="ribbon-group"><label class="ribbon-upload">＋ 画像<input id="design-image-file" type="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange="addDesignImages(this.files)"></label><select id="design-image-list" aria-label="編集する画像" onchange="selectDesignImage(this.value)"></select></div>
+        <fieldset id="design-image-properties" class="ribbon-group image-tools" disabled>
+          <details class="ribbon-popover"><summary>位置・サイズ</summary><div class="ribbon-panel"><label>左 mm<input id="image-x" type="number" step="0.5" min="0" onchange="updateDesignImage('x',this.value)"></label><label>上 mm<input id="image-y" type="number" step="0.5" min="0" onchange="updateDesignImage('y',this.value)"></label><label>幅 mm<input id="image-width" type="number" step="0.5" min="2" onchange="updateDesignImage('width',this.value)"></label><label>高さ mm<input id="image-height" type="number" step="0.5" min="2" onchange="updateDesignImage('height',this.value)"></label><label>縦横比固定<input id="image-ratio" type="checkbox" onchange="updateDesignImage('lockRatio',this.checked)"></label></div></details>
+          <details class="ribbon-popover"><summary>トリミング</summary><div class="ribbon-panel"><label>左 %<input id="crop-left" type="number" min="0" max="90" onchange="updateDesignImage('left',this.value)"></label><label>右 %<input id="crop-right" type="number" min="0" max="90" onchange="updateDesignImage('right',this.value)"></label><label>上 %<input id="crop-top" type="number" min="0" max="90" onchange="updateDesignImage('top',this.value)"></label><label>下 %<input id="crop-bottom" type="number" min="0" max="90" onchange="updateDesignImage('bottom',this.value)"></label><button onclick="resetImageCrop()">切り取りを戻す</button></div></details>
+          <details class="ribbon-popover"><summary>回転・配置</summary><div class="ribbon-panel"><button onclick="transformDesignImage('left')">左に90°</button><button onclick="transformDesignImage('right')">右に90°</button><button onclick="transformDesignImage('horizontal')">左右反転</button><button onclick="transformDesignImage('vertical')">上下反転</button><button onclick="arrangeDesignImage('front')">最前面へ</button><button onclick="arrangeDesignImage('back')">画像の背面へ</button></div></details>
+          <button onclick="removeDesignImage()" title="Deleteキーでも外せます">画像を外す</button>
+        </fieldset>
+        <details class="ribbon-popover"><summary>表の余白</summary><div class="ribbon-panel"><label>上 mm<input id="design-header-size" type="number" min="0" max="80" onchange="updatePrintDesign('headerMm',this.value)"></label><label>下 mm<input id="design-footer-size" type="number" min="0" max="80" onchange="updatePrintDesign('footerMm',this.value)"></label><p>画像は表の上にも自由に重ねられます。</p></div></details>
+        <div class="ribbon-group"><button id="print-design-undo" onclick="undoPrintDesign()">↶ 元に戻す</button><button id="print-design-redo" onclick="undoPrintDesign(true)">↷</button><button onclick="setTemplateZoom('fit')">フィット</button><input id="template-zoom" type="range" min="20" max="150" value="75" aria-label="テンプレート表示倍率" oninput="setTemplateZoom(this.value)"><span id="template-zoom-label"></span></div>
+      </div>
+      <div class="template-statusbar"><span id="template-fit-status" role="status"></span><span>画像をドラッグ・8方向で拡縮 ／ Ctrl・⌘＋Vで貼り付け ／ 外側クリックで閉じる（下書き保持）</span></div>
+      <div id="template-canvas-viewport" class="template-canvas-viewport"><div id="template-stage"><div id="template-page" class="a4-sheet" tabindex="0" aria-label="テンプレートのページ" onpointerdown="templateCanvasPointer(event)"></div></div></div>
+    </section>
   </div>
 
   <div id="list-edit-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
@@ -670,6 +709,9 @@
     let hoverTimer = null;
     let selectedDesignImage = null;
     let designGesture = null;
+    let templateDraft = null;
+    let templateZoomMode = 'fit';
+    let templateZoom = 1;
     let designHistory = [];
     let designRedo = [];
     let blockPointer = null;
@@ -905,6 +947,7 @@
     }
 
     function switchProfile(id) {
+      if(anyWorkspaceModalOpen()){document.getElementById('profile-select').value=getActiveProfile().id;return;}
       if (id === '__new__') { document.getElementById('profile-select').value = getActiveProfile().id; openProfileModal('new'); return; }
       state.activeProfileId = id;
       const p = getActiveProfile();
@@ -1234,7 +1277,7 @@
     function handleCellDragOver(e) {
       const el=e.currentTarget;el.classList.remove('drag-over-cell','drag-over-shift');
       if(!dragPayload||slotKind(getActiveProfile(),el.dataset.date,el.dataset.slot)!==dragPayload.kind){if(e.dataTransfer)e.dataTransfer.dropEffect='none';return;}
-      e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=dragPayload.source==='palette'||dragPayload.isCopy?'copy':'move';
+      e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=dragPayload.source==='palette'||e.ctrlKey||e.metaKey?'copy':'move';
       el.classList.add(e.shiftKey&&dragPayload.kind==='subject'?'drag-over-shift':'drag-over-cell');
     }
 
@@ -1245,29 +1288,49 @@
     function handleCellDrop(e,targetDate,targetSlot,targetSub) {
       e.preventDefault();e.stopPropagation();e.currentTarget.classList.remove('drag-over-cell','drag-over-shift');
       const payload=dragPayload;dragPayload=null;if(!payload)return;
-      const p=getActiveProfile();
-      if(slotKind(p,targetDate,targetSlot)!==payload.kind){showToast('教科は授業の行、日課は朝・給食の行、持ち物は持ち物の行へ置いてください');return;}
-      const sameEntry=payload.dateISO===targetDate&&payload.slotId===targetSlot;
-      if(sameEntry&&(payload.source==='list'||payload.subKey===targetSub||e.shiftKey))return;
+      const p=getActiveProfile(),copy=!!(e.ctrlKey||e.metaKey),same=payload.dateISO===targetDate&&payload.slotId===targetSlot;
+      if(slotKind(p,targetDate,targetSlot)!==payload.kind){showToast('教科は授業、日課は朝・給食、持ち物は持ち物の行へ置いてください');return;}
       if(payload.kind!=='subject'){
+        if(same)return;
         const list=getList(p,targetDate,targetSlot);if(list.includes(payload.name)){showToast('同じ名前は1つまでです');return;}
         pushHistory();list.push(payload.name);
-        if(payload.source==='list'&&!payload.isCopy){const source=getList(p,payload.dateISO,payload.slotId);const index=source.indexOf(payload.name);if(index>=0)source.splice(index,1);}
+        if(payload.source==='list'&&!copy){const source=getList(p,payload.dateISO,payload.slotId),index=source.indexOf(payload.name);if(index>=0)source.splice(index,1);}
       }else{
-        const target=getSlotEntry(p,p.currentWeekMonday,targetDate,targetSlot);pushHistory();
-        if(p.type==='multi'&&e.shiftKey){const mode=p.shiftDropMode||'toggle';target.isSplit=mode==='merge'?false:mode==='split'?true:!target.isSplit;}
-        const key=targetSub==='merged'?String(p.grades[0]):targetSub;
-        const previous=JSON.parse(JSON.stringify((target.isSplit?target.sub[key]:target.merged)||{}));
+        if(same&&payload.subKey===targetSub&&!e.shiftKey)return;
+        const target=getSlotEntry(p,p.currentWeekMonday,targetDate,targetSlot);
         const data=payload.source==='palette'?{subjectName:payload.name,topic:'',item:'',note:''}:payload.data;
-        if(target.isSplit)target.sub[key]=JSON.parse(JSON.stringify(data));else target.merged=JSON.parse(JSON.stringify(data));
-        if(payload.source==='cell'&&!payload.isCopy){
-          const source=getSlotEntry(p,p.currentWeekMonday,payload.dateISO,payload.slotId);
-          if(source.isSplit){if(previous.subjectName)source.sub[payload.subKey]=previous;else delete source.sub[payload.subKey];}
-          else source.merged=previous.subjectName?previous:{};
-          if(!previous.subjectName&&!sameEntry)resetEntryToDefaultSplit(p,source);
+        let key=targetSub==='merged'?String(p.grades[0]):targetSub;
+        if(targetSub==='merged'&&Number.isFinite(e.clientX)&&e.currentTarget.getBoundingClientRect){const rect=e.currentTarget.getBoundingClientRect();key=String(p.grades[Math.max(0,Math.min(p.grades.length-1,Math.floor((e.clientX-rect.left)/rect.width*p.grades.length))) ]);}
+        const previous=cloneData((target.isSplit?target.sub[key]:target.merged)||{});
+        let desired=target.isSplit;
+        if(p.type==='multi'){
+          if(copy&&payload.source==='cell')desired=e.shiftKey?!payload.wasSplit:payload.wasSplit;
+          else if(e.shiftKey){const mode=same?'toggle':p.shiftDropMode||'toggle';desired=mode==='merge'?false:mode==='split'?true:!target.isSplit;}
+        }else desired=false;
+        pushHistory();
+        const shapeChanged=desired!==target.isSplit;
+        changeEntryShape(target,desired,shapeChanged&&desired?(target.merged||{}):data,p.grades);
+        if(same&&shapeChanged){
+          // 結合・分割だけを行い、同一entryを移動元として空にしない。
+          if(!desired)target.merged=cloneData(data);
+          else if(copy)target.sub=Object.fromEntries(p.grades.map(g=>[String(g),cloneData(data)]));
+        }else{
+          if(desired){
+            if(copy&&e.shiftKey&&payload.wasSplit===false)target.sub=Object.fromEntries(p.grades.map(g=>[String(g),cloneData(data)]));
+            else target.sub[key]=cloneData(data);
+          }else{target.merged=cloneData(data);target.mergeSnapshot=cloneData(data);target.splitBackup=Object.fromEntries(p.grades.map(g=>[String(g),cloneData(data)]));}
+          if(payload.source==='cell'&&!copy&&!same){
+            const source=getSlotEntry(p,p.currentWeekMonday,payload.dateISO,payload.slotId);
+            if(source.isSplit){if(previous.subjectName)source.sub[payload.subKey]=previous;else delete source.sub[payload.subKey];}
+            else source.merged=previous.subjectName?previous:{};
+            if(!previous.subjectName&&!Object.values(source.sub||{}).some(c=>c?.subjectName))resetEntryToDefaultSplit(p,source);
+          }else if(payload.source==='cell'&&!copy&&same&&!shapeChanged){
+            // 同じコマの左右を入れ替える。
+            if(previous.subjectName)target.sub[payload.subKey]=previous;else delete target.sub[payload.subKey];
+          }
         }
       }
-      saveStateToStorage();renderEditorView();renderPalette();
+      clearCellSelection();saveStateToStorage();renderEditorView();renderPalette();
     }
 
     function openCellModal(dateISO, slotId, subKey) {
@@ -1346,17 +1409,8 @@
     }
 
     function clearCellFromModal() {
-      if (!modalEditContext) return;
-      const p = getActiveProfile();
-      const entry = getSlotEntry(p, p.currentWeekMonday, modalEditContext.dateISO, modalEditContext.slotId);
-      pushHistory();
-      if (entry.isSplit) delete entry.sub[modalEditContext.subKey];
-      else entry.merged = {};
-      resetEntryToDefaultSplit(p, entry);
-      saveStateToStorage();
-      closeCellModalDirect();
-      renderEditorView();
-      renderPalette();
+      if(!modalEditContext)return;
+      removeTimetableBlock({source:'cell',...modalEditContext});closeCellModalDirect();
     }
 
     function openConfirmModal() {
@@ -1422,6 +1476,7 @@
         const base = JSON.parse(JSON.stringify(getActiveProfile()));
         base.id = `prof-${Date.now()}`;
         base.printDesign = undefined;
+        delete base.printTemplates;delete base.printTemplateDraft;delete base.activePrintTemplateId;
         base.weeks = {};
         base.className = className;
         base.teacher = teacher;
@@ -1752,9 +1807,9 @@
     }
 
     function openPrintPreviewModal() {
-      selectedDesignImage=null;designHistory=[];designRedo=[];const modal=document.getElementById('print-preview-modal');modal.classList.remove('hidden');modal.classList.add('flex');
-      renderDesignControls();refreshPrintPreview();
-      document.fonts?.ready.then(()=>{if(!modal.classList.contains('hidden'))refreshPrintPreview();});
+      selectedDesignImage=null;const modal=document.getElementById('print-preview-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      const p=getActiveProfile();document.getElementById('preview-template-choice').innerHTML='<option value="">現在のデザイン</option>'+(p.printTemplates||[]).map(t=>`<option value="${t.id}" ${p.activePrintTemplateId===t.id?'selected':''}>${escapeHtml(t.name)}</option>`).join('');
+      refreshPrintPreview();document.getElementById('preview-template-choice').focus?.();document.fonts?.ready.then(()=>{if(!modal.classList.contains('hidden'))refreshPrintPreview();});
     }
 
     function closePrintPreviewModal() {
@@ -1812,8 +1867,14 @@
         if(e.key==='Enter'){e.preventDefault();resolveConfirm('save');}
         if(e.key==='Escape'){e.preventDefault();resolveConfirm('cancel');}return;
       }
-      const editing=e.target.isContentEditable || e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]');
-      const modalOpen=['cell-modal','profile-modal','holiday-modal','print-preview-modal','list-edit-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+      const editing=e.target.isContentEditable || e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="spinbutton"]');
+      const modalOpen=anyWorkspaceModalOpen();
+      if(modalOpen&&templateDraft&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();document.activeElement?.blur();savePrintTemplate();return;}
+      if(modalOpen&&templateDraft&&!editing){
+        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoPrintDesign(e.shiftKey);return;}
+        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();undoPrintDesign(true);return;}
+        if(e.key==='Escape'){e.preventDefault();if(selectedDesignImage){selectedDesignImage=null;renderDesignControls();refreshPrintPreview();}else closeTemplateEditor();return;}
+      }
       if(modalOpen){if(e.key==='Escape'&&!editing){if(!document.getElementById('cell-modal').classList.contains('hidden'))requestCloseCellModal();else if(!document.getElementById('list-edit-modal').classList.contains('hidden'))closeListEditor();}return;}
       if(editing)return;
       const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
@@ -1827,7 +1888,7 @@
       const p=getActiveProfile();if(slotKind(p,selectedCell.dateISO,selectedCell.slotId)!=='subject')return;
       const entry=getSlotEntry(p,p.currentWeekMonday,selectedCell.dateISO,selectedCell.slotId);
       if(e.key==='Delete'||e.key==='Backspace'){
-        e.preventDefault();pushHistory();if(entry.isSplit)delete entry.sub[selectedCell.subKey];else entry.merged={};resetEntryToDefaultSplit(p,entry);saveStateToStorage();renderEditorView();renderPalette();return;
+        e.preventDefault();removeTimetableBlock({source:'cell',...selectedCell});return;
       }
       if(mod&&(key==='c'||key==='x')){
         const data=entry.isSplit?entry.sub[selectedCell.subKey]:entry.merged;if(!data?.subjectName)return;
@@ -1850,33 +1911,34 @@
     }
 
     function moveBlockPointer(e) {
-      const g=blockPointer;if(!g||e.pointerId!==g.pointer)return;
-      g.clientY=e.clientY;
+      const g=blockPointer;if(!g||e.pointerId!==g.pointer)return;g.clientY=e.clientY;
       if(!g.active){
         if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;
-        const fake={stopPropagation(){},preventDefault(){},ctrlKey:g.copy,dataTransfer:{setData(){}}};
+        const fake={stopPropagation(){},preventDefault(){},ctrlKey:e.ctrlKey,metaKey:e.metaKey,dataTransfer:{setData(){}}};
         if(g.source.dataset.paletteKind)handlePaletteDragStart(fake,g.source.dataset.paletteName,g.source.dataset.paletteColor,g.source.dataset.paletteKind);
         else if(g.source.dataset.listIndex!==undefined){const cell=g.source.closest('[data-date]');handleListDragStart(fake,cell.dataset.date,cell.dataset.slot,Number(g.source.dataset.listIndex));}
         else handleCellDragStart(fake,g.source.dataset.date,g.source.dataset.slot,g.source.dataset.sub);
         if(!dragPayload)return;
-        g.active=true;g.ghost=document.createElement('div');g.ghost.className='block-drag-ghost';g.ghost.textContent=dragPayload.name||dragPayload.data.subjectName;document.body.appendChild(g.ghost);
+        g.active=true;g.ghost=document.createElement('div');g.ghost.className='block-drag-ghost';document.body.appendChild(g.ghost);
         const autoScroll=()=>{if(blockPointer!==g||!g.active)return;if(g.clientY<65)window.scrollBy(0,-14);else if(g.clientY>window.innerHeight-55)window.scrollBy(0,14);requestAnimationFrame(autoScroll);};requestAnimationFrame(autoScroll);
       }
       e.preventDefault();g.ghost.style.left=e.clientX+12+'px';g.ghost.style.top=e.clientY+12+'px';
-      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-date][data-slot][data-sub]');
+      const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       if(g.target&&g.target!==target)g.target.classList.remove('drag-over-cell','drag-over-shift');g.target=target;
-      if(target)handleCellDragOver({preventDefault(){},currentTarget:target,shiftKey:e.shiftKey,dataTransfer:{}});
+      const copy=e.ctrlKey||e.metaKey,outside=!hit?.closest('#timetable-table'),name=dragPayload.name||dragPayload.data.subjectName;
+      g.ghost.textContent=`${outside&&dragPayload.source!=='palette'&&!copy?'削除：':copy?'＋ コピー：':''}${name}${e.shiftKey&&dragPayload.kind==='subject'?'（結合 / 分割）':''}`;
+      g.ghost.classList.toggle('will-delete',outside&&dragPayload.source!=='palette'&&!copy);
+      if(target)handleCellDragOver({preventDefault(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,dataTransfer:{}});
     }
 
     function endBlockPointer(e,cancel=false) {
       const g=blockPointer;if(!g||e.pointerId!==g.pointer)return;blockPointer=null;
-      g.source.releasePointerCapture(e.pointerId);
-      if(!g.active)return;
-      e.preventDefault();g.ghost?.remove();suppressBlockClick=true;
-      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-date][data-slot][data-sub]');
+      if(g.source.hasPointerCapture(e.pointerId))g.source.releasePointerCapture(e.pointerId);
+      if(!g.active)return;e.preventDefault();g.ghost?.remove();suppressBlockClick=true;
+      const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       g.target?.classList.remove('drag-over-cell','drag-over-shift');
-      if(target&&!cancel)handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:target,shiftKey:e.shiftKey},target.dataset.date,target.dataset.slot,target.dataset.sub);
-      else dragPayload=null;
+      if(!cancel&&target)handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,clientX:e.clientX,clientY:e.clientY},target.dataset.date,target.dataset.slot,target.dataset.sub);
+      else{const payload=dragPayload;dragPayload=null;if(!cancel&&!hit?.closest('#timetable-table')&&!e.ctrlKey&&!e.metaKey)removeTimetableBlock(payload);}
       setTimeout(()=>{suppressBlockClick=false;},0);
     }
 
@@ -1981,10 +2043,9 @@
 
     function dismissalControls(date,value) {
       const [hour,minute]=/^\d{2}:\d{2}$/.test(value)?value.split(':').map(Number):[15,40];
-      const options=(max,selected)=>Array.from({length:max},(_,i)=>`<option value="${i}" ${i===selected?'selected':''}>${String(i).padStart(2,'0')}</option>`).join('');
-      return `<div class="dismissal-time"><select aria-label="${displayDate(date)} 下校時刻 時" onchange="setDismissalPart('${date}','hour',this.value)">${options(24,hour)}</select><span>:</span><select aria-label="${displayDate(date)} 下校時刻 分" onchange="setDismissalPart('${date}','minute',this.value)">${options(60,minute)}</select></div>`;
+      const dial=(part,n,max)=>`<div class="time-dial" role="spinbutton" tabindex="0" aria-label="${displayDate(date)} 下校時刻 ${part==='hour'?'時':'分'}" aria-valuemin="0" aria-valuemax="${max-1}" aria-valuenow="${n}" data-date="${date}" data-part="${part}" onkeydown="timeDialKey(event)"><button type="button" tabindex="-1" aria-label="${part==='hour'?'時':'分'}を増やす" onclick="stepTimeDial(this.parentElement,1)">▴</button><span class="dial-neighbor" data-previous>${String((n+max-1)%max).padStart(2,'0')}</span><span class="dial-value">${String(n).padStart(2,'0')}</span><span class="dial-neighbor" data-next>${String((n+1)%max).padStart(2,'0')}</span><button type="button" tabindex="-1" aria-label="${part==='hour'?'時':'分'}を減らす" onclick="stepTimeDial(this.parentElement,-1)">▾</button></div>`;
+      return `<div class="dismissal-time">${dial('hour',hour,24)}<span class="dial-colon">:</span>${dial('minute',minute,60)}</div>`;
     }
-
 
     function setDismissalPart(date,part,value) {
       const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday),pat=SCHEDULE_PATTERNS[week.patterns[date]||'normal6']||SCHEDULE_PATTERNS.normal6;
@@ -2007,8 +2068,14 @@
 
 
     function getPrintDesign(profile) {
-      if (!profile.printDesign) profile.printDesign={headerMm:0,footerMm:0,fontSize:13,fontFamily:'gothic',images:[]};
-      return profile.printDesign;
+      if(!profile.printDesign)profile.printDesign={version:2,headerMm:0,footerMm:0,fontSize:13,fontFamily:'gothic',images:[]};
+      const d=profile.printDesign;
+      if(d.version!==2){
+        const page=printPageSize(profile);
+        d.images.forEach(image=>{image.x+=8;image.y+=image.zone==='footer'?page.height-8-d.footerMm:8;image.zone='page';});
+        d.version=2;
+      }
+      return d;
     }
 
     function printPageSize(profile) {
@@ -2017,13 +2084,14 @@
 
     function designImageHTML(image,interactive) {
       const c=image.crop||{left:0,right:0,top:0,bottom:0},width=100-c.left-c.right,height=100-c.top-c.bottom;
-      return `<div class="design-image ${interactive&&selectedDesignImage===image.id?'image-selected':''}" data-image-id="${image.id}" ${interactive?`tabindex="0" role="button" aria-label="${escapeHtml(image.name)}：ドラッグで移動、右下でサイズ変更" onpointerdown="startDesignGesture(event,'${image.id}')" onkeydown="designImageKey(event,'${image.id}')"`:''} style="left:${image.x}mm;top:${image.y}mm;width:${image.width}mm;height:${image.height}mm"><div class="image-crop-frame"><img alt="${escapeHtml(image.name)}" draggable="false" src="${image.src}" style="position:absolute;width:${10000/width}%;height:${10000/height}%;max-width:none;left:${-c.left/width*100}%;top:${-c.top/height*100}%"></div>${interactive?'<span class="image-resize-handle" aria-hidden="true"></span>':''}</div>`;
+      const handles=interactive?['nw','n','ne','e','se','s','sw','w'].map(handle=>`<span class="image-resize-handle handle-${handle}" data-handle="${handle}" aria-hidden="true"></span>`).join(''):'';
+      return `<div class="design-image ${interactive&&selectedDesignImage===image.id?'image-selected':''}" data-image-id="${image.id}" ${interactive?`tabindex="0" role="button" aria-label="${escapeHtml(image.name)}：ドラッグで移動、ハンドルでサイズ変更" onpointerdown="startDesignGesture(event,'${image.id}')" onkeydown="designImageKey(event,'${image.id}')"`:''} style="left:${image.x}mm;top:${image.y}mm;width:${image.width}mm;height:${image.height}mm"><div class="image-crop-frame"><img alt="${escapeHtml(image.name)}" draggable="false" src="${image.src}" style="position:absolute;width:${10000/width}%;height:${10000/height}%;max-width:none;left:${-c.left/width*100}%;top:${-c.top/height*100}%"></div>${handles}</div>`;
     }
 
     function fillPrintPage(sheet,interactive=false) {
-      const p=getActiveProfile(),d=getPrintDesign(p),week=ensureWeekData(p,p.currentWeekMonday);
+      const p=getDesignProfile(),d=getPrintDesign(p),week=ensureWeekData(p,p.currentWeekMonday);
       sheet.className=`a4-sheet ${p.printOrientation==='portrait'?'is-portrait':'is-landscape'} ${interactive?'design-editing':''}`;
-      sheet.innerHTML=`<div class="design-band" data-zone="header" style="height:${d.headerMm}mm">${d.images.filter(i=>i.zone==='header').map(i=>designImageHTML(i,interactive)).join('')}</div><div class="print-body"><div class="print-content ${d.fontFamily==='mincho'?'font-mincho':d.fontFamily==='maru'?'font-maru':'font-gothic'}" style="font-size:${d.fontSize}px">${buildPrintSheetHTML(p,week,getVisibleDates(p,p.currentWeekMonday))}</div></div><div class="design-band" data-zone="footer" style="height:${d.footerMm}mm">${d.images.filter(i=>i.zone==='footer').map(i=>designImageHTML(i,interactive)).join('')}</div>`;
+      sheet.innerHTML=`<div class="page-spacer" style="height:${d.headerMm}mm"></div><div class="print-body"><div class="print-content ${d.fontFamily==='mincho'?'font-mincho':d.fontFamily==='maru'?'font-maru':'font-gothic'}" style="font-size:${d.fontSize}px">${buildPrintSheetHTML(p,week,getVisibleDates(p,p.currentWeekMonday))}</div></div><div class="page-spacer" style="height:${d.footerMm}mm"></div><div class="page-art">${d.images.map(i=>designImageHTML(i,interactive)).join('')}</div>`;
       return fitPrintPage(sheet);
     }
 
@@ -2033,56 +2101,59 @@
       content.style.transform='none';content.style.width=body.clientWidth+'px';
       const rows=[...content.querySelectorAll('[data-print-class]')];
       rows.forEach(row=>row.style.height='');
-      const height=Math.max(42,...rows.map(row=>row.getBoundingClientRect().height));
+      const height=Math.max(42,...rows.map(row=>row.offsetHeight));
       rows.forEach(row=>row.style.height=Math.ceil(height)+'px');
       const scale=Math.min(1,(body.clientHeight-2)/content.scrollHeight,(body.clientWidth-2)/content.scrollWidth);
       content.style.transform=`scale(${scale})`;
       const textSizes=[...content.querySelectorAll('*')].filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>parseFloat(getComputedStyle(el).fontSize));
-      const minFont=Math.min(getPrintDesign(getActiveProfile()).fontSize,...textSizes)*scale;
+      const minFont=Math.min(getPrintDesign(getDesignProfile()).fontSize,...textSizes)*scale;
       const ok=Number.isFinite(scale)&&scale>0&&minFont>=7;
       sheet.dataset.fitOk=String(ok);sheet.dataset.printScale=String(scale);
       return {ok,scale,minFont};
     }
 
     function refreshPrintPreview() {
-      const result=fillPrintPage(document.getElementById('a4-preview-sheet'),true);
-      document.getElementById('preview-meta-label').textContent=`${getActiveProfile().teacher}先生の印刷デザイン ／ A4 ${getActiveProfile().printOrientation==='portrait'?'縦':'横'}・1枚`;
-      const status=document.getElementById('print-fit-status');
-      status.textContent=result.ok?`A4 1枚に収まります（倍率 ${Math.floor(result.scale*100)}%）`:'文字量が多く、読みやすい大きさで1枚に収まりません。画像エリアを小さくするか、用紙の向き・表示項目・文章量を調整してください。';
+      if(templateDraft){
+        const result=fillPrintPage(document.getElementById('template-page'),true);applyTemplateZoom();
+        const status=document.getElementById('template-fit-status');status.textContent=result.ok?'A4 1枚・画像は表より前面です':'文字が小さくなりすぎます。表の余白・文字量・用紙方向を調整してください';
+        status.className=result.ok?'fit-ok':'fit-error';return;
+      }
+      const result=fillPrintPage(document.getElementById('a4-preview-sheet'),false),p=getActiveProfile();
+      document.getElementById('preview-meta-label').textContent=`${p.teacher}先生 ／ A4 ${p.printOrientation==='portrait'?'縦':'横'}・1枚`;
+      const status=document.getElementById('print-fit-status');status.textContent=result.ok?`A4 1枚（倍率 ${Math.floor(result.scale*100)}%）`:'文字が小さくなりすぎます。テンプレートや文章量を調整してください';
       status.className=result.ok?'fit-status fit-ok':'fit-status fit-error';document.getElementById('print-confirm-button').disabled=!result.ok;
     }
 
     function renderDesignControls() {
-      const p=getActiveProfile(),d=getPrintDesign(p),image=d.images.find(i=>i.id===selectedDesignImage);
-      document.getElementById('print-design-undo').disabled=!designHistory.length;
-      document.getElementById('print-design-redo').disabled=!designRedo.length;
-      document.getElementById('design-orientation').value=p.printOrientation||'landscape';
-      document.getElementById('design-font').value=d.fontFamily;
-      document.getElementById('design-font-size').value=d.fontSize;
-      document.getElementById('design-header-size').value=d.headerMm;
-      document.getElementById('design-footer-size').value=d.footerMm;
+      const p=getDesignProfile(),d=getPrintDesign(p),image=d.images.find(i=>i.id===selectedDesignImage),owner=getActiveProfile();
+      document.getElementById('print-design-undo').disabled=!designHistory.length;document.getElementById('print-design-redo').disabled=!designRedo.length;
+      document.getElementById('template-name').value=templateDraft?.name||'';
+      document.getElementById('template-library').innerHTML='<option value="">下書き / 新規</option>'+(owner.printTemplates||[]).map(t=>`<option value="${t.id}" ${t.id===templateDraft?.templateId?'selected':''}>${escapeHtml(t.name)}</option>`).join('');
+      document.getElementById('design-orientation').value=p.printOrientation||'landscape';document.getElementById('design-font').value=d.fontFamily;document.getElementById('design-font-size').value=d.fontSize;
+      document.getElementById('design-header-size').value=d.headerMm;document.getElementById('design-footer-size').value=d.footerMm;
       document.getElementById('design-image-list').innerHTML='<option value="">画像を選択…</option>'+d.images.map(i=>`<option value="${i.id}" ${i.id===selectedDesignImage?'selected':''}>${escapeHtml(i.name)}</option>`).join('');
-      const panel=document.getElementById('design-image-properties');panel.hidden=!image;
+      document.getElementById('design-image-properties').disabled=!image;
+      document.querySelectorAll('#design-image-properties summary').forEach(el=>{el.tabIndex=image?0:-1;el.setAttribute('aria-disabled',String(!image));});
       if(!image)return;
       for(const key of ['x','y','width','height'])document.getElementById('image-'+key).value=Math.round(image[key]*10)/10;
-      document.getElementById('image-zone').value=image.zone;document.getElementById('image-ratio').checked=image.lockRatio!==false;
+      document.getElementById('image-ratio').checked=image.lockRatio!==false;
       for(const key of ['left','right','top','bottom'])document.getElementById('crop-'+key).value=image.crop[key];
     }
 
     function constrainDesignImage(image) {
-      const p=getActiveProfile(),d=getPrintDesign(p),w=printPageSize(p).width-16,h=d[image.zone==='footer'?'footerMm':'headerMm'];
-      if(image.lockRatio!==false){const scale=Math.min(1,w/Math.max(2,image.width),(h||2)/Math.max(2,image.height));image.width=Math.max(2,image.width*scale);image.height=Math.max(2,image.height*scale);}
-      else{image.width=Math.max(2,Math.min(w,image.width));image.height=Math.max(2,Math.min(h||2,image.height));}
-      image.x=Math.max(0,Math.min(w-image.width,image.x));image.y=Math.max(0,Math.min((h||2)-image.height,image.y));
+      const {width:w,height:h}=printPageSize(getDesignProfile());
+      if(image.lockRatio!==false){const scale=Math.min(1,w/Math.max(2,image.width),h/Math.max(2,image.height));image.width=Math.max(2,image.width*scale);image.height=Math.max(2,image.height*scale);}
+      else{image.width=Math.max(2,Math.min(w,image.width));image.height=Math.max(2,Math.min(h,image.height));}
+      image.x=Math.max(0,Math.min(w-image.width,image.x));image.y=Math.max(0,Math.min(h-image.height,image.y));image.zone='page';
     }
 
     function updatePrintDesign(key,value) {
-      const p=getActiveProfile(),d=getPrintDesign(p);pushDesignHistory();
+      const p=getDesignProfile(),d=getPrintDesign(p);pushDesignHistory();
       if(key==='orientation'){if(!['portrait','landscape'].includes(value))return;p.printOrientation=value;}
       else if(key==='fontFamily'){if(!['gothic','maru','mincho'].includes(value))return;d.fontFamily=value;}
       else if(key==='fontSize')d.fontSize=Math.max(10,Math.min(18,Number(value)||13));
-      else if(['headerMm','footerMm'].includes(key)){d[key]=Math.max(d.images.some(i=>i.zone===(key==='headerMm'?'header':'footer'))?5:0,Math.min(55,Number(value)||0));}
-      d.images.forEach(constrainDesignImage);saveStateToStorage();renderDesignControls();refreshPrintPreview();
+      else if(['headerMm','footerMm'].includes(key))d[key]=Math.max(0,Math.min(80,Number(value)||0));
+      d.images.forEach(constrainDesignImage);persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
     function selectDesignImage(id) {
@@ -2090,11 +2161,9 @@
     }
 
     function updateDesignImage(key,value) {
-      const d=getPrintDesign(getActiveProfile()),image=d.images.find(i=>i.id===selectedDesignImage);if(!image)return;
+      const d=getPrintDesign(getDesignProfile()),image=d.images.find(i=>i.id===selectedDesignImage);if(!image)return;
       pushDesignHistory();
-      if(key==='zone'){
-        if(!['header','footer'].includes(value))return;image.zone=value;const sizeKey=value==='header'?'headerMm':'footerMm';d[sizeKey]=Math.max(24,d[sizeKey]);
-      }else if(key==='lockRatio')image.lockRatio=!!value;
+      if(key==='lockRatio')image.lockRatio=!!value;
       else if(['left','right','top','bottom'].includes(key)){
         const opposite={left:'right',right:'left',top:'bottom',bottom:'top'}[key];
         image.crop[key]=Math.max(0,Math.min(90,94-image.crop[opposite],Number(value)||0));
@@ -2104,25 +2173,26 @@
         if(image.lockRatio!==false&&key==='width')image.height*=image.width/previous;
         if(image.lockRatio!==false&&key==='height')image.width*=image.height/previous;
       }
-      constrainDesignImage(image);saveStateToStorage();renderDesignControls();refreshPrintPreview();
+      constrainDesignImage(image);persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
     function resetImageCrop() {
-      const image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===selectedDesignImage);if(!image)return;
+      const image=getPrintDesign(getDesignProfile()).images.find(i=>i.id===selectedDesignImage);if(!image)return;
       pushDesignHistory();image.crop={left:0,right:0,top:0,bottom:0};if(image.lockRatio!==false)image.height=image.width/image.aspect;
-      constrainDesignImage(image);saveStateToStorage();renderDesignControls();refreshPrintPreview();
+      constrainDesignImage(image);persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
     function removeDesignImage() {
-      if(!selectedDesignImage)return;pushDesignHistory();const d=getPrintDesign(getActiveProfile());d.images=d.images.filter(i=>i.id!==selectedDesignImage);selectedDesignImage=null;saveStateToStorage();renderDesignControls();refreshPrintPreview();
+      if(!selectedDesignImage)return;pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.images=d.images.filter(i=>i.id!==selectedDesignImage);selectedDesignImage=null;persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
     async function transformDesignImage(operation) {
       if(!['left','right','horizontal','vertical'].includes(operation))return;
-      const p=getActiveProfile(),image=getPrintDesign(p).images.find(i=>i.id===selectedDesignImage);if(!image)return;
+      const session=templateDraft;
+      const p=getDesignProfile(),image=getPrintDesign(p).images.find(i=>i.id===selectedDesignImage);if(!image)return;
       const bitmap=new Image();bitmap.src=image.src;
       try{
-        await bitmap.decode();const crop=image.crop,sx=bitmap.naturalWidth*crop.left/100,sy=bitmap.naturalHeight*crop.top/100;
+        await bitmap.decode();if(templateDraft!==session)return;const crop=image.crop,sx=bitmap.naturalWidth*crop.left/100,sy=bitmap.naturalHeight*crop.top/100;
         const width=bitmap.naturalWidth*(100-crop.left-crop.right)/100,height=bitmap.naturalHeight*(100-crop.top-crop.bottom)/100;
         const rotate=operation==='left'||operation==='right',canvas=document.createElement('canvas');
         canvas.width=Math.max(1,Math.round(rotate?height:width));canvas.height=Math.max(1,Math.round(rotate?width:height));
@@ -2134,80 +2204,251 @@
         image.src=canvas.toDataURL('image/webp',0.9);image.crop={left:0,right:0,top:0,bottom:0};image.aspect=canvas.width/canvas.height;
         if(rotate)[image.width,image.height]=[image.height,image.width];
         constrainDesignImage(image);
-        if(!saveStateToStorage()){Object.assign(image,JSON.parse(before));designHistory.pop();}
+        if(!persistDesignChange()){Object.assign(image,JSON.parse(before));designHistory.pop();}
         renderDesignControls();refreshPrintPreview();
       }catch(error){showToast('画像を編集できませんでした。別の画像でお試しください');}
     }
 
     async function addDesignImages(files) {
-      const p=getActiveProfile(),before=JSON.stringify(getPrintDesign(p));
+      if(!templateDraft){showToast('テンプレート編集画面で画像を追加してください');return;}
+      const session=templateDraft;
+      const p=getDesignProfile(),before=JSON.stringify(getPrintDesign(p));
       const candidates=Array.from(files).filter(file=>/^image\/(png|jpeg|webp|gif)$/.test(file.type));
       if(!candidates.length){showToast('PNG・JPEG・WebP・GIF画像を選択してください');return;}
       let changed=false;
       try {
         const design=JSON.parse(before);
-        if(design.images.length+candidates.length>8)throw Error('画像は先生ごとに8枚までです');
+        if(design.images.length+candidates.length>8)throw Error('画像はテンプレートごとに8枚までです');
         for(const file of candidates){
           if(file.size>15000000)throw Error('元画像は15MB以下にしてください');
-          const bitmap=await createImageBitmap(file);
+          const bitmap=await createImageBitmap(file);if(templateDraft!==session){bitmap.close();return;}
           const ratio=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));
           const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
           canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
           const src=canvas.toDataURL('image/webp',0.85);if(src.length>700000)throw Error('画像を小さくして再度追加してください');
-          const image={id:'img-'+crypto.randomUUID(),name:file.name||'貼り付け画像',src,zone:'header',x:design.images.length*3,y:1,width:Math.min(35,20*canvas.width/canvas.height),height:20,aspect:canvas.width/canvas.height,lockRatio:true,crop:{left:0,right:0,top:0,bottom:0}};
-          image.height=image.width/image.aspect;design.headerMm=Math.max(24,design.headerMm);design.images.push(image);selectedDesignImage=image.id;
+          const image={id:'img-'+crypto.randomUUID(),name:file.name||'貼り付け画像',src,zone:'page',x:20+design.images.length*6,y:20,width:Math.min(35,20*canvas.width/canvas.height),height:20,aspect:canvas.width/canvas.height,lockRatio:true,crop:{left:0,right:0,top:0,bottom:0}};
+          image.height=image.width/image.aspect;design.images.push(image);selectedDesignImage=image.id;
         }
         if(JSON.stringify({...p,printDesign:design}).length>3500000)throw Error('画像の合計サイズが大きすぎます。枚数や解像度を減らしてください');
         pushDesignHistory();p.printDesign=design;design.images.forEach(constrainDesignImage);
-        if(!saveStateToStorage()){p.printDesign=JSON.parse(before);designHistory.pop();return;}
+        if(!persistDesignChange()){p.printDesign=JSON.parse(before);designHistory.pop();return;}
         changed=true;showToast('画像を追加しました。ドラッグで移動、右下のハンドルでサイズを調整できます');
       }catch(error){showToast(error.message);}
       finally{document.getElementById('design-image-file').value='';if(changed){renderDesignControls();refreshPrintPreview();}}
     }
 
     function startDesignGesture(e,id) {
-      if(e.button!==0)return;e.preventDefault();e.stopPropagation();
-      const image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===id);if(!image)return;
-      selectedDesignImage=id;renderDesignControls();
-      const element=e.currentTarget,band=element.parentElement;element.focus();
-      const scale=band.getBoundingClientRect().width/(printPageSize(getActiveProfile()).width-16);
+      if(e.button!==0||!templateDraft)return;e.preventDefault();e.stopPropagation();
+      const image=getPrintDesign(getDesignProfile()).images.find(i=>i.id===id);if(!image)return;
+      selectedDesignImage=id;renderDesignControls();const element=e.currentTarget; element.focus();
+      const page=element.closest('.a4-sheet'),scale=page.getBoundingClientRect().width/printPageSize(getDesignProfile()).width;
       pushDesignHistory();document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));element.classList.add('image-selected');element.setPointerCapture(e.pointerId);
-      designGesture={id,element,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,scale,initial:{x:image.x,y:image.y,width:image.width,height:image.height},resize:!!e.target.closest('.image-resize-handle')};
+      designGesture={id,element,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,scale,initial:{x:image.x,y:image.y,width:image.width,height:image.height},handle:e.target.closest('[data-handle]')?.dataset.handle||'move'};
     }
 
     function moveDesignGesture(e) {
       if(!designGesture||e.pointerId!==designGesture.pointer)return;
-      const g=designGesture,image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===g.id);if(!image)return;
-      const dx=(e.clientX-g.startX)/g.scale,dy=(e.clientY-g.startY)/g.scale;
-      if(g.resize){image.width=Math.max(2,g.initial.width+dx);image.height=image.lockRatio!==false?g.initial.height*image.width/g.initial.width:Math.max(2,g.initial.height+dy);}
-      else{image.x=g.initial.x+dx;image.y=g.initial.y+dy;}
+      const g=designGesture,image=getPrintDesign(getDesignProfile()).images.find(i=>i.id===g.id);if(!image)return;
+      const dx=(e.clientX-g.startX)/g.scale,dy=(e.clientY-g.startY)/g.scale,initial=g.initial,h=g.handle;
+      if(h==='move'){image.x=initial.x+dx;image.y=initial.y+dy;}
+      else{
+        let w=initial.width+(h.includes('e')?dx:h.includes('w')?-dx:0),height=initial.height+(h.includes('s')?dy:h.includes('n')?-dy:0);
+        if(image.lockRatio!==false){if(h==='n'||h==='s'||Math.abs(dy/initial.height)>Math.abs(dx/initial.width))w=height*initial.width/initial.height;else height=w*initial.height/initial.width;}
+        image.width=Math.max(2,w);image.height=Math.max(2,height);
+        image.x=h.includes('w')?initial.x+initial.width-image.width:initial.x;image.y=h.includes('n')?initial.y+initial.height-image.height:initial.y;
+      }
       constrainDesignImage(image);for(const key of ['x','y','width','height'])g.element.style[{x:'left',y:'top',width:'width',height:'height'}[key]]=image[key]+'mm';
     }
 
     function endDesignGesture(e) {
       if(!designGesture||e.pointerId!==designGesture.pointer)return;
-      designGesture=null;saveStateToStorage();renderDesignControls();refreshPrintPreview();
-      document.querySelector(`[data-image-id="${selectedDesignImage}"]`)?.focus();
+      designGesture=null;persistDesignChange();renderDesignControls();refreshPrintPreview();
+      document.querySelector(`#template-page [data-image-id="${selectedDesignImage}"]`)?.focus();
     }
 
     function designImageKey(e,id) {
       const directions={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]};
       selectedDesignImage=id;
-      if(directions[e.key]){e.preventDefault();e.stopPropagation();const [key,delta]=directions[e.key],image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===id);updateDesignImage(key,image[key]+delta*(e.shiftKey?5:1));document.querySelector(`[data-image-id="${id}"]`)?.focus();}
+      if(directions[e.key]){e.preventDefault();e.stopPropagation();const [key,delta]=directions[e.key],image=getPrintDesign(getDesignProfile()).images.find(i=>i.id===id);updateDesignImage(key,image[key]+delta*(e.shiftKey?5:1));document.querySelector(`#template-page [data-image-id="${id}"]`)?.focus();}
       if(e.key==='Delete'){e.preventDefault();e.stopPropagation();removeDesignImage();}
     }
 
     function undoPrintDesign(redo=false) {
       const source=redo?designRedo:designHistory,target=redo?designHistory:designRedo;if(!source.length)return;
-      const p=getActiveProfile();target.push(JSON.stringify({orientation:p.printOrientation,design:getPrintDesign(p)}));
+      const p=getDesignProfile();target.push(JSON.stringify({orientation:p.printOrientation,design:getPrintDesign(p)}));
       const snapshot=JSON.parse(source.pop());p.printOrientation=snapshot.orientation;p.printDesign=snapshot.design;
-      selectedDesignImage=null;saveStateToStorage();renderDesignControls();refreshPrintPreview();
+      selectedDesignImage=null;persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
     function pushDesignHistory() {
-      const p=getActiveProfile();designHistory.push(JSON.stringify({orientation:p.printOrientation,design:getPrintDesign(p)}));
+      const p=getDesignProfile();designHistory.push(JSON.stringify({orientation:p.printOrientation,design:getPrintDesign(p)}));
       while(designHistory.length>15||(designHistory.length>1&&designHistory.reduce((n,s)=>n+s.length,0)>6000000))designHistory.shift();
       designRedo=[];
+    }
+
+    function cloneData(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function changeEntryShape(entry,split,lesson,grades) {
+      if(entry.isSplit===split)return;
+      if(!split){
+        entry.splitBackup=cloneData(entry.sub||{});entry.mergeSnapshot=cloneData(lesson||{});entry.merged=cloneData(lesson||{});
+      }else{
+        const unchanged=entry.mergeSnapshot&&JSON.stringify(entry.mergeSnapshot)===JSON.stringify(lesson||{});
+        entry.sub=unchanged&&entry.splitBackup?cloneData(entry.splitBackup):Object.fromEntries(grades.map(g=>[String(g),cloneData(lesson||{})]));
+      }
+      entry.isSplit=split;
+    }
+
+    function removeTimetableBlock(payload) {
+      if(!payload||payload.source==='palette')return false;
+      const p=getActiveProfile();
+      if(payload.source==='list'){
+        const list=getList(p,payload.dateISO,payload.slotId),index=list.indexOf(payload.name);if(index<0)return false;
+        pushHistory();list.splice(index,1);
+      }else{
+        const entry=getSlotEntry(p,p.currentWeekMonday,payload.dateISO,payload.slotId);
+        const cell=entry.isSplit?entry.sub[payload.subKey]:entry.merged;if(!cell?.subjectName)return false;
+        pushHistory();
+        if(entry.isSplit)delete entry.sub[payload.subKey];else{entry.merged={};entry.sub={};delete entry.splitBackup;delete entry.mergeSnapshot;}
+        if(!Object.values(entry.sub||{}).some(c=>c?.subjectName))resetEntryToDefaultSplit(p,entry);
+      }
+      clearCellSelection();saveStateToStorage();renderEditorView();renderPalette();showToast('ブロックを削除しました（Ctrl / ⌘ + Z で戻せます）');return true;
+    }
+
+    function timetableContextMenu(e) {
+      if(activeTab!=='editor'||anyWorkspaceModalOpen()||e.target.closest('input,textarea,select,[contenteditable]'))return;
+      const cell=e.target.closest('[data-date][data-slot][data-sub]');
+      if(!cell){if(e.target.closest('#view-editor,main')){e.preventDefault();clearCellSelection();}return;}
+      e.preventDefault();const p=getActiveProfile(),{date:dateISO,slot:slotId,sub:subKey}=cell.dataset;
+      const chip=e.target.closest('.list-chip');
+      if(chip){removeTimetableBlock({source:'list',dateISO,slotId,name:getList(p,dateISO,slotId)[Number(chip.dataset.listIndex)]});return;}
+      if(subKey==='list'){clearCellSelection();return;}
+      const entry=getSlotEntry(p,p.currentWeekMonday,dateISO,slotId),data=entry.isSplit?entry.sub[subKey]:entry.merged;
+      if(data?.subjectName)removeTimetableBlock({source:'cell',dateISO,slotId,subKey});else clearCellSelection();
+    }
+
+    function anyWorkspaceModalOpen() {
+      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+    }
+
+    function stepTimeDial(dial,step) {
+      const max=dial.dataset.part==='hour'?24:60,value=(Number(dial.getAttribute('aria-valuenow'))+step%max+max)%max;
+      setDismissalPart(dial.dataset.date,dial.dataset.part,String(value));
+      dial.setAttribute('aria-valuenow',String(value));dial.querySelector('.dial-value').textContent=String(value).padStart(2,'0');
+      dial.querySelector('[data-previous]').textContent=String((value+max-1)%max).padStart(2,'0');dial.querySelector('[data-next]').textContent=String((value+1)%max).padStart(2,'0');
+    }
+
+    function timeDialKey(e) {
+      const steps={ArrowUp:1,ArrowDown:-1,PageUp:5,PageDown:-5};
+      if(steps[e.key]!==undefined){e.preventDefault();e.stopPropagation();stepTimeDial(e.currentTarget,steps[e.key]);}
+      else if(e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();stepTimeDial(e.currentTarget,(e.key==='Home'?0:Number(e.currentTarget.getAttribute('aria-valuemax')))-Number(e.currentTarget.getAttribute('aria-valuenow')));}
+    }
+
+    function timeDialWheel(e) {
+      const dial=e.target.closest('.time-dial');if(!dial||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+      e.preventDefault();e.stopPropagation();
+      const now=Date.now(),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);
+      if(Math.abs(delta)>=60||e.deltaMode!==0){if(delta)stepTimeDial(dial,delta<0?1:-1);dial.dataset.wheelAt=now;dial.dataset.wheelDelta=0;return;}
+      const accumulated=(now-Number(dial.dataset.wheelAt||0)>250?0:Number(dial.dataset.wheelDelta||0))+delta;
+      dial.dataset.wheelAt=now;dial.dataset.wheelDelta=accumulated;
+      if(Math.abs(accumulated)>=25){const steps=Math.min(5,Math.floor(Math.abs(accumulated)/25));stepTimeDial(dial,accumulated<0?steps:-steps);dial.dataset.wheelDelta=accumulated%25;}
+    }
+
+    function workspaceFocusTrap(e) {
+      if(e.key!=='Tab')return;
+      const modal=['template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
+      const focusable=[...modal.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.matches(':disabled')&&el.tabIndex>=0&&el.getClientRects().length);
+      if(!focusable.length)return;
+      const first=focusable[0],last=focusable.at(-1),active=document.activeElement;
+      if(!modal.contains(active)||(e.shiftKey&&active===first)||(!e.shiftKey&&active===last)){e.preventDefault();(e.shiftKey?last:first).focus();}
+    }
+
+    function getDesignProfile() {
+      const active=getActiveProfile();return templateDraft?.profile.id===active.id?templateDraft.profile:active;
+    }
+
+    function persistDesignChange() {
+      if(!templateDraft)return saveStateToStorage();
+      const p=getActiveProfile(),previous=p.printTemplateDraft;
+      p.printTemplateDraft={templateId:templateDraft.templateId,name:templateDraft.name,orientation:templateDraft.profile.printOrientation,design:templateDraft.profile.printDesign};
+      if(!saveStateToStorage()){p.printTemplateDraft=previous;return false;}return true;
+    }
+
+    function openTemplateEditor() {
+      closePrintPreviewModal();const p=getActiveProfile(),saved=p.printTemplateDraft;
+      templateDraft={templateId:saved?.templateId||p.activePrintTemplateId||null,name:saved?.name||'マイテンプレート',profile:{...p,printOrientation:saved?.orientation||p.printOrientation,printDesign:cloneData(saved?.design||getPrintDesign(p))}};
+      getPrintDesign(templateDraft.profile);selectedDesignImage=null;designHistory=[];designRedo=[];templateZoomMode='fit';
+      const modal=document.getElementById('template-editor-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      renderDesignControls();refreshPrintPreview();document.getElementById('template-name').focus?.();
+      document.fonts?.ready.then(()=>{if(templateDraft)refreshPrintPreview();});
+    }
+
+    function closeTemplateEditor() {
+      if(templateDraft)persistDesignChange();
+      templateDraft=null;selectedDesignImage=null;designGesture=null;
+      const modal=document.getElementById('template-editor-modal');modal.classList.add('hidden');modal.classList.remove('flex');
+    }
+
+    function newPrintTemplate() {
+      const p=getActiveProfile();templateDraft={templateId:null,name:`テンプレート ${(p.printTemplates||[]).length+1}`,profile:{...p,printOrientation:p.printOrientation,printDesign:{version:2,headerMm:0,footerMm:0,fontSize:13,fontFamily:'gothic',images:[]}}};
+      selectedDesignImage=null;designHistory=[];designRedo=[];persistDesignChange();renderDesignControls();refreshPrintPreview();
+    }
+
+    function loadPrintTemplate(id) {
+      const p=getActiveProfile(),saved=(p.printTemplates||[]).find(t=>t.id===id);if(!saved)return;
+      templateDraft={templateId:saved.id,name:saved.name,profile:{...p,printOrientation:saved.orientation,printDesign:cloneData(saved.design)}};
+      getPrintDesign(templateDraft.profile);selectedDesignImage=null;designHistory=[];designRedo=[];persistDesignChange();renderDesignControls();refreshPrintPreview();
+    }
+
+    function namePrintTemplate(value) {
+      if(!templateDraft)return;templateDraft.name=value.trim().slice(0,60)||'マイテンプレート';persistDesignChange();
+    }
+
+    function savePrintTemplate(asNew=false,openPreview=false) {
+      if(!templateDraft)return false;
+      const p=getActiveProfile(),before={templates:p.printTemplates,design:p.printDesign,orientation:p.printOrientation,active:p.activePrintTemplateId,draft:p.printTemplateDraft};
+      const templates=cloneData(p.printTemplates||[]),id=asNew||!templateDraft.templateId?'tpl-'+crypto.randomUUID():templateDraft.templateId;
+      let name=templateDraft.name||'マイテンプレート';
+      if(asNew){const base=name;let count=2;while(templates.some(t=>t.name===name))name=`${base} (${count++})`;}
+      const record={id,name,orientation:templateDraft.profile.printOrientation,design:cloneData(getPrintDesign(templateDraft.profile))};
+      const index=templates.findIndex(t=>t.id===id);if(index>=0)templates[index]=record;else templates.push(record);
+      p.printTemplates=templates;p.printDesign=cloneData(record.design);p.printOrientation=record.orientation;p.activePrintTemplateId=id;
+      p.printTemplateDraft={templateId:id,name,orientation:record.orientation,design:templateDraft.profile.printDesign};
+      if(!saveStateToStorage()){p.printTemplates=before.templates;p.printDesign=before.design;p.printOrientation=before.orientation;p.activePrintTemplateId=before.active;p.printTemplateDraft=before.draft;return false;}
+      templateDraft.templateId=id;templateDraft.name=name;showToast('テンプレートを保存し、印刷に適用しました');renderDesignControls();
+      if(openPreview){closeTemplateEditor();openPrintPreviewModal();}return true;
+    }
+
+    function applyPrintTemplate(id) {
+      const p=getActiveProfile(),record=(p.printTemplates||[]).find(t=>t.id===id);if(!record)return;
+      const before={design:p.printDesign,orientation:p.printOrientation,active:p.activePrintTemplateId};
+      p.printDesign=cloneData(record.design);p.printOrientation=record.orientation;p.activePrintTemplateId=id;
+      if(!saveStateToStorage()){p.printDesign=before.design;p.printOrientation=before.orientation;p.activePrintTemplateId=before.active;return;}
+      refreshPrintPreview();
+    }
+
+    function arrangeDesignImage(direction) {
+      const d=getPrintDesign(getDesignProfile()),index=d.images.findIndex(i=>i.id===selectedDesignImage);if(index<0)return;
+      pushDesignHistory();const [image]=d.images.splice(index,1);if(direction==='front')d.images.push(image);else d.images.unshift(image);
+      persistDesignChange();renderDesignControls();refreshPrintPreview();
+    }
+
+    function applyTemplateZoom() {
+      if(!templateDraft)return;
+      const viewport=document.getElementById('template-canvas-viewport'),page=document.getElementById('template-page'),stage=document.getElementById('template-stage');
+      const zoom=templateZoomMode==='fit'?Math.max(.2,Math.min(1,(viewport.clientWidth-56)/page.offsetWidth,(viewport.clientHeight-48)/page.offsetHeight)):templateZoom;
+      page.style.transform=`scale(${zoom})`;stage.style.width=page.offsetWidth*zoom+'px';stage.style.height=page.offsetHeight*zoom+'px';
+      document.getElementById('template-zoom-label').textContent=Math.round(zoom*100)+'%';document.getElementById('template-zoom').value=Math.round(zoom*100);
+    }
+
+    function setTemplateZoom(value) {
+      templateZoomMode=value==='fit'?'fit':'manual';if(value!=='fit')templateZoom=Math.max(.2,Math.min(1.5,Number(value)/100||1));applyTemplateZoom();
+    }
+
+    function templateCanvasPointer(e) {
+      if(e.target.closest('.design-image'))return;selectedDesignImage=null;document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));renderDesignControls();
     }
 
     function escapeHtml(str) {
@@ -2221,6 +2462,9 @@
       showToast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
+    document.addEventListener('keydown',workspaceFocusTrap);
+    document.addEventListener('contextmenu',timetableContextMenu);
+    document.addEventListener('wheel',timeDialWheel,{passive:false});
     document.addEventListener('pointerdown',startBlockPointer);
     document.addEventListener('pointermove',moveBlockPointer);
     document.addEventListener('pointerup',endBlockPointer);
@@ -2230,11 +2474,11 @@
     document.addEventListener('pointerup',endDesignGesture);
     document.addEventListener('pointercancel',endDesignGesture);
     document.addEventListener('paste',e=>{
-      if(document.getElementById('print-preview-modal').classList.contains('hidden'))return;
+      if(document.getElementById('template-editor-modal').classList.contains('hidden'))return;
       const files=Array.from(e.clipboardData?.files||[]).filter(f=>f.type.startsWith('image/'));
       if(files.length){e.preventDefault();addDesignImages(files);}
     });
-    window.addEventListener('resize',()=>{if(!document.getElementById('print-preview-modal').classList.contains('hidden'))refreshPrintPreview();});
+    window.addEventListener('resize',()=>{if(templateDraft||!document.getElementById('print-preview-modal').classList.contains('hidden'))refreshPrintPreview();});
     window.addEventListener('beforeprint',()=>{const sheet=document.querySelector('#print-area-host .a4-sheet');if(sheet)fitPrintPage(sheet);});
     switchMainTab('editor');
     renderAll();
