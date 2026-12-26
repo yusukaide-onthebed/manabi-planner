@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+// UIと同じインラインJSを実行。DOM描画はブラウザで別に検証する。
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const code = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
+const listeners = new Map(), stored = new Map(), elements = new Map();
+const element = id => {
+  if (!elements.has(id)) {
+    const classes = new Set(id.endsWith('-modal') ? ['hidden'] : []);
+    elements.set(id, { value: '', textContent: '', style: {}, dataset: {},
+      classList: { contains: c => classes.has(c), add: (...cs) => cs.forEach(c => classes.add(c)), remove: (...cs) => cs.forEach(c => classes.delete(c)) } });
+  }
+  return elements.get(id);
+};
+const context = vm.createContext({ console, setTimeout: () => 1, clearTimeout() {},
+  localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k,v) => stored.set(k,v) },
+  document: { addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelectorAll: () => [] },
+  window: { addEventListener() {} },
+});
+vm.runInContext(code.replace(/    switchMainTab\('editor'\);\s*renderAll\(\);\s*$/, ''), context);
+const run = source => vm.runInContext(source, context, { timeout: 3000 });
+run(`renderEditorView=()=>{};renderPalette=()=>{};renderAll=()=>{};showToast=()=>{};updateUndoRedoButtons=()=>{};`);
+const test = (name, fn) => { fn(); console.log('OK', name); };
+const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;activeTab='editor';`);
+const drop = (date,slot,sub='3',extra='') => run(`handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:{classList:{remove(){}}},shiftKey:false,${extra}},'${date}','${slot}','${sub}');`);
+const start = (date,slot,sub='3',copy=false) => run(`handleCellDragStart({preventDefault(){},stopPropagation(){},ctrlKey:${copy},dataTransfer:{setData(){}}},'${date}','${slot}','${sub}');`);
+test('同一位置への移動・複製・Shiftドロップは状態と履歴を変えない', () => {
+  for (const copy of [false,true]) for (const shift of [false,true]) {
+    reset(); const before = run('JSON.stringify(state)'); start('2026-12-21','p1','3',copy); drop('2026-12-21','p1','3',`shiftKey:${shift}`);
+    assert.equal(run('JSON.stringify(state)'),before); assert.equal(run('historyStack.length'),0);
+  }
+  reset();const before=run('JSON.stringify(state)');start('2026-12-23','p3','merged');drop('2026-12-23','p3','merged');assert.equal(run('JSON.stringify(state)'),before);
+});
+test('複式の左右入れ替え・別コマへの移動・複製', () => {
+  reset();start('2026-12-21','p1');drop('2026-12-21','p1','4');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic`),'詩の世界');
+  reset();start('2026-12-21','p1');drop('2026-12-22','p1');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'算数');
+  reset();start('2026-12-21','p1');drop('2026-12-21','p2');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3']`),undefined);
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').sub['3'].subjectName`),'国語');
+  reset();start('2026-12-21','p1','3',true);drop('2026-12-21','p2');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
+});
+test('種類違い・休業日・存在しない授業行へのドロップを拒否', () => {
+  for (const [kind,slot] of [['subject','mod'],['subject','items'],['routine','p1'],['routine','items'],['item','p1'],['item','lunch']]) {
+    reset();const before=run('JSON.stringify(state)');run(`dragPayload={source:'palette',kind:'${kind}',name:'テスト'};`);drop('2026-12-21',slot);assert.equal(run('JSON.stringify(state)'),before);
+  }
+  reset();run(`dragPayload={source:'palette',kind:'subject',name:'算数'};`);drop('2026-12-23','p6');assert.equal(run('historyStack.length'),0);
+  run(`dragPayload={source:'palette',kind:'item',name:'体操服'};`);drop('2026-12-26','items');assert.equal(run('historyStack.length'),0);
+});
+test('日課・持ち物は複数保持し、重複は追加しない', () => {
+  reset();for (const name of ['掃除','朝学習','掃除']) { run(`dragPayload={source:'palette',kind:'routine',name:'${name}'};`);drop('2026-12-21','mod','list'); }
+  assert.equal(run(`getList(getActiveProfile(),'2026-12-21','mod').join(',')`),'朝読書,掃除,朝学習');
+  for (const name of ['体操服','タブレット','体操服']) { run(`dragPayload={source:'palette',kind:'item',name:'${name}'};`);drop('2026-12-21','items','list'); }
+  assert.equal(run(`getList(getActiveProfile(),'2026-12-21','items').join(',')`),'体操服,タブレット');
+  run(`dragPayload={source:'list',dateISO:'2026-12-21',slotId:'items',kind:'item',name:'体操服'};`);drop('2026-12-22','items','list');
+  assert.equal(run(`getList(getActiveProfile(),'2026-12-21','items').includes('体操服')`),false);
+  assert.equal(run(`getList(getActiveProfile(),'2026-12-22','items').includes('体操服')`),true);
+});
+test('旧データの活動名を保持し、持ち物の表示切り替えと曜日集約ができる', () => {
+  reset();run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','mod').merged.subjectName='独自日課';`);
+  assert.equal(run(`getList(getActiveProfile(),'2026-12-21','mod')[0]`),'独自日課');
+  assert.equal(run(`dailyItemSummary(getActiveProfile(),'2026-12-24').filter(i=>i.name==='習字セット').length`),1);
+  run(`getActiveProfile().itemDisplay='daily';`);
+  assert.equal(run(`renderLessonItems(getActiveProfile(),'2026-12-24',{subjectName:'国語',item:'習字セット'})`),'');
+  const print=run(`buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21'))`);
+  assert.match(print,/持ち物/);assert.match(print,/習字セット/);
+});
+test('下校時刻の時・分を個別に変更し、保存復元する', () => {
+  reset();run(`setDismissalPart('2026-12-21','hour','14');setDismissalPart('2026-12-21','minute','5');state=loadState();`);
+  assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),'14:05');
+  assert.equal(run(`displayDate('2026-01-05')`),'1/5');
+});
+test('週ショートカットは未選択・未編集・モーダルなしの場合のみ', () => {
+  const press = (key,{editing=false,mod=false}={}) => listeners.get('keydown').at(-1)({key,isComposing:false,ctrlKey:mod,preventDefault(){},target:{closest:()=>editing?{}:null}});
+  reset();press('d');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-28');press('ArrowLeft');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-21');
+  press('a',{editing:true});press('ArrowRight',{mod:true});assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-21');
+  run(`selectedCell={dateISO:'2026-12-21',slotId:'p1',subKey:'3'};`);press('d');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-21');press('Escape');press('a');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-14');
+  for(const id of ['cell-modal','profile-modal','holiday-modal','print-preview-modal','list-edit-modal']){element(id).classList.remove('hidden');press('d');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-14');element(id).classList.add('hidden');}
+});
+test('画像の移動範囲・先生別保存・トリミング・Undo', () => {
+  reset();run(`renderDesignControls=()=>{};refreshPrintPreview=()=>{};const design=getPrintDesign(getActiveProfile());design.headerMm=24;design.images.push({id:'image-test',zone:'header',x:999,y:999,width:30,height:20,aspect:1.5,lockRatio:true,crop:{left:0,right:0,top:0,bottom:0}});selectedDesignImage='image-test';constrainDesignImage(design.images[0]);`);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].x`),251);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].y`),4);
+  run(`updateDesignImage('left',90);updateDesignImage('right',90);`);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].crop.right`),4);
+  assert.equal(run(`getPrintDesign(state.profiles[1]).images.length`),0);
+  run(`removeDesignImage();undoPrintDesign();`);assert.equal(run(`getPrintDesign(getActiveProfile()).images.length`),1);
+  run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic='画像編集と独立した授業';removeDesignImage();undoPrintDesign();`);
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic`),'画像編集と独立した授業');
+});
+test('画像貼り付けは印刷画面内だけで受け付ける', () => {
+  const original=context.addDesignImages;let received=0,prevented=0;
+  context.addDesignImages=files=>{received+=files.length;};
+  const event={clipboardData:{files:[{type:'image/png'}]},preventDefault(){prevented++;}};
+  const paste=listeners.get('paste').at(-1);paste(event);assert.equal(received,0);
+  element('print-preview-modal').classList.remove('hidden');paste(event);assert.equal(received,1);assert.equal(prevented,1);
+  element('print-preview-modal').classList.add('hidden');context.addDesignImages=original;
+});
+console.log('時間割の回帰検証が完了しました。');
