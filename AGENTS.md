@@ -11,3 +11,5 @@
 - 公開対象は dist/ のみ。元資料やローカルデータを配布しない。
 - 学校の実データ・個人情報・認証情報をコミットしない。端末内データには .local/ を使う。
 - 作業の節目に docs/HANDOFF.md の完了事項・未完事項・確認結果を更新する。
+
+- 公開URL: https://yusukaide-onthebed.github.io/manabi-planner/ 。ソース: https://github.com/yusukaide-onthebed/manabi-planner 。mainへの更新は公開画面に自動反映されるため、開発は作業ブランチ・PRを基本とする。
