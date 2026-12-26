@@ -14,7 +14,8 @@ const element = id => {
   }
   return elements.get(id);
 };
-const context = vm.createContext({ console, setTimeout: () => 1, clearTimeout() {},
+let nextId=0;
+const context = vm.createContext({ console, setTimeout: () => 1, clearTimeout() {},crypto:{randomUUID:()=>`fixture-${++nextId}`},
   localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k,v) => stored.set(k,v) },
   document: { addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelectorAll: () => [] },
   window: { addEventListener() {} },
@@ -23,15 +24,19 @@ vm.runInContext(code.replace(/    switchMainTab\('editor'\);\s*renderAll\(\);\s*
 const run = source => vm.runInContext(source, context, { timeout: 3000 });
 run(`renderEditorView=()=>{};renderPalette=()=>{};renderAll=()=>{};showToast=()=>{};updateUndoRedoButtons=()=>{};`);
 const test = (name, fn) => { fn(); console.log('OK', name); };
-const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;activeTab='editor';`);
+const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;activeTab='editor';templateDraft=null;designHistory=[];designRedo=[];`);
 const drop = (date,slot,sub='3',extra='') => run(`handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:{classList:{remove(){}}},shiftKey:false,${extra}},'${date}','${slot}','${sub}');`);
 const start = (date,slot,sub='3',copy=false) => run(`handleCellDragStart({preventDefault(){},stopPropagation(){},ctrlKey:${copy},dataTransfer:{setData(){}}},'${date}','${slot}','${sub}');`);
-test('同一位置への移動・複製・Shiftドロップは状態と履歴を変えない', () => {
-  for (const copy of [false,true]) for (const shift of [false,true]) {
-    reset(); const before = run('JSON.stringify(state)'); start('2026-12-21','p1','3',copy); drop('2026-12-21','p1','3',`shiftKey:${shift}`);
+test('通常・Ctrlの同一位置ドロップは変更せず、Shiftは結合・分割できる', () => {
+  for (const copy of [false,true]) {
+    reset(); const before = run('JSON.stringify(state)'); start('2026-12-21','p1','3',copy); drop('2026-12-21','p1','3',`ctrlKey:${copy}`);
     assert.equal(run('JSON.stringify(state)'),before); assert.equal(run('historyStack.length'),0);
   }
   reset();const before=run('JSON.stringify(state)');start('2026-12-23','p3','merged');drop('2026-12-23','p3','merged');assert.equal(run('JSON.stringify(state)'),before);
+  reset();start('2026-12-21','p1','3');drop('2026-12-21','p1','4','shiftKey:true');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').isSplit`),false);
+  start('2026-12-21','p1','merged');drop('2026-12-21','p1','merged','shiftKey:true');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['4'].topic`),'詩の世界');
 });
 test('複式の左右入れ替え・別コマへの移動・複製', () => {
   reset();start('2026-12-21','p1');drop('2026-12-21','p1','4');
@@ -41,7 +46,47 @@ test('複式の左右入れ替え・別コマへの移動・複製', () => {
   reset();start('2026-12-21','p1');drop('2026-12-21','p2');
   assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3']`),undefined);
   assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').sub['3'].subjectName`),'国語');
-  reset();start('2026-12-21','p1','3',true);drop('2026-12-21','p2');
+  reset();start('2026-12-21','p1','3',false);drop('2026-12-21','p2','3','ctrlKey:true');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
+});
+test('Ctrlはドロップ時点で判定し、同じ形態をコピー。Shift+Ctrlは反転',()=>{
+  reset();start('2026-12-23','p3','merged');drop('2026-12-21','p2','3','ctrlKey:true');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').isSplit`),false);
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-23','p3').merged.subjectName`),'道徳');
+  reset();start('2026-12-23','p3','merged');drop('2026-12-21','p1','3','ctrlKey:true');
+  start('2026-12-21','p1','merged');drop('2026-12-21','p1','merged','shiftKey:true');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['4'].subjectName`),'道徳');
+  reset();start('2026-12-21','p1','3');drop('2026-12-21','p2','3','ctrlKey:true,shiftKey:true');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').isSplit`),false);
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
+  reset();start('2026-12-23','p3','merged');drop('2026-12-21','p2','3','ctrlKey:true,shiftKey:true');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').isSplit`),true);
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').sub['4'].subjectName`),'道徳');
+  reset();start('2026-12-21','p1','3',true);drop('2026-12-21','p2','3');
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3']`),undefined);
+});
+test('削除は学年ごとに行い、結合を消しても古い分割ブロックが復活しない',()=>{
+  reset();run(`removeTimetableBlock({source:'cell',dateISO:'2026-12-21',slotId:'p1',subKey:'3'});`);
+  assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['4'].topic`),'詩の世界');
+  run(`undoAction();`);assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
+  start('2026-12-21','p1','3');drop('2026-12-21','p1','3','shiftKey:true');
+  run(`removeTimetableBlock({source:'cell',dateISO:'2026-12-21',slotId:'p1',subKey:'merged'});`);
+  assert.equal(run(`Object.keys(getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub).length`),0);
+  reset();assert.equal(run(`removeTimetableBlock({source:'palette'})`),false);assert.equal(run('historyStack.length'),0);
+});
+test('時間割外ドロップは削除、Ctrlまたはキャンセル時は元を保持',()=>{
+  const previous=context.document.elementFromPoint;context.document.elementFromPoint=()=>null;
+  for(const [copy,cancel] of [[false,false],[true,false],[false,true]]){
+    reset();start('2026-12-21','p1');run(`blockPointer={pointer:1,active:true,source:{hasPointerCapture(){return true;},releasePointerCapture(){}},ghost:{remove(){}}};endBlockPointer({pointerId:1,clientX:0,clientY:0,ctrlKey:${copy},preventDefault(){}},${cancel});`);
+    assert.equal(run(`!!getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3']`),copy||cancel);
+  }
+  context.document.elementFromPoint=previous;
+});
+test('空の授業欄の右クリックは内容を変更せず選択だけ解除',()=>{
+  reset();run(`selectedCell={dateISO:'2026-12-21',slotId:'p1',subKey:'3'};`);
+  const cell={dataset:{date:'2026-12-21',slot:'p2',sub:'3'}};
+  context.timetableContextMenu({target:{closest:s=>s==='[data-date][data-slot][data-sub]'?cell:null},preventDefault(){}});
+  assert.equal(run('selectedCell'),null);assert.equal(run('historyStack.length'),0);
   assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
 });
 test('種類違い・休業日・存在しない授業行へのドロップを拒否', () => {
@@ -74,8 +119,19 @@ test('下校時刻の時・分を個別に変更し、保存復元する', () =>
   assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),'14:05');
   assert.equal(run(`displayDate('2026-01-05')`),'1/5');
 });
+test('ダイヤルは上下キーと高解像度ホイールに対応し、値を循環させる',()=>{
+  reset();const attributes=new Map([['aria-valuenow','59'],['aria-valuemax','59']]),nodes=new Map();
+  const dial={dataset:{date:'2026-12-21',part:'minute'},getAttribute:k=>attributes.get(k),setAttribute:(k,v)=>attributes.set(k,v),querySelector:k=>{if(!nodes.has(k))nodes.set(k,{textContent:''});return nodes.get(k);}};
+  context.fixtureDial=dial;
+  context.timeDialKey({key:'ArrowUp',currentTarget:dial,preventDefault(){},stopPropagation(){}});assert.equal(attributes.get('aria-valuenow'),'0');
+  context.timeDialKey({key:'ArrowDown',currentTarget:dial,preventDefault(){},stopPropagation(){}});assert.equal(attributes.get('aria-valuenow'),'59');
+  const wheel={target:{closest:()=>dial},deltaX:0,deltaY:-1,deltaMode:0,preventDefault(){},stopPropagation(){}};
+  for(let i=0;i<25;i++)context.timeDialWheel(wheel);
+  assert.equal(attributes.get('aria-valuenow'),'0');
+  assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),'15:00');
+});
 test('週ショートカットは未選択・未編集・モーダルなしの場合のみ', () => {
-  const press = (key,{editing=false,mod=false}={}) => listeners.get('keydown').at(-1)({key,isComposing:false,ctrlKey:mod,preventDefault(){},target:{closest:()=>editing?{}:null}});
+  const press = (key,{editing=false,mod=false}={}) => listeners.get('keydown').forEach(listener=>listener({key,isComposing:false,ctrlKey:mod,preventDefault(){},target:{closest:()=>editing?{}:null}}));
   reset();press('d');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-28');press('ArrowLeft');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-21');
   press('a',{editing:true});press('ArrowRight',{mod:true});assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-21');
   run(`selectedCell={dateISO:'2026-12-21',slotId:'p1',subKey:'3'};`);press('d');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-21');press('Escape');press('a');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-14');
@@ -83,8 +139,8 @@ test('週ショートカットは未選択・未編集・モーダルなしの�
 });
 test('画像の移動範囲・先生別保存・トリミング・Undo', () => {
   reset();run(`renderDesignControls=()=>{};refreshPrintPreview=()=>{};const design=getPrintDesign(getActiveProfile());design.headerMm=24;design.images.push({id:'image-test',zone:'header',x:999,y:999,width:30,height:20,aspect:1.5,lockRatio:true,crop:{left:0,right:0,top:0,bottom:0}});selectedDesignImage='image-test';constrainDesignImage(design.images[0]);`);
-  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].x`),251);
-  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].y`),4);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].x`),267);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].y`),190);
   run(`updateDesignImage('left',90);updateDesignImage('right',90);`);
   assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].crop.right`),4);
   assert.equal(run(`getPrintDesign(state.profiles[1]).images.length`),0);
@@ -92,12 +148,33 @@ test('画像の移動範囲・先生別保存・トリミング・Undo', () => {
   run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic='画像編集と独立した授業';removeDesignImage();undoPrintDesign();`);
   assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic`),'画像編集と独立した授業');
 });
-test('画像貼り付けは印刷画面内だけで受け付ける', () => {
+test('画像貼り付けはテンプレート編集画面内だけで受け付ける', () => {
   const original=context.addDesignImages;let received=0,prevented=0;
   context.addDesignImages=files=>{received+=files.length;};
   const event={clipboardData:{files:[{type:'image/png'}]},preventDefault(){prevented++;}};
   const paste=listeners.get('paste').at(-1);paste(event);assert.equal(received,0);
-  element('print-preview-modal').classList.remove('hidden');paste(event);assert.equal(received,1);assert.equal(prevented,1);
-  element('print-preview-modal').classList.add('hidden');context.addDesignImages=original;
+  element('template-editor-modal').classList.remove('hidden');paste(event);assert.equal(received,1);assert.equal(prevented,1);
+  element('template-editor-modal').classList.add('hidden');context.addDesignImages=original;
+});
+test('テンプレートは下書きと適用済みを分離し、複数保存・再読込できる',()=>{
+  reset();run(`openTemplateEditor();namePrintTemplate('ロゴ入り');updatePrintDesign('fontSize',16);`);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).fontSize`),13);
+  assert.equal(run(`getDesignProfile().printDesign.fontSize`),16);
+  assert.equal(run(`savePrintTemplate()`),true);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).fontSize`),16);
+  run(`newPrintTemplate();namePrintTemplate('白黒用');updatePrintDesign('fontSize',11);savePrintTemplate();`);
+  assert.equal(run(`getActiveProfile().printTemplates.length`),2);
+  run(`loadPrintTemplate(getActiveProfile().printTemplates[0].id);updatePrintDesign('fontSize',17);closeTemplateEditor();state=loadState();`);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).fontSize`),11);
+  assert.equal(run(`getActiveProfile().printTemplateDraft.design.fontSize`),17);
+  run(`applyPrintTemplate(getActiveProfile().printTemplates[0].id);`);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).fontSize`),16);
+  assert.equal(run(`state.profiles[1].printTemplates`),undefined);
+});
+test('既存の上下画像デザインを位置を保って全面座標へ移行する',()=>{
+  reset();run(`getActiveProfile().printDesign={headerMm:24,footerMm:20,fontSize:13,fontFamily:'gothic',images:[{id:'old-top',zone:'header',x:10,y:2},{id:'old-bottom',zone:'footer',x:5,y:3}]};getPrintDesign(getActiveProfile());`);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].x`),18);
+  assert.equal(run(`getPrintDesign(getActiveProfile()).images[1].y`),185);
+  run(`getPrintDesign(getActiveProfile());`);assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].x`),18);
 });
 console.log('時間割の回帰検証が完了しました。');

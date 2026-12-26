@@ -5,6 +5,7 @@
 - index.html は2回目の添付から取り込んだ週案ツール本体。元資料は references/manabi-planner.original.html.txt。初回添付はコピー用画面なので取り違えない。
 - 外部依存は Tailwind CDN と Google Fonts。現状は維持している。オフライン対応は未実施。
 - 保存先は localStorage の manabi_planner_v3_codex。既存データ形式とキーを理由なく変更しない。GitHubのソース同期と週案データの移行は別に扱う。
+- 印刷は適用済みのprintDesign、名前付きprintTemplates、編集中のprintTemplateDraftを分ける。version=2の画像位置はA4ページ全面のmm座標。旧上下エリア形式からの移行を維持する。ブラウザ内の画像やテンプレートをソースへ含めない。
 - 元資料は references/ に保存している。Gemini用補助コードを本体に戻さない。
 - 単一HTMLで動く方針を維持する。必要が明確になるまでフレームワークや外部サービスを増やさない。
 - npm run check と npm run build を実行する。操作を変更した場合はブラウザでも確認する。
