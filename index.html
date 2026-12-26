@@ -178,7 +178,73 @@
       #print-area-host { display: block !important; }
       @page { margin: 8mm; }
     }
+    .palette-block { min-height:48px; font-size:14px; user-select:none; }
+    #palette-list { max-height:calc(100vh - 300px); min-height:250px; }
+    .list-drop-cell { padding:8px 5px; background:#f8faf9; text-align:center; min-height:56px; }
+    .list-chips { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; }
+    .list-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #d6e1dd; background:white; border-radius:8px; padding:5px 7px; font-size:12px; cursor:grab; }
+    .list-chip button { color:#6e6e73; padding:0 3px; cursor:pointer; }
+    .palette-block,.list-chip,[data-sub][draggable="true"] { touch-action:none; }
+    .block-drag-ghost { position:fixed; pointer-events:none; z-index:100; padding:10px 16px; background:#1e3932; color:white; border-radius:10px; box-shadow:0 4px 16px #0004; font-size:14px; }
+    .list-add { color:#426c63; font-size:11px; padding:5px; }
+    .derived-item { display:block; width:100%; font-size:11px; color:#426c63; overflow-wrap:anywhere; }
+    .dismissal-time { display:flex; justify-content:center; align-items:center; gap:3px; font-variant-numeric:tabular-nums; }
+    .dismissal-time select { padding:7px 3px; min-width:48px; background:white; border:1px solid #d1d5db; border-radius:7px; font-size:14px; }
+    .timetable-table td { overflow-wrap:anywhere; }
+
+    .a4-sheet { padding:8mm; position:relative; display:flex; flex-direction:column; flex:none; box-sizing:border-box; overflow:hidden; min-height:0; }
+    .a4-sheet.is-landscape { width:297mm; height:210mm; min-height:0; }
+    .a4-sheet.is-portrait { width:210mm; height:297mm; min-height:0; }
+    .print-body { position:relative; flex:1 1 auto; min-height:0; overflow:hidden; }
+    .print-content { position:absolute; top:0; left:0; transform-origin:top left; color:#000; line-height:1.35; }
+    .print-content * { box-sizing:border-box; }
+    .print-heading { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid black; margin-bottom:10px; padding-bottom:6px; gap:12px; overflow-wrap:anywhere; }
+    .print-heading h1 { font-size:1.45em; font-weight:700; margin:0 0 3px; }
+    .print-clean-table { width:100%; table-layout:fixed; border-collapse:collapse; border:2px solid black; }
+    .print-clean-table th,.print-clean-table td { border:1px solid black; padding:4px; overflow-wrap:anywhere; white-space:pre-wrap; vertical-align:middle; font-size:1em; }
+    .print-course { font-weight:bold; }
+    .print-detail { white-space:pre-wrap; }
+    .print-time,.print-grades { font-size:.8em; font-weight:400; }
+    .print-split-wrap { display:flex; min-height:0; height:100%; align-items:stretch; }
+    .print-split-half { min-width:0; flex:1 1 0; padding:2px; }
+    .print-clean-table td { position:relative; }
+    .print-split-half + .print-split-half { border-left:0; }
+    .print-clean-table td:has(.print-split-wrap)::after { content:''; position:absolute; top:0; bottom:0; left:50%; border-left:1px dashed #000; pointer-events:none; }
+    .print-content .lesson-items { font-size:.8em !important; }
+    .print-notice { margin-top:10px; border:1px solid black; padding:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .design-band { position:relative; flex:0 0 auto; overflow:hidden; }
+    .design-editing .design-band:not([style="height:0mm"]) { outline:1px dashed #cbd5d1; outline-offset:-1px; background:#fcfdfc; }
+    .design-image { position:absolute; cursor:move; touch-action:none; user-select:none; }
+    .image-crop-frame { position:absolute; inset:0; overflow:hidden; }
+    .design-image img { pointer-events:none; }
+    .image-selected { outline:2px solid #0071e3; z-index:3; }
+    .image-resize-handle { display:none; width:12px; height:12px; position:absolute; bottom:0; right:0; background:#0071e3; cursor:nwse-resize; touch-action:none; }
+    .image-selected .image-resize-handle { display:block; }
+    .print-workspace { display:flex; align-items:flex-start; gap:18px; width:100%; }
+    .design-controls { position:sticky; top:0; width:250px; flex:none; background:white; border-radius:16px; padding:16px; font-size:12px; max-height:85vh; overflow:auto; }
+    .design-controls h3 { font-size:14px; font-weight:bold; margin:0 0 10px; }
+    .design-controls label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; }
+    .design-controls input[type=number],.design-controls select { width:110px; border:1px solid #d1d5db; border-radius:6px; padding:5px; background:white; }
+    .design-controls button,.design-upload { display:inline-block; border:1px solid #d1d5db; border-radius:8px; padding:7px 10px; cursor:pointer; }
+    .design-controls hr { margin:14px 0; }
+    .design-controls [hidden] { display:none; }
+    .preview-scroll { overflow:auto; flex:1 1 auto; max-height:87vh; padding:2px 10px 20px; }
+    .fit-status { font-size:12px; padding:8px 12px; border-radius:8px; max-width:1100px; margin-bottom:12px; }
+    .fit-ok { background:#e9f3ed; color:#1e3932; }
+    .fit-error { background:#fff0e6; color:#963900; }
+    #print-confirm-button:disabled { opacity:.4; cursor:not-allowed; }
+    @media print {
+      html,body { margin:0 !important; padding:0 !important; min-height:0 !important; height:auto !important; display:block !important; background:white !important; }
+      #print-area-host { margin:0; padding:0; width:max-content; }
+      #print-area-host .a4-sheet { box-shadow:none; margin:0; break-inside:avoid; break-after:avoid; }
+      #print-area-host .a4-sheet.is-portrait { height:296.5mm; }
+      #print-area-host .a4-sheet.is-landscape { height:209.5mm; }
+      .image-selected { outline:none; }
+      .image-resize-handle { display:none !important; }
+    }
+
   </style>
+  <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -205,7 +271,6 @@
       <div class="flex items-center gap-2">
         <select id="profile-select" onchange="switchProfile(this.value)" class="text-xs bg-white border border-[#E5E5EA] rounded-full px-3 py-1.5 font-medium"></select>
         <button onclick="openProfileModal('edit')" class="text-xs px-3 py-1.5 rounded-full border border-[#E5E5EA] bg-white hover:bg-[#F5F5F7]">学級設定</button>
-        <button onclick="openProfileModal('new')" class="text-xs px-3 py-1.5 rounded-full border border-[#E5E5EA] bg-white hover:bg-[#F5F5F7]">+ 先生</button>
         <button onclick="openPrintPreviewModal()" class="text-xs px-4 py-1.5 rounded-full bg-[#1E3932] text-white font-semibold hover:bg-[#2A4D3E]">印刷 / PDF</button>
       </div>
     </div>
@@ -220,7 +285,7 @@
       <div class="bg-white rounded-2xl border border-[#EFECE6] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <button onclick="shiftWeek(-1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">◀</button>
-          <span id="week-label" class="text-xs font-bold px-2 text-[#1E3932]"></span>
+          <span id="week-label" title="未選択時：A / ← で前週、D / → で翌週。Escで選択解除" class="text-xs font-bold px-2 text-[#1E3932]"></span>
           <button onclick="shiftWeek(1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">▶</button>
           <button onclick="copyPreviousWeek()" class="ml-1 px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">前週コピー</button>
           <button onclick="openHolidayModal()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">休日設定</button>
@@ -252,6 +317,10 @@
         </div>
       </div>
 
+      <div class="flex items-center justify-between text-xs text-[#6E6E73] px-2">
+        <span>A / ←：前週　D / →：翌週　Esc：コマの選択解除</span>
+        <label>持ち物の表示 <select id="item-display-select" onchange="setItemDisplay(this.value)" class="border rounded-full bg-white px-3 py-1"><option value="lesson">授業内</option><option value="daily">曜日ごと</option><option value="both">両方</option></select></label>
+      </div>
       <!-- 配布表示項目ポップオーバー -->
       <div id="print-options-popover" class="hidden bg-white rounded-2xl border border-[#EFECE6] p-3 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -264,7 +333,7 @@
       <!-- 左パレット ＋ 右時間割 -->
       <div class="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-3 items-start">
         <!-- 左パレット -->
-        <aside class="bg-white rounded-2xl border border-[#EFECE6] p-3 space-y-2.5">
+        <aside class="lg:sticky lg:top-[80px] bg-white rounded-2xl border border-[#EFECE6] p-3 space-y-2.5">
           <div class="flex gap-1 bg-[#F5F5F7] p-1 rounded-xl text-xs">
             <button data-ptab="subjects" onclick="switchPaletteTab('subjects')" class="ptab-btn flex-1 py-1 rounded-lg font-semibold">教科</button>
             <button data-ptab="routines" onclick="switchPaletteTab('routines')" class="ptab-btn flex-1 py-1 rounded-lg font-semibold">日課</button>
@@ -466,17 +535,56 @@
   </div>
 
   <!-- A4 印刷プレビューモーダル -->
-  <div id="print-preview-modal" onclick="if(event.target===this)closePrintPreviewModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex-col items-center p-4 overflow-y-auto">
-    <div class="w-full max-w-[1060px] flex items-center justify-between bg-white rounded-full px-4 py-2 mb-3 shadow">
-      <span id="preview-meta-label" class="text-xs font-bold text-[#1E3932]">A4 配布プリントプレビュー</span>
-      <div class="flex items-center gap-2">
-        <button onclick="printFromModal()" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white text-xs font-semibold">印刷する</button>
-        <button onclick="closePrintPreviewModal()" class="px-3 py-1.5 rounded-full border border-[#E5E5EA] text-xs">閉じる</button>
-      </div>
+  <div id="print-preview-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex-col items-center p-4 overflow-auto">
+    <div class="w-full flex items-center justify-between bg-white rounded-full px-4 py-2 mb-3 shadow">
+      <span id="preview-meta-label" class="text-xs font-bold"></span>
+      <div class="flex gap-2"><button id="print-confirm-button" onclick="printFromModal()" class="px-4 py-2 rounded-full bg-[#1E3932] text-white text-xs">印刷 / PDF保存</button><button onclick="closePrintPreviewModal()" class="px-4 py-2 text-xs">閉じる</button></div>
     </div>
-    <div id="a4-preview-sheet" class="a4-sheet"></div>
+    <div id="print-fit-status" role="status" aria-live="polite"></div>
+    <div class="print-workspace">
+      <aside class="design-controls">
+        <h3>先生ごとの印刷デザイン</h3>
+        <p>画像は上下のエリアに配置します。時間割と重ならず、先生ごとに自動保存されます。</p>
+        <label>用紙の向き<select id="design-orientation" onchange="updatePrintDesign('orientation',this.value)"><option value="landscape">A4 横</option><option value="portrait">A4 縦</option></select></label>
+        <label>文字の種類<select id="design-font" onchange="updatePrintDesign('fontFamily',this.value)"><option value="gothic">ゴシック</option><option value="maru">丸ゴシック</option><option value="mincho">明朝</option></select></label>
+        <label>基本文字サイズ<input id="design-font-size" type="number" min="10" max="18" onchange="updatePrintDesign('fontSize',this.value)"></label>
+        <label>上の画像エリア mm<input id="design-header-size" type="number" min="0" max="55" onchange="updatePrintDesign('headerMm',this.value)"></label>
+        <label>下の画像エリア mm<input id="design-footer-size" type="number" min="0" max="55" onchange="updatePrintDesign('footerMm',this.value)"></label>
+        <hr>
+        <label class="design-upload">＋ 画像を追加<input id="design-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange="addDesignImages(this.files)" class="hidden"></label>
+        <p>この画面で Ctrl / ⌘ + V でも画像を貼り付けできます。PNG / JPEG / WebP / GIF、最大8枚。</p>
+        <label>編集する画像<select id="design-image-list" onchange="selectDesignImage(this.value)"></select></label>
+        <div id="design-image-properties" hidden>
+          <label>配置エリア<select id="image-zone" onchange="updateDesignImage('zone',this.value)"><option value="header">上</option><option value="footer">下</option></select></label>
+          <label>左から mm<input id="image-x" type="number" step="0.5" min="0" onchange="updateDesignImage('x',this.value)"></label>
+          <label>上から mm<input id="image-y" type="number" step="0.5" min="0" onchange="updateDesignImage('y',this.value)"></label>
+          <label>幅 mm<input id="image-width" type="number" step="0.5" min="2" onchange="updateDesignImage('width',this.value)"></label>
+          <label>高さ mm<input id="image-height" type="number" step="0.5" min="2" onchange="updateDesignImage('height',this.value)"></label>
+          <label>縦横比を固定<input id="image-ratio" type="checkbox" onchange="updateDesignImage('lockRatio',this.checked)"></label>
+          <hr><h3>トリミング（切り取る割合 %）</h3>
+          <label>左<input id="crop-left" type="number" min="0" max="90" onchange="updateDesignImage('left',this.value)"></label>
+          <label>右<input id="crop-right" type="number" min="0" max="90" onchange="updateDesignImage('right',this.value)"></label>
+          <label>上<input id="crop-top" type="number" min="0" max="90" onchange="updateDesignImage('top',this.value)"></label>
+          <label>下<input id="crop-bottom" type="number" min="0" max="90" onchange="updateDesignImage('bottom',this.value)"></label>
+          <button onclick="resetImageCrop()">トリミングを戻す</button><button onclick="removeDesignImage()">画像を外す</button>
+          <div class="flex flex-wrap gap-1 mt-2"><button onclick="transformDesignImage('left')">左に90°</button><button onclick="transformDesignImage('right')">右に90°</button><button onclick="transformDesignImage('horizontal')">左右反転</button><button onclick="transformDesignImage('vertical')">上下反転</button></div>
+          <p>画像をドラッグして移動、右下で拡大縮小。選択後の矢印キーでも移動できます。</p>
+        </div>
+        <hr><button id="print-design-undo" onclick="undoPrintDesign()">元に戻す</button><button id="print-design-redo" onclick="undoPrintDesign(true)">やり直す</button>
+        <p>印刷設定はA4・倍率100%・余白なし・ヘッダーとフッターOFFを推奨します。</p>
+      </aside>
+      <div class="preview-scroll"><div id="a4-preview-sheet" class="a4-sheet"></div></div>
+    </div>
   </div>
 
+  <div id="list-edit-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3">
+      <h3 id="list-edit-title" class="font-bold"></h3>
+      <textarea id="list-edit-input" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea>
+      <p class="text-xs text-gray-500">1行に1つ入力。同じ名前は自動でまとめます。空欄で保存すると全て外します。</p>
+      <div class="flex justify-end gap-3"><button onclick="closeListEditor()">キャンセル</button><button class="bg-[#1E3932] text-white rounded-full px-4 py-2" onclick="saveListEditor()">保存</button></div>
+    </div>
+  </div>
   <!-- 印刷専用領域 -->
   <div id="print-area-host" class="hidden"></div>
 
@@ -560,6 +668,12 @@
     let modalInitialSnapshot = '';
     let confirmResolver = null;
     let hoverTimer = null;
+    let selectedDesignImage = null;
+    let designGesture = null;
+    let designHistory = [];
+    let designRedo = [];
+    let blockPointer = null;
+    let suppressBlockClick = false;
 
     function createInitialState() {
       const makeProfile = (id, className, teacher, type, grades) => ({
@@ -632,11 +746,8 @@
     }
 
     function saveStateToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('保存容量の上限に達しました');
-      }
+      try {localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}
+      catch(e){showToast('保存できませんでした。画像の数や大きさを減らし、保存先の空き容量を確認してください');return false;}
     }
 
     function getActiveProfile() {
@@ -731,7 +842,7 @@
       const week = ensureWeekData(profile, mondayISO);
       if (!week.cells[dateISO]) week.cells[dateISO] = {};
       if (!week.cells[dateISO][slotId]) {
-        const defaultSplit = profile.type === 'multi' ? (profile.defaultSplitMode !== 'merged') : false;
+        const defaultSplit = /^p\d+$/.test(slotId) && profile.type === 'multi' ? (profile.defaultSplitMode !== 'merged') : false;
         week.cells[dateISO][slotId] = { isSplit: defaultSplit, merged: {}, sub: {} };
       }
       return week.cells[dateISO][slotId];
@@ -754,10 +865,10 @@
 
     function pushHistory() {
       historyStack.push(JSON.stringify(state));
-      if (historyStack.length > 60) historyStack.shift();
-      redoStack = [];
-      updateUndoRedoButtons();
+      while(historyStack.length>30||(historyStack.length>1&&historyStack.reduce((n,s)=>n+s.length,0)>6000000))historyStack.shift();
+      redoStack=[];updateUndoRedoButtons();
     }
+
     function undoAction() {
       if (!historyStack.length) return;
       redoStack.push(JSON.stringify(state));
@@ -794,6 +905,7 @@
     }
 
     function switchProfile(id) {
+      if (id === '__new__') { document.getElementById('profile-select').value = getActiveProfile().id; openProfileModal('new'); return; }
       state.activeProfileId = id;
       const p = getActiveProfile();
       priorityGrade = p.grades[0] || 1;
@@ -853,7 +965,7 @@
       if (!haitoGrade || !p.grades.includes(haitoGrade)) haitoGrade = p.grades[0] || 1;
 
       const sel = document.getElementById('profile-select');
-      sel.innerHTML = state.profiles.map(pr => `<option value="${pr.id}" ${pr.id === p.id ? 'selected' : ''}>${escapeHtml(pr.className)}（${escapeHtml(pr.teacher)}）</option>`).join('');
+      sel.innerHTML = state.profiles.map(pr => `<option value="${pr.id}" ${pr.id === p.id ? 'selected' : ''}>${escapeHtml(pr.className)}（${escapeHtml(pr.teacher)}）</option>`).join('') + '<option value="__new__">＋ 新しい先生・学級を追加…</option>';
 
       updateUndoRedoButtons();
       renderPalette();
@@ -925,10 +1037,10 @@
         }).sort((a, b) => b.rem - a.rem);
 
         list.innerHTML = rows.map(r => `
-          <div draggable="true"
+          <div draggable="true" data-palette-name="${encodeURIComponent(r.name)}" data-palette-kind="subject" data-palette-color="${r.color}"
             ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(r.name)}', '${r.color}', 'subject')"
             data-hover-tip="${escapeHtml(r.name)}：予定残 約${r.rem}時間（Shift＋ドロップで合同/分割切替）"
-            class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border border-[#EFECE6] bg-white hover:border-[#1E3932]/40 cursor-grab text-xs">
+            class="palette-block flex items-center justify-between px-3 py-3 rounded-xl border border-[#EFECE6] bg-white hover:border-[#1E3932]/40 cursor-grab text-xs">
             <div class="flex items-center gap-2">
               <span class="w-3 h-3 rounded-full shrink-0" style="background:${r.color}"></span>
               <span class="font-medium">${escapeHtml(r.name)}</span>
@@ -938,13 +1050,13 @@
         `).join('');
       } else if (paletteTab === 'routines') {
         list.innerHTML = p.routines.map(name => `
-          <div draggable="true" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#64748B', 'routine')"
-            class="px-2.5 py-1.5 rounded-xl border border-[#EFECE6] bg-[#F5F5F7] text-xs cursor-grab">${escapeHtml(name)}</div>
+          <div draggable="true" data-palette-name="${encodeURIComponent(name)}" data-palette-kind="routine" data-palette-color="#64748B" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#64748B', 'routine')"
+            class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-[#F5F5F7] text-sm cursor-grab">${escapeHtml(name)}</div>
         `).join('');
       } else {
         list.innerHTML = p.items.map(name => `
-          <div draggable="true" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#1E3932', 'item')"
-            class="px-2.5 py-1.5 rounded-xl border border-[#EFECE6] bg-white text-xs cursor-grab">🎒 ${escapeHtml(name)}</div>
+          <div draggable="true" data-palette-name="${encodeURIComponent(name)}" data-palette-kind="item" data-palette-color="#1E3932" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#1E3932', 'item')"
+            class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-white text-sm cursor-grab">🎒 ${escapeHtml(name)}</div>
         `).join('');
       }
       bindHoverTooltips();
@@ -957,7 +1069,7 @@
       const isMulti = p.type === 'multi';
       const holidayStyle = p.holidayDisplayStyle || 'hatch';
 
-      document.getElementById('week-label').textContent = `${dates[0].slice(5)} 〜 ${dates[dates.length - 1].slice(5)}`;
+      document.getElementById('week-label').textContent = `${displayDate(dates[0])} 〜 ${displayDate(dates[dates.length - 1])}`;
       document.getElementById('sheet-title').value = week.title || `${p.className} 週間予定表`;
       document.getElementById('sheet-subtitle').textContent = `担任：${p.teacher} ／ ${p.grades.join('・')}年`;
       document.getElementById('week-notice').value = week.notice || '';
@@ -986,14 +1098,14 @@
         const patKey = week.patterns[d] || 'normal6';
         const patOptions = Object.entries(SCHEDULE_PATTERNS).map(([k, v]) => `<option value="${k}" ${patKey === k ? 'selected' : ''}>${v.name}</option>`).join('');
         thead += `<th class="py-1.5 px-1 text-xs">
-          <div class="font-bold ${hName || dt.getDay() === 0 ? 'text-red-600' : dt.getDay() === 6 ? 'text-[#0071E3]' : 'text-[#1D1D1F]'}">${d.slice(5)} (${dayNames[dt.getDay()]})</div>
+          <div class="font-bold ${hName || dt.getDay() === 0 ? 'text-red-600' : dt.getDay() === 6 ? 'text-[#0071E3]' : 'text-[#1D1D1F]'}">${displayDate(d)} (${dayNames[dt.getDay()]})</div>
           <select onchange="updateDayPattern('${d}', this.value)" class="mt-0.5 text-[10px] border border-[#E5E5EA] rounded-full px-1.5 py-0.5 bg-white">${patOptions}</select>
           ${isMulti ? `<div class="grid grid-cols-2 text-[10px] text-[#6E6E73] mt-1 border-t border-[#E5E5EA] pt-0.5"><span>${p.grades[0]}年</span><span>${p.grades[1] || ''}年</span></div>` : ''}
         </th>`;
       });
       thead += `</tr></thead>`;
 
-      const maxSlots = SCHEDULE_PATTERNS.normal6.slots;
+      const maxSlots = [...SCHEDULE_PATTERNS.normal6.slots, {id:'items',label:'持ち物',time:'ここへ持ち物を追加',isClass:false}];
       const holidayClass = holidayStyle === 'gray' ? 'holiday-gray' : holidayStyle === 'none' ? 'holiday-none' : 'holiday-hatch';
       let tbody = '<tbody>';
 
@@ -1019,7 +1131,7 @@
           }
 
           const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
-          const slot = pat.slots.find(s => s.id === baseSlot.id);
+          const slot = baseSlot.id === 'items' ? baseSlot : pat.slots.find(s => s.id === baseSlot.id);
           if (!slot) {
             tbody += `<td class="bg-[#FAFAFA] text-center text-[10px] text-[#9CA3AF]">—</td>`;
             return;
@@ -1027,10 +1139,7 @@
 
           const entry = getSlotEntry(p, p.currentWeekMonday, d, slot.id);
           if (!slot.isClass) {
-            const text = entry.merged.subjectName || slot.defaultText || '';
-            tbody += `<td ondblclick="openCellModal('${d}','${slot.id}','merged')" class="px-2 py-2 text-center bg-[#F9FAFB] cursor-pointer">
-              <div class="font-semibold text-[#374151]" style="font-size:${fmt.fontSize}px">${escapeHtml(text)}</div>
-            </td>`;
+            tbody += renderListCell(p, d, slot, entry);
             return;
           }
 
@@ -1059,7 +1168,7 @@
               <div class="h-full flex flex-col items-center justify-center ${fmt.bold ? 'font-bold' : ''} ${fmt.italic ? 'italic' : ''} ${fmt.underline ? 'underline' : ''}" style="font-size:${fmt.fontSize}px;text-align:${fmt.textAlign}">
                 ${c.subjectName ? `<div class="font-bold text-[#1D1D1F]">${escapeHtml(c.subjectName)}</div>` : ''}
                 ${c.topic ? `<div class="text-[11px] text-[#374151] leading-tight">${escapeHtml(c.topic)}</div>` : ''}
-                ${c.item ? `<div class="text-[10px] text-[#0071E3]">持:${escapeHtml(c.item)}</div>` : ''}
+                ${renderLessonItems(p, d, c)}
               </div>
             </td>`;
           }
@@ -1069,12 +1178,13 @@
       tbody += '</tbody>';
       table.innerHTML = thead + tbody;
 
+      document.getElementById('item-display-select').value = p.itemDisplay || 'both';
       const disRow = document.getElementById('dismissal-row');
       disRow.style.gridTemplateColumns = `repeat(${dates.length}, minmax(0, 1fr))`;
       disRow.innerHTML = dates.map(d => {
         const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
         const val = week.dismissals[d] || pat.dismissal || '15:40';
-        return `<input value="${escapeHtml(val)}" onchange="updateDismissal('${d}', this.value)" class="w-full text-center bg-white border border-[#E5E5EA] rounded-lg py-1 font-semibold text-[#1E3932]" />`;
+        return dismissalControls(d, val);
       }).join('');
     }
 
@@ -1093,7 +1203,7 @@
         class="h-full px-1.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${bg}">
         ${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${escapeHtml(c.subjectName)}</div>` : ''}
         ${c.topic ? `<div class="text-[10px] text-[#374151] leading-tight text-center">${escapeHtml(c.topic)}</div>` : ''}
-        ${c.item ? `<div class="text-[9px] text-[#0071E3]">持:${escapeHtml(c.item)}</div>` : ''}
+        ${renderLessonItems(profile, dateISO, c)}
       </div>`;
     }
 
@@ -1108,92 +1218,56 @@
       renderEditorView();
     }
 
-    function handlePaletteDragStart(e, encodedName, color, kind) {
-      dragPayload = { source: 'palette', name: decodeURIComponent(encodedName), color, kind };
-      e.dataTransfer.effectAllowed = 'copy';
+    function handlePaletteDragStart(e,encodedName,color,kind) {
+      e.stopPropagation();dragPayload={source:'palette',name:decodeURIComponent(encodedName),color,kind};
+      e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',dragPayload.name);
     }
 
-    function handleCellDragStart(e, dateISO, slotId, subKey) {
-      const p = getActiveProfile();
-      const entry = getSlotEntry(p, p.currentWeekMonday, dateISO, slotId);
-      const data = entry.isSplit ? entry.sub[subKey] : entry.merged;
-      if (!data || !data.subjectName) return e.preventDefault();
-      dragPayload = {
-        source: 'cell',
-        dateISO, slotId, subKey,
-        isCopy: !!(e.ctrlKey || e.metaKey),
-        wasSplit: entry.isSplit,
-        data: JSON.parse(JSON.stringify(data))
-      };
-      e.dataTransfer.effectAllowed = dragPayload.isCopy ? 'copy' : 'move';
+    function handleCellDragStart(e,dateISO,slotId,subKey) {
+      e.stopPropagation();const p=getActiveProfile(),entry=getSlotEntry(p,p.currentWeekMonday,dateISO,slotId);
+      const data=entry.isSplit?entry.sub[subKey]:entry.merged;
+      if(!data?.subjectName){dragPayload=null;return e.preventDefault();}
+      dragPayload={source:'cell',kind:'subject',dateISO,slotId,subKey,isCopy:!!(e.ctrlKey||e.metaKey),wasSplit:entry.isSplit,data:JSON.parse(JSON.stringify(data))};
+      e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain',data.subjectName);
     }
 
     function handleCellDragOver(e) {
-      e.preventDefault();
-      const el = e.currentTarget;
-      el.classList.remove('drag-over-cell', 'drag-over-shift');
-      el.classList.add(e.shiftKey ? 'drag-over-shift' : 'drag-over-cell');
+      const el=e.currentTarget;el.classList.remove('drag-over-cell','drag-over-shift');
+      if(!dragPayload||slotKind(getActiveProfile(),el.dataset.date,el.dataset.slot)!==dragPayload.kind){if(e.dataTransfer)e.dataTransfer.dropEffect='none';return;}
+      e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=dragPayload.source==='palette'||dragPayload.isCopy?'copy':'move';
+      el.classList.add(e.shiftKey&&dragPayload.kind==='subject'?'drag-over-shift':'drag-over-cell');
     }
+
     function handleCellDragLeave(e) {
       e.currentTarget.classList.remove('drag-over-cell', 'drag-over-shift');
     }
 
-    function handleCellDrop(e, targetDate, targetSlot, targetSub) {
-      e.preventDefault();
-      e.currentTarget.classList.remove('drag-over-cell', 'drag-over-shift');
-      if (!dragPayload) return;
-
-      const p = getActiveProfile();
-      const targetEntry = getSlotEntry(p, p.currentWeekMonday, targetDate, targetSlot);
-      pushHistory();
-
-      if (p.type === 'multi' && e.shiftKey) {
-        const mode = p.shiftDropMode || 'toggle';
-        if (mode === 'merge') targetEntry.isSplit = false;
-        else if (mode === 'split') targetEntry.isSplit = true;
-        else targetEntry.isSplit = !targetEntry.isSplit;
-      }
-
-      if (dragPayload.source === 'palette') {
-        const itemObj = { subjectName: dragPayload.name, topic: '', item: '', note: '' };
-        if (p.type === 'multi' && targetEntry.isSplit) {
-          const key = targetSub === 'merged' ? String(p.grades[0]) : targetSub;
-          targetEntry.sub[key] = itemObj;
-        } else {
-          targetEntry.merged = itemObj;
-        }
-      } else if (dragPayload.source === 'cell') {
-        const srcEntry = getSlotEntry(p, p.currentWeekMonday, dragPayload.dateISO, dragPayload.slotId);
-        const srcData = dragPayload.data;
-        const targetData = targetEntry.isSplit ? targetEntry.sub[targetSub] : targetEntry.merged;
-
-        if (p.type === 'multi' && dragPayload.isCopy) {
-          targetEntry.isSplit = dragPayload.wasSplit;
-        }
-
-        if (targetEntry.isSplit) {
-          const key = targetSub === 'merged' ? String(p.grades[0]) : targetSub;
-          targetEntry.sub[key] = JSON.parse(JSON.stringify(srcData));
-        } else {
-          targetEntry.merged = JSON.parse(JSON.stringify(srcData));
-        }
-
-        if (!dragPayload.isCopy) {
-          if (targetData && targetData.subjectName && !(dragPayload.dateISO === targetDate && dragPayload.slotId === targetSlot && dragPayload.subKey === targetSub)) {
-            if (srcEntry.isSplit) srcEntry.sub[dragPayload.subKey] = JSON.parse(JSON.stringify(targetData));
-            else srcEntry.merged = JSON.parse(JSON.stringify(targetData));
-          } else {
-            if (srcEntry.isSplit) delete srcEntry.sub[dragPayload.subKey];
-            else srcEntry.merged = {};
-            resetEntryToDefaultSplit(p, srcEntry);
-          }
+    function handleCellDrop(e,targetDate,targetSlot,targetSub) {
+      e.preventDefault();e.stopPropagation();e.currentTarget.classList.remove('drag-over-cell','drag-over-shift');
+      const payload=dragPayload;dragPayload=null;if(!payload)return;
+      const p=getActiveProfile();
+      if(slotKind(p,targetDate,targetSlot)!==payload.kind){showToast('教科は授業の行、日課は朝・給食の行、持ち物は持ち物の行へ置いてください');return;}
+      const sameEntry=payload.dateISO===targetDate&&payload.slotId===targetSlot;
+      if(sameEntry&&(payload.source==='list'||payload.subKey===targetSub||e.shiftKey))return;
+      if(payload.kind!=='subject'){
+        const list=getList(p,targetDate,targetSlot);if(list.includes(payload.name)){showToast('同じ名前は1つまでです');return;}
+        pushHistory();list.push(payload.name);
+        if(payload.source==='list'&&!payload.isCopy){const source=getList(p,payload.dateISO,payload.slotId);const index=source.indexOf(payload.name);if(index>=0)source.splice(index,1);}
+      }else{
+        const target=getSlotEntry(p,p.currentWeekMonday,targetDate,targetSlot);pushHistory();
+        if(p.type==='multi'&&e.shiftKey){const mode=p.shiftDropMode||'toggle';target.isSplit=mode==='merge'?false:mode==='split'?true:!target.isSplit;}
+        const key=targetSub==='merged'?String(p.grades[0]):targetSub;
+        const previous=JSON.parse(JSON.stringify((target.isSplit?target.sub[key]:target.merged)||{}));
+        const data=payload.source==='palette'?{subjectName:payload.name,topic:'',item:'',note:''}:payload.data;
+        if(target.isSplit)target.sub[key]=JSON.parse(JSON.stringify(data));else target.merged=JSON.parse(JSON.stringify(data));
+        if(payload.source==='cell'&&!payload.isCopy){
+          const source=getSlotEntry(p,p.currentWeekMonday,payload.dateISO,payload.slotId);
+          if(source.isSplit){if(previous.subjectName)source.sub[payload.subKey]=previous;else delete source.sub[payload.subKey];}
+          else source.merged=previous.subjectName?previous:{};
+          if(!previous.subjectName&&!sameEntry)resetEntryToDefaultSplit(p,source);
         }
       }
-
-      dragPayload = null;
-      saveStateToStorage();
-      renderEditorView();
-      renderPalette();
+      saveStateToStorage();renderEditorView();renderPalette();
     }
 
     function openCellModal(dateISO, slotId, subKey) {
@@ -1347,6 +1421,8 @@
       if (modalEditContext && modalEditContext.mode === 'new') {
         const base = JSON.parse(JSON.stringify(getActiveProfile()));
         base.id = `prof-${Date.now()}`;
+        base.printDesign = undefined;
+        base.weeks = {};
         base.className = className;
         base.teacher = teacher;
         base.type = type;
@@ -1646,110 +1722,55 @@
       renderEditorView();
     }
 
-    function buildPrintSheetHTML(p, week, dates) {
-      const opts = p.printOptions || {};
-      const isMulti = p.type === 'multi';
-      const holidayStyle = p.holidayDisplayStyle || 'hatch';
-      const holidayClass = holidayStyle === 'gray' ? 'holiday-gray' : holidayStyle === 'none' ? 'holiday-none' : 'holiday-hatch';
-      const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
-
-      let html = `<div class="flex items-end justify-between border-b-2 border-black pb-2 mb-3">
-        <div>
-          <div class="text-lg font-bold">${escapeHtml(week.title || p.className + ' 週間予定表')}</div>
-          ${opts.period !== false ? `<div class="text-xs">${dates[0]} 〜 ${dates[dates.length - 1]}</div>` : ''}
-        </div>
-        <div class="text-right text-xs">
-          ${opts.date !== false ? `<div>発行：${toISO(new Date())}</div>` : ''}
-          ${opts.teacher !== false ? `<div>担任：${escapeHtml(p.teacher)}</div>` : ''}
-        </div>
-      </div>`;
-
-      html += `<table class="print-clean-table"><thead><tr><th style="width:12%">校時</th>`;
-      dates.forEach(d => {
-        const dt = parseISO(d);
-        html += `<th>${d.slice(5)}(${dayNames[dt.getDay()]})</th>`;
+    function buildPrintSheetHTML(p,week,dates) {
+      const opts=p.printOptions||{}, design=getPrintDesign(p),dayNames=['日','月','火','水','木','金','土'];
+      const renderCourse=c=>c?`${c.subjectName?`<div class="print-course">${escapeHtml(c.subjectName)}</div>`:''}${opts.topic!==false&&c.topic?`<div class="print-detail">${escapeHtml(c.topic)}</div>`:''}`:'';
+      let html=`<div class="print-heading"><div><h1>${escapeHtml(week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${dates[0].slice(0,4)}/${displayDate(dates[0])} 〜 ${displayDate(dates.at(-1))}</div>`:''}</div><div>${opts.date!==false?`<div>発行：${toISO(new Date()).replaceAll('-','/')}</div>`:''}${opts.teacher!==false?`<div>担任：${escapeHtml(p.teacher)}</div>`:''}</div></div>`;
+      html+=`<table class="print-clean-table"><thead><tr><th style="width:12%">校時</th>${dates.map(d=>`<th>${opts.date!==false?`${displayDate(d)} `:''}(${dayNames[parseISO(d).getDay()]})${p.type==='multi'?`<div class="print-grades">${p.grades.join('・')}年</div>`:''}</th>`).join('')}</tr></thead><tbody>`;
+      const slots=SCHEDULE_PATTERNS.normal6.slots.filter(s=>s.isClass||opts.routines!==false);
+      if(opts.item!==false&&(p.itemDisplay||'both')!=='lesson')slots.push({id:'items',label:'持ち物',isClass:false});
+      slots.forEach((base,r)=>{
+        html+=`<tr ${base.isClass?'data-print-class="true"':''}><th>${escapeHtml(base.label)}${base.time&&opts.times!==false?`<div class="print-time">${base.time}</div>`:''}</th>`;
+        dates.forEach(d=>{
+          const day=parseISO(d).getDay(), holiday=state.holidays?.[d]||(day===0?'日曜日':day===6?'土曜日':'');
+          if(holiday){if(r===0)html+=`<td rowspan="${slots.length}" class="holiday-${p.holidayDisplayStyle||'hatch'}"><span class="vertical-holiday-label">${escapeHtml(holiday)}</span></td>`;return;}
+          const pat=SCHEDULE_PATTERNS[week.patterns[d]||'normal6']||SCHEDULE_PATTERNS.normal6;
+          const slot=base.id==='items'?base:pat.slots.find(s=>s.id===base.id);
+          if(!slot){html+='<td>—</td>';return;}
+          if(base.id==='items'){html+=`<td>${dailyItemSummary(p,d).map(i=>escapeHtml(i.label)).join('<br>')}</td>`;return;}
+          if(!base.isClass){html+=`<td>${getList(p,d,slot.id).map(escapeHtml).join('<br>')}</td>`;return;}
+          const entry=getSlotEntry(p,p.currentWeekMonday,d,slot.id);
+          const renderCell=c=>renderCourse(c)+(opts.item!==false&&c?renderLessonItems(p,d,c,true):'');
+          if(p.type==='multi'&&entry.isSplit)html+=`<td><div class="print-split-wrap">${p.grades.map(g=>`<div class="print-split-half">${renderCell(entry.sub[String(g)])}</div>`).join('')}</div></td>`;
+          else html+=`<td>${renderCell(entry.merged||{})}</td>`;
+        });html+='</tr>';
       });
-      html += `</tr></thead><tbody>`;
-
-      const slots = SCHEDULE_PATTERNS.normal6.slots;
-      slots.forEach((baseSlot, rIdx) => {
-        html += `<tr><td><div class="font-bold text-xs">${baseSlot.label}</div>${opts.times !== false ? `<div class="text-[10px]">${baseSlot.time}</div>` : ''}</td>`;
-        dates.forEach(d => {
-          const dt = parseISO(d);
-          const hName = state.holidays && state.holidays[d];
-          const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
-          if (hName || (isWeekend && p.weekdayLayout !== 'mon-fri')) {
-            if (rIdx === 0) {
-              const lbl = hName || (dt.getDay() === 0 ? '日曜日' : '土曜日');
-              html += `<td rowspan="${slots.length}" class="${holidayClass}"><div class="inline-flex vertical-holiday-label text-lg px-1 py-4 border border-black bg-white">${escapeHtml(lbl)}</div></td>`;
-            }
-            return;
-          }
-          const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
-          const slot = pat.slots.find(s => s.id === baseSlot.id);
-          if (!slot) return html += `<td>—</td>`;
-          const entry = getSlotEntry(p, p.currentWeekMonday, d, slot.id);
-          if (!slot.isClass) {
-            if (opts.routines === false) return html += `<td></td>`;
-            return html += `<td class="text-xs font-semibold">${escapeHtml(entry.merged.subjectName || slot.defaultText || '')}</td>`;
-          }
-          if (isMulti && entry.isSplit) {
-            const gA = String(p.grades[0]);
-            const gB = String(p.grades[1] || p.grades[0]);
-            const renderHalf = c => {
-              if (!c || !c.subjectName) return '';
-              return `<div class="font-bold text-xs">${escapeHtml(c.subjectName)}</div>${opts.topic !== false && c.topic ? `<div class="text-[10px]">${escapeHtml(c.topic)}</div>` : ''}${opts.item !== false && c.item ? `<div class="text-[9px]">持:${escapeHtml(c.item)}</div>` : ''}`;
-            };
-            html += `<td class="p-0"><div class="print-split-wrap"><div class="print-split-half">${renderHalf(entry.sub[gA])}</div><div class="print-split-half">${renderHalf(entry.sub[gB])}</div></div></td>`;
-          } else {
-            const c = entry.merged || {};
-            html += `<td>${c.subjectName ? `<div class="font-bold text-xs">${escapeHtml(c.subjectName)}</div>` : ''}${opts.topic !== false && c.topic ? `<div class="text-[10px]">${escapeHtml(c.topic)}</div>` : ''}${opts.item !== false && c.item ? `<div class="text-[9px]">持:${escapeHtml(c.item)}</div>` : ''}</td>`;
-          }
-        });
-        html += `</tr>`;
-      });
-
-      if (opts.dismissal !== false) {
-        html += `<tr><td class="font-bold text-xs">下校時刻</td>`;
-        dates.forEach(d => {
-          const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
-          html += `<td class="text-xs font-semibold">${escapeHtml(week.dismissals[d] || pat.dismissal || '15:40')}</td>`;
-        });
-        html += `</tr>`;
-      }
-      html += `</tbody></table>`;
-
-      if (opts.notice !== false) {
-        html += `<div class="mt-3 border border-black p-2.5 text-xs"><div class="font-bold mb-1">お知らせ・ご家庭への連絡</div><div class="whitespace-pre-line">${escapeHtml(week.notice || '')}</div></div>`;
-      }
+      if(opts.dismissal!==false){html+='<tr><th>下校時刻</th>';dates.forEach(d=>{const pat=SCHEDULE_PATTERNS[week.patterns[d]||'normal6']||SCHEDULE_PATTERNS.normal6;html+=`<td>${slotKind(p,d,'items')?escapeHtml(week.dismissals[d]||pat.dismissal):'—'}</td>`;});html+='</tr>';}
+      html+='</tbody></table>';
+      if(opts.notice!==false)html+=`<div class="print-notice"><strong>お知らせ・ご家庭への連絡</strong><div>${escapeHtml(week.notice||'')}</div></div>`;
       return html;
     }
 
     function openPrintPreviewModal() {
-      const p = getActiveProfile();
-      const week = ensureWeekData(p, p.currentWeekMonday);
-      const dates = getVisibleDates(p, p.currentWeekMonday);
-      const sheet = document.getElementById('a4-preview-sheet');
-      sheet.className = `a4-sheet ${p.printOrientation === 'portrait' ? 'is-portrait' : 'is-landscape'}`;
-      sheet.innerHTML = buildPrintSheetHTML(p, week, dates);
-      document.getElementById('preview-meta-label').textContent = `A4 ${p.printOrientation === 'portrait' ? '縦向き' : '横向き'} プレビュー`;
-      const m = document.getElementById('print-preview-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      selectedDesignImage=null;designHistory=[];designRedo=[];const modal=document.getElementById('print-preview-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      renderDesignControls();refreshPrintPreview();
+      document.fonts?.ready.then(()=>{if(!modal.classList.contains('hidden'))refreshPrintPreview();});
     }
 
     function closePrintPreviewModal() {
-      const m = document.getElementById('print-preview-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal=document.getElementById('print-preview-modal');modal.classList.add('hidden');modal.classList.remove('flex');selectedDesignImage=null;
     }
 
     function printFromModal() {
-      const p = getActiveProfile();
-      const week = ensureWeekData(p, p.currentWeekMonday);
-      const dates = getVisibleDates(p, p.currentWeekMonday);
-      const host = document.getElementById('print-area-host');
-      host.innerHTML = `<div class="a4-sheet ${p.printOrientation === 'portrait' ? 'is-portrait' : 'is-landscape'}" style="box-shadow:none;width:100%;min-height:auto;">${buildPrintSheetHTML(p, week, dates)}</div>`;
+      const host=document.getElementById('print-area-host');
+      host.style.display='block';host.style.position='absolute';host.style.left='-10000px';
+      host.innerHTML='<div class="a4-sheet"></div>';
+      host.firstElementChild.style.height=(printPageSize(getActiveProfile()).height-0.5)+'mm';
+      const result=fillPrintPage(host.firstElementChild,false);
+      host.style.position='';host.style.left='';host.style.display='';
+      if(!result.ok){host.innerHTML='';showToast('読みやすい大きさでA4一枚に収まるよう調整してください');return;}
+      const pageStyle=document.getElementById('print-page-size');
+      pageStyle.textContent=`@page { size:A4 ${getActiveProfile().printOrientation==='portrait'?'portrait':'landscape'}; margin:0; }`;
       window.print();
     }
 
@@ -1779,84 +1800,415 @@
       });
     }
 
+    document.addEventListener('pointerdown',e=>{
+      if(selectedCell&&!e.target.closest('[data-date][data-slot],#cell-modal,#confirm-modal'))clearCellSelection();
+    });
+    document.addEventListener('dragend',()=>{
+      dragPayload=null;document.querySelectorAll('.drag-over-cell,.drag-over-shift').forEach(el=>el.classList.remove('drag-over-cell','drag-over-shift'));
+    });
     document.addEventListener('keydown', e => {
-      if (e.isComposing) return;
-      const confirmOpen = !document.getElementById('confirm-modal').classList.contains('hidden');
-      if (confirmOpen) {
-        if (e.key === 'Enter') { e.preventDefault(); resolveConfirm('save'); }
-        if (e.key === 'Escape') { e.preventDefault(); resolveConfirm('cancel'); }
-        return;
+      if(e.isComposing)return;
+      if(!document.getElementById('confirm-modal').classList.contains('hidden')){
+        if(e.key==='Enter'){e.preventDefault();resolveConfirm('save');}
+        if(e.key==='Escape'){e.preventDefault();resolveConfirm('cancel');}return;
       }
-      const tag = document.activeElement && document.activeElement.tagName;
-      const isEditingText = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-      const isMod = e.ctrlKey || e.metaKey;
-
-      if (isMod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); return undoAction(); }
-      if ((isMod && e.key.toLowerCase() === 'y') || (isMod && e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); return redoAction(); }
-      if (isEditingText) return;
-
-      if (selectedCell && (e.key === 'Delete' || e.key === 'Backspace')) {
-        e.preventDefault();
-        const p = getActiveProfile();
-        const entry = getSlotEntry(p, p.currentWeekMonday, selectedCell.dateISO, selectedCell.slotId);
-        pushHistory();
-        if (entry.isSplit) delete entry.sub[selectedCell.subKey];
-        else entry.merged = {};
-        resetEntryToDefaultSplit(p, entry);
-        saveStateToStorage();
-        renderEditorView();
-        renderPalette();
-        showToast('コマを空にして既定の形態に戻しました');
-        return;
+      const editing=e.target.isContentEditable || e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]');
+      const modalOpen=['cell-modal','profile-modal','holiday-modal','print-preview-modal','list-edit-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+      if(modalOpen){if(e.key==='Escape'&&!editing){if(!document.getElementById('cell-modal').classList.contains('hidden'))requestCloseCellModal();else if(!document.getElementById('list-edit-modal').classList.contains('hidden'))closeListEditor();}return;}
+      if(editing)return;
+      const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
+      if(e.key==='Escape'){e.preventDefault();clearCellSelection();return;}
+      if(!mod&&!e.altKey&&!e.shiftKey&&!selectedCell&&!dragPayload&&activeTab==='editor'){
+        if(['a','arrowleft','d','arrowright'].includes(key)){e.preventDefault();if(!e.repeat)shiftWeek(['a','arrowleft'].includes(key)?-1:1);return;}
       }
-
-      if (isMod && selectedCell && (e.key.toLowerCase() === 'c' || e.key.toLowerCase() === 'x')) {
-        e.preventDefault();
-        const p = getActiveProfile();
-        const entry = getSlotEntry(p, p.currentWeekMonday, selectedCell.dateISO, selectedCell.slotId);
-        const data = entry.isSplit ? entry.sub[selectedCell.subKey] : entry.merged;
-        if (!data || !data.subjectName) return;
-        const wasCut = e.key.toLowerCase() === 'x';
-        clipboardCell = {
-          sourceDateISO: selectedCell.dateISO,
-          sourceSlotId: selectedCell.slotId,
-          sourceSubKey: selectedCell.subKey,
-          wasSplit: entry.isSplit,
-          wasCut,
-          data: JSON.parse(JSON.stringify(data))
-        };
-        if (wasCut) {
-          pushHistory();
-          if (entry.isSplit) delete entry.sub[selectedCell.subKey];
-          else entry.merged = {};
-          resetEntryToDefaultSplit(p, entry);
-          saveStateToStorage();
-          renderEditorView();
-          renderPalette();
-        }
-        showToast(wasCut ? '切り取りました' : 'コピーしました');
-        return;
+      if(mod&&key==='z'&&!e.shiftKey){e.preventDefault();return undoAction();}
+      if(mod&&(key==='y'||key==='z'&&e.shiftKey)){e.preventDefault();return redoAction();}
+      if(!selectedCell||activeTab!=='editor')return;
+      const p=getActiveProfile();if(slotKind(p,selectedCell.dateISO,selectedCell.slotId)!=='subject')return;
+      const entry=getSlotEntry(p,p.currentWeekMonday,selectedCell.dateISO,selectedCell.slotId);
+      if(e.key==='Delete'||e.key==='Backspace'){
+        e.preventDefault();pushHistory();if(entry.isSplit)delete entry.sub[selectedCell.subKey];else entry.merged={};resetEntryToDefaultSplit(p,entry);saveStateToStorage();renderEditorView();renderPalette();return;
       }
-
-      if (isMod && selectedCell && clipboardCell && e.key.toLowerCase() === 'v') {
-        e.preventDefault();
-        const p = getActiveProfile();
-        const entry = getSlotEntry(p, p.currentWeekMonday, selectedCell.dateISO, selectedCell.slotId);
-        pushHistory();
-        if (p.type === 'multi' && e.shiftKey) entry.isSplit = !entry.isSplit;
-        if (entry.isSplit) {
-          const key = selectedCell.subKey === 'merged' ? String(p.grades[0]) : selectedCell.subKey;
-          entry.sub[key] = JSON.parse(JSON.stringify(clipboardCell.data));
-        } else {
-          entry.merged = JSON.parse(JSON.stringify(clipboardCell.data));
-        }
-        if (clipboardCell.wasCut) clipboardCell = null;
-        saveStateToStorage();
-        renderEditorView();
-        renderPalette();
-        showToast('貼り付けました');
+      if(mod&&(key==='c'||key==='x')){
+        const data=entry.isSplit?entry.sub[selectedCell.subKey]:entry.merged;if(!data?.subjectName)return;
+        e.preventDefault();clipboardCell={wasSplit:entry.isSplit,wasCut:key==='x',data:JSON.parse(JSON.stringify(data))};
+        if(key==='x'){pushHistory();if(entry.isSplit)delete entry.sub[selectedCell.subKey];else entry.merged={};saveStateToStorage();renderEditorView();renderPalette();}return;
+      }
+      if(mod&&key==='v'&&clipboardCell){
+        e.preventDefault();pushHistory();if(p.type==='multi'&&e.shiftKey)entry.isSplit=!entry.isSplit;
+        if(entry.isSplit)entry.sub[selectedCell.subKey==='merged'?String(p.grades[0]):selectedCell.subKey]=JSON.parse(JSON.stringify(clipboardCell.data));else entry.merged=JSON.parse(JSON.stringify(clipboardCell.data));
+        if(clipboardCell.wasCut)clipboardCell=null;saveStateToStorage();renderEditorView();renderPalette();
       }
     });
+
+    function startBlockPointer(e) {
+      if(e.button!==0||e.target.closest('button,input,select,textarea'))return;
+      const source=e.target.closest('.palette-block,.list-chip,[data-sub][draggable="true"]');
+      if(!source)return;
+      e.preventDefault();source.setPointerCapture(e.pointerId);
+      blockPointer={source,pointer:e.pointerId,x:e.clientX,y:e.clientY,clientY:e.clientY,active:false,copy:e.ctrlKey||e.metaKey,target:null};
+    }
+
+    function moveBlockPointer(e) {
+      const g=blockPointer;if(!g||e.pointerId!==g.pointer)return;
+      g.clientY=e.clientY;
+      if(!g.active){
+        if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;
+        const fake={stopPropagation(){},preventDefault(){},ctrlKey:g.copy,dataTransfer:{setData(){}}};
+        if(g.source.dataset.paletteKind)handlePaletteDragStart(fake,g.source.dataset.paletteName,g.source.dataset.paletteColor,g.source.dataset.paletteKind);
+        else if(g.source.dataset.listIndex!==undefined){const cell=g.source.closest('[data-date]');handleListDragStart(fake,cell.dataset.date,cell.dataset.slot,Number(g.source.dataset.listIndex));}
+        else handleCellDragStart(fake,g.source.dataset.date,g.source.dataset.slot,g.source.dataset.sub);
+        if(!dragPayload)return;
+        g.active=true;g.ghost=document.createElement('div');g.ghost.className='block-drag-ghost';g.ghost.textContent=dragPayload.name||dragPayload.data.subjectName;document.body.appendChild(g.ghost);
+        const autoScroll=()=>{if(blockPointer!==g||!g.active)return;if(g.clientY<65)window.scrollBy(0,-14);else if(g.clientY>window.innerHeight-55)window.scrollBy(0,14);requestAnimationFrame(autoScroll);};requestAnimationFrame(autoScroll);
+      }
+      e.preventDefault();g.ghost.style.left=e.clientX+12+'px';g.ghost.style.top=e.clientY+12+'px';
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-date][data-slot][data-sub]');
+      if(g.target&&g.target!==target)g.target.classList.remove('drag-over-cell','drag-over-shift');g.target=target;
+      if(target)handleCellDragOver({preventDefault(){},currentTarget:target,shiftKey:e.shiftKey,dataTransfer:{}});
+    }
+
+    function endBlockPointer(e,cancel=false) {
+      const g=blockPointer;if(!g||e.pointerId!==g.pointer)return;blockPointer=null;
+      g.source.releasePointerCapture(e.pointerId);
+      if(!g.active)return;
+      e.preventDefault();g.ghost?.remove();suppressBlockClick=true;
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-date][data-slot][data-sub]');
+      g.target?.classList.remove('drag-over-cell','drag-over-shift');
+      if(target&&!cancel)handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:target,shiftKey:e.shiftKey},target.dataset.date,target.dataset.slot,target.dataset.sub);
+      else dragPayload=null;
+      setTimeout(()=>{suppressBlockClick=false;},0);
+    }
+
+    function displayDate(iso) {
+      const [,m,d] = iso.split('-');
+      return `${Number(m)}/${Number(d)}`;
+    }
+
+
+    function slotKind(profile, date, slotId) {
+      const day = parseISO(date).getDay();
+      if ((state.holidays && state.holidays[date]) || day === 0 || day === 6) return null;
+      if (slotId === 'items') return 'item';
+      const week = ensureWeekData(profile, profile.currentWeekMonday);
+      const slot = (SCHEDULE_PATTERNS[week.patterns[date] || 'normal6'] || SCHEDULE_PATTERNS.normal6).slots.find(s => s.id === slotId);
+      return slot ? (slot.isClass ? 'subject' : 'routine') : null;
+    }
+
+
+    function getList(profile, date, slotId) {
+      const entry = getSlotEntry(profile, profile.currentWeekMonday, date, slotId);
+      if (!Array.isArray(entry.list)) {
+        const slot = SCHEDULE_PATTERNS.normal6.slots.find(s => s.id === slotId);
+        const week = ensureWeekData(profile, profile.currentWeekMonday);
+        const patternSlot = (SCHEDULE_PATTERNS[week.patterns[date] || 'normal6'] || SCHEDULE_PATTERNS.normal6).slots.find(s => s.id === slotId);
+        entry.list = entry.merged.subjectName ? [entry.merged.subjectName] : ((patternSlot || slot)?.defaultText || '').split('・').filter(Boolean);
+      }
+      return entry.list;
+    }
+
+
+    function splitItemNames(text) {
+      return [...new Set(String(text || '').split(/[\n、,，]+/).map(s => s.trim()).filter(Boolean))];
+    }
+
+
+    function dailyItemSummary(profile, date) {
+      const week = ensureWeekData(profile, profile.currentWeekMonday);
+      const items = new Map(getList(profile, date, 'items').map(name => [name, new Set()]));
+      const pat = SCHEDULE_PATTERNS[week.patterns[date] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+      for (const slot of pat.slots.filter(s => s.isClass)) {
+        const entry = getSlotEntry(profile, profile.currentWeekMonday, date, slot.id);
+        const entries = entry.isSplit ? profile.grades.map(g => [g,entry.sub[String(g)]]) : [[null,entry.merged]];
+        for (const [grade,cell] of entries) for (const name of splitItemNames(cell?.item)) {
+          if (!items.has(name)) items.set(name, new Set());
+          if (grade && !getList(profile,date,'items').includes(name)) items.get(name).add(grade);
+        }
+      }
+      return [...items].map(([name,grades]) => ({name, label: grades.size && grades.size < profile.grades.length ? `${[...grades].join('・')}年：${name}` : name}));
+    }
+
+
+    function renderLessonItems(profile, date, cell, printable = false) {
+      if ((profile.itemDisplay || 'both') === 'daily' || !cell.subjectName) return '';
+      const names = [...new Set([...splitItemNames(cell.item),...getList(profile,date,'items')])];
+      return names.length ? `<div class="lesson-items" style="font-size:10px;color:${printable ? '#000' : '#0071E3'}">持：${escapeHtml(names.join('、'))}</div>` : '';
+    }
+
+
+    function setItemDisplay(value) {
+      if (!['lesson','daily','both'].includes(value)) return;
+      pushHistory(); getActiveProfile().itemDisplay = value;
+      saveStateToStorage(); renderEditorView();
+    }
+
+
+    function renderListCell(profile, date, slot, entry) {
+      const names = getList(profile,date,slot.id);
+      const kind = slot.id === 'items' ? 'item' : 'routine';
+      const chips = names.map((name,i) => `<span class="list-chip" data-list-index="${i}" draggable="true" ondragstart="handleListDragStart(event,'${date}','${slot.id}',${i})"><span>${escapeHtml(name)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();removeListItem('${date}','${slot.id}',${i})">×</button></span>`).join('');
+      const summary = kind === 'item' && (profile.itemDisplay || 'both') !== 'lesson' ? dailyItemSummary(profile,date).filter(i=>!names.includes(i.name)).map(i=>`<span class="derived-item">${escapeHtml(i.label)}</span>`).join('') : '';
+      return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell"><div class="list-chips">${chips}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind === 'item' ? '持ち物' : '日課'}</button></td>`;
+    }
+
+
+    function openListEditor(date, slotId) {
+      const p=getActiveProfile();
+      document.getElementById('list-edit-title').textContent = `${displayDate(date)} ${slotId==='items'?'持ち物':'日課'}（1行に1つ）`;
+      document.getElementById('list-edit-input').value = getList(p,date,slotId).join('\n');
+      const modal=document.getElementById('list-edit-modal');modal.dataset.date=date;modal.dataset.slot=slotId;
+      modal.classList.remove('hidden');modal.classList.add('flex');document.getElementById('list-edit-input').focus();
+    }
+
+
+    function saveListEditor() {
+      const modal=document.getElementById('list-edit-modal');
+      const names=[...new Set(document.getElementById('list-edit-input').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+      pushHistory();getSlotEntry(getActiveProfile(),getActiveProfile().currentWeekMonday,modal.dataset.date,modal.dataset.slot).list=names;
+      saveStateToStorage();closeListEditor();renderEditorView();
+    }
+
+
+    function closeListEditor() {
+      const modal=document.getElementById('list-edit-modal');modal.classList.add('hidden');modal.classList.remove('flex');
+    }
+
+
+    function removeListItem(date,slotId,index) {
+      pushHistory();getList(getActiveProfile(),date,slotId).splice(index,1);saveStateToStorage();renderEditorView();
+    }
+
+
+    function dismissalControls(date,value) {
+      const [hour,minute]=/^\d{2}:\d{2}$/.test(value)?value.split(':').map(Number):[15,40];
+      const options=(max,selected)=>Array.from({length:max},(_,i)=>`<option value="${i}" ${i===selected?'selected':''}>${String(i).padStart(2,'0')}</option>`).join('');
+      return `<div class="dismissal-time"><select aria-label="${displayDate(date)} 下校時刻 時" onchange="setDismissalPart('${date}','hour',this.value)">${options(24,hour)}</select><span>:</span><select aria-label="${displayDate(date)} 下校時刻 分" onchange="setDismissalPart('${date}','minute',this.value)">${options(60,minute)}</select></div>`;
+    }
+
+
+    function setDismissalPart(date,part,value) {
+      const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday),pat=SCHEDULE_PATTERNS[week.patterns[date]||'normal6']||SCHEDULE_PATTERNS.normal6;
+      const values=(week.dismissals[date]||pat.dismissal||'15:40').split(':');
+      const n=Number(value);if(!Number.isInteger(n)||n<0||n>(part==='hour'?23:59))return;
+      values[part==='hour'?0:1]=String(n).padStart(2,'0');pushHistory();week.dismissals[date]=values.join(':');saveStateToStorage();
+    }
+
+
+    function clearCellSelection() {
+      selectedCell=null;document.querySelectorAll('.cell-selected').forEach(el=>el.classList.remove('cell-selected'));
+    }
+
+
+    function handleListDragStart(e,dateISO,slotId,index) {
+      e.stopPropagation();const name=getList(getActiveProfile(),dateISO,slotId)[index];
+      dragPayload={source:'list',dateISO,slotId,name,kind:slotId==='items'?'item':'routine',isCopy:!!(e.ctrlKey||e.metaKey)};
+      e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain',name);
+    }
+
+
+    function getPrintDesign(profile) {
+      if (!profile.printDesign) profile.printDesign={headerMm:0,footerMm:0,fontSize:13,fontFamily:'gothic',images:[]};
+      return profile.printDesign;
+    }
+
+    function printPageSize(profile) {
+      return profile.printOrientation==='portrait'?{width:210,height:297}:{width:297,height:210};
+    }
+
+    function designImageHTML(image,interactive) {
+      const c=image.crop||{left:0,right:0,top:0,bottom:0},width=100-c.left-c.right,height=100-c.top-c.bottom;
+      return `<div class="design-image ${interactive&&selectedDesignImage===image.id?'image-selected':''}" data-image-id="${image.id}" ${interactive?`tabindex="0" role="button" aria-label="${escapeHtml(image.name)}：ドラッグで移動、右下でサイズ変更" onpointerdown="startDesignGesture(event,'${image.id}')" onkeydown="designImageKey(event,'${image.id}')"`:''} style="left:${image.x}mm;top:${image.y}mm;width:${image.width}mm;height:${image.height}mm"><div class="image-crop-frame"><img alt="${escapeHtml(image.name)}" draggable="false" src="${image.src}" style="position:absolute;width:${10000/width}%;height:${10000/height}%;max-width:none;left:${-c.left/width*100}%;top:${-c.top/height*100}%"></div>${interactive?'<span class="image-resize-handle" aria-hidden="true"></span>':''}</div>`;
+    }
+
+    function fillPrintPage(sheet,interactive=false) {
+      const p=getActiveProfile(),d=getPrintDesign(p),week=ensureWeekData(p,p.currentWeekMonday);
+      sheet.className=`a4-sheet ${p.printOrientation==='portrait'?'is-portrait':'is-landscape'} ${interactive?'design-editing':''}`;
+      sheet.innerHTML=`<div class="design-band" data-zone="header" style="height:${d.headerMm}mm">${d.images.filter(i=>i.zone==='header').map(i=>designImageHTML(i,interactive)).join('')}</div><div class="print-body"><div class="print-content ${d.fontFamily==='mincho'?'font-mincho':d.fontFamily==='maru'?'font-maru':'font-gothic'}" style="font-size:${d.fontSize}px">${buildPrintSheetHTML(p,week,getVisibleDates(p,p.currentWeekMonday))}</div></div><div class="design-band" data-zone="footer" style="height:${d.footerMm}mm">${d.images.filter(i=>i.zone==='footer').map(i=>designImageHTML(i,interactive)).join('')}</div>`;
+      return fitPrintPage(sheet);
+    }
+
+    function fitPrintPage(sheet) {
+      const body=sheet.querySelector('.print-body'),content=sheet.querySelector('.print-content');
+      if(!body||!body.clientWidth||!body.clientHeight)return {ok:false,scale:0,minFont:0};
+      content.style.transform='none';content.style.width=body.clientWidth+'px';
+      const rows=[...content.querySelectorAll('[data-print-class]')];
+      rows.forEach(row=>row.style.height='');
+      const height=Math.max(42,...rows.map(row=>row.getBoundingClientRect().height));
+      rows.forEach(row=>row.style.height=Math.ceil(height)+'px');
+      const scale=Math.min(1,(body.clientHeight-2)/content.scrollHeight,(body.clientWidth-2)/content.scrollWidth);
+      content.style.transform=`scale(${scale})`;
+      const textSizes=[...content.querySelectorAll('*')].filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>parseFloat(getComputedStyle(el).fontSize));
+      const minFont=Math.min(getPrintDesign(getActiveProfile()).fontSize,...textSizes)*scale;
+      const ok=Number.isFinite(scale)&&scale>0&&minFont>=7;
+      sheet.dataset.fitOk=String(ok);sheet.dataset.printScale=String(scale);
+      return {ok,scale,minFont};
+    }
+
+    function refreshPrintPreview() {
+      const result=fillPrintPage(document.getElementById('a4-preview-sheet'),true);
+      document.getElementById('preview-meta-label').textContent=`${getActiveProfile().teacher}先生の印刷デザイン ／ A4 ${getActiveProfile().printOrientation==='portrait'?'縦':'横'}・1枚`;
+      const status=document.getElementById('print-fit-status');
+      status.textContent=result.ok?`A4 1枚に収まります（倍率 ${Math.floor(result.scale*100)}%）`:'文字量が多く、読みやすい大きさで1枚に収まりません。画像エリアを小さくするか、用紙の向き・表示項目・文章量を調整してください。';
+      status.className=result.ok?'fit-status fit-ok':'fit-status fit-error';document.getElementById('print-confirm-button').disabled=!result.ok;
+    }
+
+    function renderDesignControls() {
+      const p=getActiveProfile(),d=getPrintDesign(p),image=d.images.find(i=>i.id===selectedDesignImage);
+      document.getElementById('print-design-undo').disabled=!designHistory.length;
+      document.getElementById('print-design-redo').disabled=!designRedo.length;
+      document.getElementById('design-orientation').value=p.printOrientation||'landscape';
+      document.getElementById('design-font').value=d.fontFamily;
+      document.getElementById('design-font-size').value=d.fontSize;
+      document.getElementById('design-header-size').value=d.headerMm;
+      document.getElementById('design-footer-size').value=d.footerMm;
+      document.getElementById('design-image-list').innerHTML='<option value="">画像を選択…</option>'+d.images.map(i=>`<option value="${i.id}" ${i.id===selectedDesignImage?'selected':''}>${escapeHtml(i.name)}</option>`).join('');
+      const panel=document.getElementById('design-image-properties');panel.hidden=!image;
+      if(!image)return;
+      for(const key of ['x','y','width','height'])document.getElementById('image-'+key).value=Math.round(image[key]*10)/10;
+      document.getElementById('image-zone').value=image.zone;document.getElementById('image-ratio').checked=image.lockRatio!==false;
+      for(const key of ['left','right','top','bottom'])document.getElementById('crop-'+key).value=image.crop[key];
+    }
+
+    function constrainDesignImage(image) {
+      const p=getActiveProfile(),d=getPrintDesign(p),w=printPageSize(p).width-16,h=d[image.zone==='footer'?'footerMm':'headerMm'];
+      if(image.lockRatio!==false){const scale=Math.min(1,w/Math.max(2,image.width),(h||2)/Math.max(2,image.height));image.width=Math.max(2,image.width*scale);image.height=Math.max(2,image.height*scale);}
+      else{image.width=Math.max(2,Math.min(w,image.width));image.height=Math.max(2,Math.min(h||2,image.height));}
+      image.x=Math.max(0,Math.min(w-image.width,image.x));image.y=Math.max(0,Math.min((h||2)-image.height,image.y));
+    }
+
+    function updatePrintDesign(key,value) {
+      const p=getActiveProfile(),d=getPrintDesign(p);pushDesignHistory();
+      if(key==='orientation'){if(!['portrait','landscape'].includes(value))return;p.printOrientation=value;}
+      else if(key==='fontFamily'){if(!['gothic','maru','mincho'].includes(value))return;d.fontFamily=value;}
+      else if(key==='fontSize')d.fontSize=Math.max(10,Math.min(18,Number(value)||13));
+      else if(['headerMm','footerMm'].includes(key)){d[key]=Math.max(d.images.some(i=>i.zone===(key==='headerMm'?'header':'footer'))?5:0,Math.min(55,Number(value)||0));}
+      d.images.forEach(constrainDesignImage);saveStateToStorage();renderDesignControls();refreshPrintPreview();
+    }
+
+    function selectDesignImage(id) {
+      selectedDesignImage=id;renderDesignControls();refreshPrintPreview();
+    }
+
+    function updateDesignImage(key,value) {
+      const d=getPrintDesign(getActiveProfile()),image=d.images.find(i=>i.id===selectedDesignImage);if(!image)return;
+      pushDesignHistory();
+      if(key==='zone'){
+        if(!['header','footer'].includes(value))return;image.zone=value;const sizeKey=value==='header'?'headerMm':'footerMm';d[sizeKey]=Math.max(24,d[sizeKey]);
+      }else if(key==='lockRatio')image.lockRatio=!!value;
+      else if(['left','right','top','bottom'].includes(key)){
+        const opposite={left:'right',right:'left',top:'bottom',bottom:'top'}[key];
+        image.crop[key]=Math.max(0,Math.min(90,94-image.crop[opposite],Number(value)||0));
+        if(image.lockRatio!==false)image.height=image.width/image.aspect*(100-image.crop.top-image.crop.bottom)/(100-image.crop.left-image.crop.right);
+      }else if(['x','y','width','height'].includes(key)){
+        const previous=image[key];image[key]=Number.isFinite(Number(value))?Number(value):previous;
+        if(image.lockRatio!==false&&key==='width')image.height*=image.width/previous;
+        if(image.lockRatio!==false&&key==='height')image.width*=image.height/previous;
+      }
+      constrainDesignImage(image);saveStateToStorage();renderDesignControls();refreshPrintPreview();
+    }
+
+    function resetImageCrop() {
+      const image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===selectedDesignImage);if(!image)return;
+      pushDesignHistory();image.crop={left:0,right:0,top:0,bottom:0};if(image.lockRatio!==false)image.height=image.width/image.aspect;
+      constrainDesignImage(image);saveStateToStorage();renderDesignControls();refreshPrintPreview();
+    }
+
+    function removeDesignImage() {
+      if(!selectedDesignImage)return;pushDesignHistory();const d=getPrintDesign(getActiveProfile());d.images=d.images.filter(i=>i.id!==selectedDesignImage);selectedDesignImage=null;saveStateToStorage();renderDesignControls();refreshPrintPreview();
+    }
+
+    async function transformDesignImage(operation) {
+      if(!['left','right','horizontal','vertical'].includes(operation))return;
+      const p=getActiveProfile(),image=getPrintDesign(p).images.find(i=>i.id===selectedDesignImage);if(!image)return;
+      const bitmap=new Image();bitmap.src=image.src;
+      try{
+        await bitmap.decode();const crop=image.crop,sx=bitmap.naturalWidth*crop.left/100,sy=bitmap.naturalHeight*crop.top/100;
+        const width=bitmap.naturalWidth*(100-crop.left-crop.right)/100,height=bitmap.naturalHeight*(100-crop.top-crop.bottom)/100;
+        const rotate=operation==='left'||operation==='right',canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(rotate?height:width));canvas.height=Math.max(1,Math.round(rotate?width:height));
+        const ctx=canvas.getContext('2d');ctx.translate(canvas.width/2,canvas.height/2);
+        if(rotate)ctx.rotate(operation==='right'?Math.PI/2:-Math.PI/2);
+        else ctx.scale(operation==='horizontal'?-1:1,operation==='vertical'?-1:1);
+        ctx.drawImage(bitmap,sx,sy,width,height,-width/2,-height/2,width,height);
+        const before=JSON.stringify(image);pushDesignHistory();
+        image.src=canvas.toDataURL('image/webp',0.9);image.crop={left:0,right:0,top:0,bottom:0};image.aspect=canvas.width/canvas.height;
+        if(rotate)[image.width,image.height]=[image.height,image.width];
+        constrainDesignImage(image);
+        if(!saveStateToStorage()){Object.assign(image,JSON.parse(before));designHistory.pop();}
+        renderDesignControls();refreshPrintPreview();
+      }catch(error){showToast('画像を編集できませんでした。別の画像でお試しください');}
+    }
+
+    async function addDesignImages(files) {
+      const p=getActiveProfile(),before=JSON.stringify(getPrintDesign(p));
+      const candidates=Array.from(files).filter(file=>/^image\/(png|jpeg|webp|gif)$/.test(file.type));
+      if(!candidates.length){showToast('PNG・JPEG・WebP・GIF画像を選択してください');return;}
+      let changed=false;
+      try {
+        const design=JSON.parse(before);
+        if(design.images.length+candidates.length>8)throw Error('画像は先生ごとに8枚までです');
+        for(const file of candidates){
+          if(file.size>15000000)throw Error('元画像は15MB以下にしてください');
+          const bitmap=await createImageBitmap(file);
+          const ratio=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));
+          const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+          canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+          const src=canvas.toDataURL('image/webp',0.85);if(src.length>700000)throw Error('画像を小さくして再度追加してください');
+          const image={id:'img-'+crypto.randomUUID(),name:file.name||'貼り付け画像',src,zone:'header',x:design.images.length*3,y:1,width:Math.min(35,20*canvas.width/canvas.height),height:20,aspect:canvas.width/canvas.height,lockRatio:true,crop:{left:0,right:0,top:0,bottom:0}};
+          image.height=image.width/image.aspect;design.headerMm=Math.max(24,design.headerMm);design.images.push(image);selectedDesignImage=image.id;
+        }
+        if(JSON.stringify({...p,printDesign:design}).length>3500000)throw Error('画像の合計サイズが大きすぎます。枚数や解像度を減らしてください');
+        pushDesignHistory();p.printDesign=design;design.images.forEach(constrainDesignImage);
+        if(!saveStateToStorage()){p.printDesign=JSON.parse(before);designHistory.pop();return;}
+        changed=true;showToast('画像を追加しました。ドラッグで移動、右下のハンドルでサイズを調整できます');
+      }catch(error){showToast(error.message);}
+      finally{document.getElementById('design-image-file').value='';if(changed){renderDesignControls();refreshPrintPreview();}}
+    }
+
+    function startDesignGesture(e,id) {
+      if(e.button!==0)return;e.preventDefault();e.stopPropagation();
+      const image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===id);if(!image)return;
+      selectedDesignImage=id;renderDesignControls();
+      const element=e.currentTarget,band=element.parentElement;element.focus();
+      const scale=band.getBoundingClientRect().width/(printPageSize(getActiveProfile()).width-16);
+      pushDesignHistory();document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));element.classList.add('image-selected');element.setPointerCapture(e.pointerId);
+      designGesture={id,element,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,scale,initial:{x:image.x,y:image.y,width:image.width,height:image.height},resize:!!e.target.closest('.image-resize-handle')};
+    }
+
+    function moveDesignGesture(e) {
+      if(!designGesture||e.pointerId!==designGesture.pointer)return;
+      const g=designGesture,image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===g.id);if(!image)return;
+      const dx=(e.clientX-g.startX)/g.scale,dy=(e.clientY-g.startY)/g.scale;
+      if(g.resize){image.width=Math.max(2,g.initial.width+dx);image.height=image.lockRatio!==false?g.initial.height*image.width/g.initial.width:Math.max(2,g.initial.height+dy);}
+      else{image.x=g.initial.x+dx;image.y=g.initial.y+dy;}
+      constrainDesignImage(image);for(const key of ['x','y','width','height'])g.element.style[{x:'left',y:'top',width:'width',height:'height'}[key]]=image[key]+'mm';
+    }
+
+    function endDesignGesture(e) {
+      if(!designGesture||e.pointerId!==designGesture.pointer)return;
+      designGesture=null;saveStateToStorage();renderDesignControls();refreshPrintPreview();
+      document.querySelector(`[data-image-id="${selectedDesignImage}"]`)?.focus();
+    }
+
+    function designImageKey(e,id) {
+      const directions={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]};
+      selectedDesignImage=id;
+      if(directions[e.key]){e.preventDefault();e.stopPropagation();const [key,delta]=directions[e.key],image=getPrintDesign(getActiveProfile()).images.find(i=>i.id===id);updateDesignImage(key,image[key]+delta*(e.shiftKey?5:1));document.querySelector(`[data-image-id="${id}"]`)?.focus();}
+      if(e.key==='Delete'){e.preventDefault();e.stopPropagation();removeDesignImage();}
+    }
+
+    function undoPrintDesign(redo=false) {
+      const source=redo?designRedo:designHistory,target=redo?designHistory:designRedo;if(!source.length)return;
+      const p=getActiveProfile();target.push(JSON.stringify({orientation:p.printOrientation,design:getPrintDesign(p)}));
+      const snapshot=JSON.parse(source.pop());p.printOrientation=snapshot.orientation;p.printDesign=snapshot.design;
+      selectedDesignImage=null;saveStateToStorage();renderDesignControls();refreshPrintPreview();
+    }
+
+    function pushDesignHistory() {
+      const p=getActiveProfile();designHistory.push(JSON.stringify({orientation:p.printOrientation,design:getPrintDesign(p)}));
+      while(designHistory.length>15||(designHistory.length>1&&designHistory.reduce((n,s)=>n+s.length,0)>6000000))designHistory.shift();
+      designRedo=[];
+    }
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -1869,6 +2221,21 @@
       showToast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
+    document.addEventListener('pointerdown',startBlockPointer);
+    document.addEventListener('pointermove',moveBlockPointer);
+    document.addEventListener('pointerup',endBlockPointer);
+    document.addEventListener('pointercancel',e=>endBlockPointer(e,true));
+    document.addEventListener('click',e=>{if(suppressBlockClick){e.preventDefault();e.stopImmediatePropagation();}},true);
+    document.addEventListener('pointermove',moveDesignGesture);
+    document.addEventListener('pointerup',endDesignGesture);
+    document.addEventListener('pointercancel',endDesignGesture);
+    document.addEventListener('paste',e=>{
+      if(document.getElementById('print-preview-modal').classList.contains('hidden'))return;
+      const files=Array.from(e.clipboardData?.files||[]).filter(f=>f.type.startsWith('image/'));
+      if(files.length){e.preventDefault();addDesignImages(files);}
+    });
+    window.addEventListener('resize',()=>{if(!document.getElementById('print-preview-modal').classList.contains('hidden'))refreshPrintPreview();});
+    window.addEventListener('beforeprint',()=>{const sheet=document.querySelector('#print-area-host .a4-sheet');if(sheet)fitPrintPage(sheet);});
     switchMainTab('editor');
     renderAll();
   </script>

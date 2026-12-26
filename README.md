@@ -2,6 +2,8 @@
 
 小学校向けの週案・時間割・授業時数管理ツールです。
 
+時間割の操作・持ち物表示・先生別の画像入り印刷デザインは [時間割の使い方](docs/TIMETABLE.md) を参照してください。
+
 **[まなびプランナーを開く](https://yusukaide-onthebed.github.io/manabi-planner/)**
 
 ブラウザで上のURLを開くだけで使えます。通常の利用にはコマンドライン・Node.js・GitHubへのログインは不要です。
@@ -52,6 +54,7 @@ npm.cmd run dev
 
 ```powershell
 npm.cmd run check
+npm.cmd test
 npm.cmd run build
 ```
 
