@@ -1,0 +1,9 @@
+* text=auto eol=lf
+references/gemini-export.original.html.txt -text -whitespace
+references/manabi-planner.original.html.txt -text -whitespace
+*.html text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.cmd text eol=crlf

@@ -1,0 +1,13 @@
+# 開発を引き継ぐ方へ
+
+- 最初に README.md と docs/HANDOFF.md を読む。
+- ユーザーとのやりとりと引き継ぎメモは日本語を基本とする。
+- index.html は2回目の添付から取り込んだ週案ツール本体。元資料は references/manabi-planner.original.html.txt。初回添付はコピー用画面なので取り違えない。
+- 外部依存は Tailwind CDN と Google Fonts。現状は維持している。オフライン対応は未実施。
+- 保存先は localStorage の manabi_planner_v3_codex。既存データ形式とキーを理由なく変更しない。GitHubのソース同期と週案データの移行は別に扱う。
+- 元資料は references/ に保存している。Gemini用補助コードを本体に戻さない。
+- 単一HTMLで動く方針を維持する。必要が明確になるまでフレームワークや外部サービスを増やさない。
+- npm run check と npm run build を実行する。操作を変更した場合はブラウザでも確認する。
+- 公開対象は dist/ のみ。元資料やローカルデータを配布しない。
+- 学校の実データ・個人情報・認証情報をコミットしない。端末内データには .local/ を使う。
+- 作業の節目に docs/HANDOFF.md の完了事項・未完事項・確認結果を更新する。

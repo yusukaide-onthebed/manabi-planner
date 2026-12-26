@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>まなびプランナー — ファイル一括コピー＆出力</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+      background: #F5F5F7;
+      color: #1D1D1F;
+      margin: 0;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 20px;
+      color: #1E3932;
+      margin: 0 0 8px;
+    }
+    p.note {
+      font-size: 13px;
+      color: #4B5563;
+      margin: 0 0 20px;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #FAFAFA;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .file-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E3932;
+    }
+    .file-desc {
+      font-size: 12px;
+      color: #6B7280;
+      margin-left: 8px;
+    }
+    button.copy-btn {
+      background: #1E3932;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.copy-btn:hover { background: #2A4D3E; }
+    button.copy-btn.copied { background: #0071E3; }
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      border: none;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #111827;
+      background: #FFFFFF;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    textarea:focus { outline: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>まなびプランナー — 移行用ファイル一括コピー</h1>
+    <p class="note">
+      ダウンロードがうまくいかない場合は、各ファイルの「コピー」ボタンを押してそのままテキストエディタや GitHub 上のファイルに貼り付けてください。
+    </p>
+    <div id="files-container"></div>
+  </div>
+
+  <script>
+    const FILES = [
+      {
+        path: 'index.html',
+        desc: 'メインの画面ファイル（週案・時間割、複式対応、時数配当表、A4白黒配布プリント）',
+        content: document.documentElement.outerHTML
+      },
+      {
+        path: 'README.md',
+        desc: '機能概要と GitHub / Codex 移行手順',
+        content: `# まなびプランナー（小学校 週案・授業時数ワークスペース）
+
+小学校の先生向けに作成した、単一HTML完結の週案作成・授業時数管理ツールです。
+
+## 主な機能
+- 複式学級対応（学年分割・合同授業、先生ごとの基本コマ形態、Shift＋ドロップ挙動設定）
+- 直感操作（ドラッグ＆ドロップ、移動・入れ替え、Ctrl/⌘＋ドラッグ複製、Ctrl/⌘＋C/X/V、Delete/Backspace削除＋既定形態リセット、Ctrl/⌘＋Z/Y）
+- 休日・振替休日（日本の祝日・振替休日自動取得、学校独自休日の追加、斜線/灰色の縦書き表示）
+- 時数配当表（学期別管理、ロック機能、表計算ソフトからの範囲コピペ）
+- A4配布プリント（白黒実線・縦書き休日・表示項目ON/OFF・A4縦/横プレビュー）
+
+## Codex ＋ GitHub への移行手順
+1. リポジトリを作成し、index.html / .gitignore / .github/workflows/pages.yml を配置します。
+2. GitHub の Settings → Pages で Source: GitHub Actions を選択します。
+3. Codex で機能追加やリファクタリングを進めます。
+`
+      },
+      {
+        path: '.gitignore',
+        desc: 'Git管理から除外する設定',
+        content: `.DS_Store
+node_modules/
+dist/
+`
+      },
+      {
+        path: '.github/workflows/pages.yml',
+        desc: 'GitHub Pages 自動公開ワークフロー',
+        content: `name: Deploy static site to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+`
+      }
+    ];
+
+    const container = document.getElementById('files-container');
+    FILES.forEach((f, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <span class="file-path">${f.path}</span>
+            <span class="file-desc">${f.desc}</span>
+          </div>
+          <button class="copy-btn" type="button" data-idx="${idx}">コピー</button>
+        </div>
+        <textarea readonly id="file-ta-${idx}"></textarea>
+      `;
+      container.appendChild(card);
+      document.getElementById(`file-ta-${idx}`).value = f.content;
+    });
+
+    container.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.copy-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const text = FILES[idx].content;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.getElementById(`file-ta-${idx}`);
+        ta.select();
+        document.execCommand('copy');
+      }
+      btn.textContent = 'コピーしました';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'コピー';
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  </script></body></html>

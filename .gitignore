@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+Desktop.ini
+node_modules/
+dist/
+.local/
+.env
+.env.*
+!.env.example
+*.log
+tmp/
+output/
+outputs/

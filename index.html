@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>まなびプランナー — 小学校 週案・授業時数ワークスペース</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F5F5F7;
+      --bg-surface: #FFFFFF;
+      --ink-primary: #1D1D1F;
+      --ink-secondary: #6E6E73;
+      --forest-dark: #1E3932;
+      --forest-mid: #2A4D3E;
+      --walnut-border: #EFECE6;
+      --accent-blue: #0071E3;
+    }
+    html, body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 0;
+    }
+    .font-gothic { font-family: 'Noto Sans JP', 'Inter', sans-serif; }
+    .font-maru { font-family: 'Zen Maru Gothic', 'Noto Sans JP', sans-serif; }
+    .font-mincho { font-family: 'Noto Serif JP', serif; }
+
+    /* 休日・週休日の表示スタイル */
+    .holiday-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(30, 57, 50, 0.08),
+        rgba(30, 57, 50, 0.08) 6px,
+        rgba(255, 255, 255, 0.7) 6px,
+        rgba(255, 255, 255, 0.7) 12px
+      );
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .holiday-gray {
+      background-color: #E5E7EB;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .holiday-none {
+      background-color: #FFFFFF;
+    }
+    .vertical-holiday-label {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 0.25em;
+      font-weight: 700;
+    }
+
+    /* 時間割テーブル */
+    .timetable-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #FFFFFF;
+    }
+    .timetable-table th,
+    .timetable-table td {
+      border: 1px solid #D1D5DB;
+      vertical-align: middle;
+      position: relative;
+    }
+    .cell-selected {
+      outline: 2px solid #0071E3;
+      outline-offset: -2px;
+      z-index: 5;
+    }
+    .drag-over-cell {
+      background-color: rgba(0, 113, 227, 0.08) !important;
+      outline: 2px dashed #0071E3;
+      outline-offset: -2px;
+    }
+    .drag-over-shift {
+      background-color: rgba(30, 57, 50, 0.14) !important;
+      outline: 2px dashed #1E3932;
+      outline-offset: -2px;
+    }
+
+    /* 時数配当表：スピンボタン廃止＆ロック対応 */
+    .haito-input {
+      width: 100%;
+      text-align: right;
+      padding: 4px 6px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    .haito-input:focus {
+      outline: none;
+      border-color: #1E3932;
+      background: #FFFFFF;
+    }
+    .haito-input[readonly] {
+      color: #374151;
+      cursor: default;
+    }
+
+    /* 3秒静止スマートヘルプ */
+    #smart-hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      max-width: 280px;
+      background: rgba(29, 29, 31, 0.94);
+      color: #FFFFFF;
+      font-size: 11px;
+      line-height: 1.5;
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    /* A4 印刷プレビュー */
+    .a4-sheet {
+      background: #FFFFFF;
+      color: #000000;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      padding: 14mm 12mm;
+      box-sizing: border-box;
+    }
+    .a4-sheet.is-landscape {
+      width: 1020px;
+      min-height: 720px;
+    }
+    .a4-sheet.is-portrait {
+      width: 720px;
+      min-height: 1020px;
+    }
+    .print-clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 2px solid #000000;
+    }
+    .print-clean-table th,
+    .print-clean-table td {
+      border: 1px solid #000000;
+      color: #000000;
+      text-align: center;
+      vertical-align: middle;
+      padding: 4px;
+    }
+    .print-split-wrap {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      min-height: 44px;
+      align-items: center;
+    }
+    .print-split-half {
+      flex: 1 1 50%;
+      padding: 2px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .print-split-half + .print-split-half {
+      border-left: 1px dashed #000000;
+    }
+
+    @media print {
+      body > *:not(#print-area-host) { display: none !important; }
+      #print-area-host { display: block !important; }
+      @page { margin: 8mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 固定すりガラスヘッダー -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 border-b border-[#EFECE6]">
+    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-[#1E3932] text-white flex items-center justify-center font-bold text-sm">ま</div>
+        <div>
+          <div class="text-sm font-bold tracking-tight text-[#1E3932]">まなびプランナー</div>
+          <div class="text-[10px] tracking-wider text-[#6E6E73]">TEACHER'S THIRD PLACE WORKSPACE</div>
+        </div>
+      </div>
+
+      <!-- メインタブ（横スクロールなし） -->
+      <nav class="flex items-center gap-1 bg-[#F5F5F7] p-1 rounded-full border border-[#EFECE6]">
+        <button data-tab="editor" onclick="switchMainTab('editor')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">週案・時間割</button>
+        <button data-tab="annual" onclick="switchMainTab('annual')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">年間一括作成</button>
+        <button data-tab="hours" onclick="switchMainTab('hours')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">時数・予定</button>
+        <button data-tab="settings" onclick="switchMainTab('settings')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">設定</button>
+      </nav>
+
+      <!-- 先生切替＆アクション -->
+      <div class="flex items-center gap-2">
+        <select id="profile-select" onchange="switchProfile(this.value)" class="text-xs bg-white border border-[#E5E5EA] rounded-full px-3 py-1.5 font-medium"></select>
+        <button onclick="openProfileModal('edit')" class="text-xs px-3 py-1.5 rounded-full border border-[#E5E5EA] bg-white hover:bg-[#F5F5F7]">学級設定</button>
+        <button onclick="openProfileModal('new')" class="text-xs px-3 py-1.5 rounded-full border border-[#E5E5EA] bg-white hover:bg-[#F5F5F7]">+ 先生</button>
+        <button onclick="openPrintPreviewModal()" class="text-xs px-4 py-1.5 rounded-full bg-[#1E3932] text-white font-semibold hover:bg-[#2A4D3E]">印刷 / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインワークスペース -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 py-3 flex-1">
+
+    <!-- 1. 週案・時間割 -->
+    <section id="view-editor" class="space-y-3">
+      <!-- ツールバー -->
+      <div class="bg-white rounded-2xl border border-[#EFECE6] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button onclick="shiftWeek(-1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">◀</button>
+          <span id="week-label" class="text-xs font-bold px-2 text-[#1E3932]"></span>
+          <button onclick="shiftWeek(1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">▶</button>
+          <button onclick="copyPreviousWeek()" class="ml-1 px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">前週コピー</button>
+          <button onclick="openHolidayModal()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">休日設定</button>
+        </div>
+
+        <!-- 書式リボン -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <select id="fmt-font" onchange="updateFormat('fontFamily', this.value)" class="border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
+            <option value="gothic">ゴシック体</option>
+            <option value="maru">丸ゴシック</option>
+            <option value="mincho">明朝体</option>
+          </select>
+          <select id="fmt-size" onchange="updateFormat('fontSize', Number(this.value))" class="border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
+            <option value="11">小 (11px)</option>
+            <option value="13">標準 (13px)</option>
+            <option value="15">大 (15px)</option>
+          </select>
+          <button onclick="toggleFormatBool('bold')" class="w-7 h-7 rounded-full border border-[#E5E5EA] font-bold">B</button>
+          <button onclick="toggleFormatBool('italic')" class="w-7 h-7 rounded-full border border-[#E5E5EA] italic">I</button>
+          <button onclick="toggleFormatBool('underline')" class="w-7 h-7 rounded-full border border-[#E5E5EA] underline">U</button>
+          <select id="fmt-align" onchange="updateFormat('textAlign', this.value)" class="border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
+            <option value="center">中央揃え</option>
+            <option value="left">左揃え</option>
+            <option value="right">右揃え</option>
+          </select>
+          <button id="btn-undo" onclick="undoAction()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↶</button>
+          <button id="btn-redo" onclick="redoAction()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↷</button>
+          <button onclick="togglePrintOptionsPopover()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] hover:bg-[#F5F5F7]">配布表示項目</button>
+        </div>
+      </div>
+
+      <!-- 配布表示項目ポップオーバー -->
+      <div id="print-options-popover" class="hidden bg-white rounded-2xl border border-[#EFECE6] p-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-[#1E3932]">家庭配布プリントの表示項目</span>
+          <button onclick="applyMinimalPrintPreset()" class="text-[11px] px-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA]">名前なしシンプル配布</button>
+        </div>
+        <div id="print-options-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+      </div>
+
+      <!-- 左パレット ＋ 右時間割 -->
+      <div class="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-3 items-start">
+        <!-- 左パレット -->
+        <aside class="bg-white rounded-2xl border border-[#EFECE6] p-3 space-y-2.5">
+          <div class="flex gap-1 bg-[#F5F5F7] p-1 rounded-xl text-xs">
+            <button data-ptab="subjects" onclick="switchPaletteTab('subjects')" class="ptab-btn flex-1 py-1 rounded-lg font-semibold">教科</button>
+            <button data-ptab="routines" onclick="switchPaletteTab('routines')" class="ptab-btn flex-1 py-1 rounded-lg font-semibold">日課</button>
+            <button data-ptab="items" onclick="switchPaletteTab('items')" class="ptab-btn flex-1 py-1 rounded-lg font-semibold">持ち物</button>
+          </div>
+          <div id="palette-priority-bar" class="flex items-center justify-between text-[11px] text-[#6E6E73]">
+            <div class="flex gap-1">
+              <button id="prio-scope-term" onclick="setPriorityScope('term')" class="px-2 py-0.5 rounded-full border">今学期残</button>
+              <button id="prio-scope-year" onclick="setPriorityScope('year')" class="px-2 py-0.5 rounded-full border">年間残</button>
+            </div>
+            <div id="prio-grade-buttons" class="flex gap-1"></div>
+          </div>
+          <div id="palette-list" class="space-y-1.5 max-h-[620px] overflow-y-auto pr-0.5"></div>
+        </aside>
+
+        <!-- 右シート -->
+        <div class="bg-white rounded-2xl border border-[#EFECE6] p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-2.5">
+            <div>
+              <input id="sheet-title" onchange="updateWeekMeta('title', this.value)" class="text-base font-bold text-[#1E3932] bg-transparent focus:outline-none focus:underline" />
+              <div id="sheet-subtitle" class="text-[11px] text-[#6E6E73]"></div>
+            </div>
+            <!-- 時間割直上の曜日切替＆休日表示 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1 bg-[#F5F5F7] p-1 rounded-full text-[11px]">
+                <button data-layout="mon-fri" onclick="setWeekdayLayout('mon-fri')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">月〜金</button>
+                <button data-layout="sun-sat" onclick="setWeekdayLayout('sun-sat')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">日〜土</button>
+                <button data-layout="mon-sat" onclick="setWeekdayLayout('mon-sat')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">月〜土</button>
+                <button data-layout="mon-sun" onclick="setWeekdayLayout('mon-sun')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">月〜日</button>
+              </div>
+              <select id="holiday-style-select" onchange="setHolidayDisplayStyle(this.value)" class="text-[11px] border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
+                <option value="hatch">休日: 斜線</option>
+                <option value="gray">休日: 灰色</option>
+                <option value="none">休日: なし</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table id="timetable-table" class="timetable-table"></table>
+          </div>
+
+          <!-- 下校時刻（曜日直下・同幅）＆ お知らせ（全幅5行） -->
+          <div class="flex flex-col gap-2.5 pt-1">
+            <div class="bg-[#F5F5F7]/70 rounded-xl p-2.5 border border-[#EFECE6] overflow-x-auto">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-[12%] shrink-0 text-[11px] font-bold text-[#1E3932] text-center">下校時刻</div>
+                <div id="dismissal-row" class="flex-1 grid gap-1.5 text-center text-xs"></div>
+              </div>
+            </div>
+            <div class="bg-[#F5F5F7]/70 rounded-xl p-3 border border-[#EFECE6]">
+              <div class="text-[11px] font-bold text-[#1E3932] mb-1">お知らせ・ご家庭への連絡</div>
+              <textarea id="week-notice" rows="5" oninput="handleNoticeInput(this.value)" placeholder="例：木曜日は書写（毛筆）がありますので習字セットを持たせてください。&#10;水曜日は特別校時のため14:45頃の下校となります。" class="w-full text-xs leading-relaxed bg-white border border-[#E5E5EA] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1E3932] resize-y"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 年間一括作成 -->
+    <section id="view-annual" class="hidden bg-white rounded-2xl border border-[#EFECE6] p-5 space-y-4">
+      <h2 class="text-base font-bold text-[#1E3932]">年間時間割テンプレート一括作成</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+        <label class="space-y-1"><span class="text-[#6E6E73] font-semibold">年度</span><input id="annual-year" type="number" value="2026" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+        <label class="space-y-1"><span class="text-[#6E6E73] font-semibold">1学期 始業日</span><input id="annual-t1-start" type="date" value="2026-04-06" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+        <label class="space-y-1"><span class="text-[#6E6E73] font-semibold">3学期 終業日</span><input id="annual-t3-end" type="date" value="2027-03-24" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+        <label class="space-y-1"><span class="text-[#6E6E73] font-semibold">基本日課パターン</span><select id="annual-default-pattern" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"></select></label>
+      </div>
+      <button onclick="generateAnnualTemplates()" class="px-5 py-2 rounded-full bg-[#1E3932] text-white text-xs font-semibold hover:bg-[#2A4D3E]">1年間の週案テンプレートを一括作成</button>
+      <div id="annual-result" class="text-xs text-[#6E6E73]"></div>
+    </section>
+
+    <!-- 3. 時数・予定 -->
+    <section id="view-hours" class="hidden bg-white rounded-2xl border border-[#EFECE6] p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold text-[#1E3932]">学年別・学期別 時数配当表</h2>
+          <div id="haito-grade-pills" class="flex gap-1"></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-haito-lock" onclick="toggleHaitoLock()" class="px-3 py-1.5 rounded-full border text-xs font-semibold"></button>
+          <button onclick="loadStandardHaitoPreset()" class="px-3 py-1.5 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">標準時数プリセット読込</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table id="haito-table" class="w-full border-collapse text-xs border border-[#D1D5DB]"></table>
+      </div>
+      <div class="flex items-center gap-2 pt-2">
+        <span class="text-xs font-bold text-[#1E3932]">実施・残り時数集計：</span>
+        <button data-scope="term1" onclick="setStatsScope('term1')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">1学期</button>
+        <button data-scope="term2" onclick="setStatsScope('term2')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">2学期</button>
+        <button data-scope="term3" onclick="setStatsScope('term3')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">3学期</button>
+        <button data-scope="year" onclick="setStatsScope('year')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">年間合計</button>
+      </div>
+      <div id="hours-stats-table" class="overflow-x-auto"></div>
+    </section>
+
+    <!-- 4. 設定 -->
+    <section id="view-settings" class="hidden bg-white rounded-2xl border border-[#EFECE6] p-5 space-y-5">
+      <h2 class="text-base font-bold text-[#1E3932]">学校・先生カスタマイズ設定</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <label class="space-y-1">
+          <span class="font-semibold text-[#6E6E73]">配布プリントの印刷用紙向き</span>
+          <select id="setting-print-orientation" onchange="updateProfileSetting('printOrientation', this.value)" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white">
+            <option value="landscape">A4 横向き</option>
+            <option value="portrait">A4 縦向き</option>
+          </select>
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[#6E6E73]">40分短縮授業の時数換算</span>
+          <input id="setting-short-ratio" type="number" step="0.05" onchange="updateProfileSetting('shortRatio', Number(this.value))" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white" />
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[#6E6E73]">朝モジュールの時数換算</span>
+          <input id="setting-module-ratio" type="number" step="0.05" onchange="updateProfileSetting('moduleRatio', Number(this.value))" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white" />
+        </label>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-[#1E3932]">教科カラー設定（クリックで変更）</div>
+        <div id="settings-subject-colors" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- コマ詳細編集モーダル -->
+  <div id="cell-modal" onclick="handleBackdropClick('cell', event)" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="cell-modal-title" class="text-sm font-bold text-[#1E3932]">コマ編集</h3>
+        <button onclick="requestCloseCellModal()" class="text-xs text-[#6E6E73]">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <label class="space-y-1"><span class="text-[#6E6E73]">教科・活動名</span><input id="cell-subject-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+        <label class="space-y-1"><span class="text-[#6E6E73]">時数集計先</span><select id="cell-count-subject" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"></select></label>
+      </div>
+      <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">単元・内容</span><input id="cell-topic-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+      <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">持ち物・メモ</span><input id="cell-item-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+      <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">教師用メモ（印刷時非表示）</span><textarea id="cell-note-input" rows="2" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"></textarea></label>
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="clearCellFromModal()" class="text-xs text-red-600 font-semibold">空にする（既定へ）</button>
+        <div class="flex gap-2">
+          <button onclick="requestCloseCellModal()" class="px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs">キャンセル</button>
+          <button onclick="saveCellModal()" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white text-xs font-semibold">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 学級・先生設定モーダル -->
+  <div id="profile-modal" onclick="handleBackdropClick('profile', event)" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3 shadow-xl">
+      <h3 id="profile-modal-title" class="text-sm font-bold text-[#1E3932]">学級・先生設定</h3>
+      <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">学級名</span><input id="profile-class-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+      <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">担任名</span><input id="profile-teacher-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <label class="space-y-1"><span class="text-[#6E6E73]">学級種別</span><select id="profile-type-select" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"><option value="multi">複式学級</option><option value="single">単式学級</option></select></label>
+        <label class="space-y-1"><span class="text-[#6E6E73]">学年（カンマ区切り）</span><input id="profile-grades-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
+      </div>
+      <label class="block space-y-1 text-xs">
+        <span class="font-semibold text-[#6E6E73]">Shift＋ドロップ時の挙動</span>
+        <select id="profile-shift-mode" class="w-full px-3 py-2 rounded-xl border border-[#E5E5EA]">
+          <option value="toggle">現在のコマ形態と逆にする（分割⇔合同）</option>
+          <option value="merge">常に合同にする</option>
+          <option value="split">常に学年分割にする</option>
+        </select>
+      </label>
+      <label class="block space-y-1 text-xs">
+        <span class="font-semibold text-[#6E6E73]">複式学級の基本コマ形態（初期・削除後）</span>
+        <select id="profile-default-split" class="w-full px-3 py-2 rounded-xl border border-[#E5E5EA]">
+          <option value="split">学年分割（左右2分割・基本）</option>
+          <option value="merged">合同授業（連結・基本）</option>
+        </select>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeProfileModal()" class="px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs">キャンセル</button>
+        <button onclick="saveProfileModal()" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white text-xs font-semibold">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 祝日・学校休日モーダル -->
+  <div id="holiday-modal" onclick="if(event.target===this)closeHolidayModal()" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#1E3932]">祝日・学校休日の設定</h3>
+        <button onclick="closeHolidayModal()" class="text-xs text-[#6E6E73]">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center text-xs">
+        <input id="holiday-year" type="number" value="2026" class="w-24 border border-[#E5E5EA] rounded-xl px-3 py-2" />
+        <button onclick="importJapaneseHolidays()" class="px-4 py-2 rounded-full bg-[#1E3932] text-white font-semibold">日本の祝日・振替休日を自動取得</button>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center text-xs">
+        <input id="holiday-date-input" type="date" class="border border-[#E5E5EA] rounded-xl px-3 py-2" />
+        <input id="holiday-name-input" placeholder="例：振替休業日・開校記念日" class="flex-1 border border-[#E5E5EA] rounded-xl px-3 py-2" />
+        <button onclick="addCustomHoliday()" class="px-4 py-2 rounded-full bg-[#F5F5F7] font-semibold">追加</button>
+      </div>
+      <div id="holiday-list" class="max-h-60 overflow-y-auto divide-y divide-[#EFECE6] text-xs border border-[#EFECE6] rounded-xl px-3"></div>
+    </div>
+  </div>
+
+  <!-- A4 印刷プレビューモーダル -->
+  <div id="print-preview-modal" onclick="if(event.target===this)closePrintPreviewModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex-col items-center p-4 overflow-y-auto">
+    <div class="w-full max-w-[1060px] flex items-center justify-between bg-white rounded-full px-4 py-2 mb-3 shadow">
+      <span id="preview-meta-label" class="text-xs font-bold text-[#1E3932]">A4 配布プリントプレビュー</span>
+      <div class="flex items-center gap-2">
+        <button onclick="printFromModal()" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white text-xs font-semibold">印刷する</button>
+        <button onclick="closePrintPreviewModal()" class="px-3 py-1.5 rounded-full border border-[#E5E5EA] text-xs">閉じる</button>
+      </div>
+    </div>
+    <div id="a4-preview-sheet" class="a4-sheet"></div>
+  </div>
+
+  <!-- 印刷専用領域 -->
+  <div id="print-area-host" class="hidden"></div>
+
+  <!-- 未保存確認モーダル -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl text-xs">
+      <div class="font-bold text-sm text-[#1E3932]">変更が保存されていません</div>
+      <p class="text-[#6E6E73]">編集内容を保存しますか？（Enterで保存）</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="resolveConfirm('cancel')" class="px-3 py-1.5 rounded-full border border-[#E5E5EA]">戻る</button>
+        <button onclick="resolveConfirm('discard')" class="px-3 py-1.5 rounded-full border border-red-200 text-red-600">破棄</button>
+        <button onclick="resolveConfirm('save')" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white font-semibold">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3秒静止ツールチップ＆トースト -->
+  <div id="smart-hover-tooltip"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[80] bg-[#1D1D1F] text-white text-xs px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'manabi_planner_v3_codex';
+    const SUBJECT_DEFS = [
+      { id: 'kokugo', name: '国語', color: '#C96A6A' },
+      { id: 'shakai', name: '社会', color: '#B88A44' },
+      { id: 'sansu', name: '算数', color: '#4A739C' },
+      { id: 'rika', name: '理科', color: '#4B8B6F' },
+      { id: 'seikatsu', name: '生活', color: '#8C7A5B' },
+      { id: 'ongaku', name: '音楽', color: '#8E6C9B' },
+      { id: 'zukou', name: '図工', color: '#6E639B' },
+      { id: 'katei', name: '家庭', color: '#4F7E86' },
+      { id: 'taiiku', name: '体育', color: '#A85C3A' },
+      { id: 'doutoku', name: '道徳', color: '#7D8B46' },
+      { id: 'gaikokugo', name: '外国語', color: '#3E6B7E' },
+      { id: 'sougou', name: '総合', color: '#64748B' },
+      { id: 'gakkatsu', name: '学活', color: '#5A6577' }
+    ];
+    const SCHEDULE_PATTERNS = {
+      normal6: {
+        name: '通常6校時',
+        dismissal: '15:40',
+        slots: [
+          { id: 'mod', label: '朝の活動', time: '8:15-8:30', ratioKey: 'module', isClass: false, defaultText: '朝読書' },
+          { id: 'p1', label: '1校時', time: '8:40-9:25', ratioKey: 'normal', isClass: true },
+          { id: 'p2', label: '2校時', time: '9:30-10:15', ratioKey: 'normal', isClass: true },
+          { id: 'p3', label: '3校時', time: '10:35-11:20', ratioKey: 'normal', isClass: true },
+          { id: 'p4', label: '4校時', time: '11:25-12:10', ratioKey: 'normal', isClass: true },
+          { id: 'lunch', label: '給食・昼', time: '12:10-13:40', ratioKey: 'none', isClass: false, defaultText: '給食・昼休み・清掃' },
+          { id: 'p5', label: '5校時', time: '13:45-14:30', ratioKey: 'normal', isClass: true },
+          { id: 'p6', label: '6校時', time: '14:40-15:25', ratioKey: 'normal', isClass: true }
+        ]
+      },
+      wed5: {
+        name: '水曜特別5校時',
+        dismissal: '14:45',
+        slots: [
+          { id: 'mod', label: '朝の活動', time: '8:15-8:30', ratioKey: 'module', isClass: false, defaultText: '朝学習' },
+          { id: 'p1', label: '1校時', time: '8:40-9:25', ratioKey: 'normal', isClass: true },
+          { id: 'p2', label: '2校時', time: '9:30-10:15', ratioKey: 'normal', isClass: true },
+          { id: 'p3', label: '3校時', time: '10:35-11:20', ratioKey: 'normal', isClass: true },
+          { id: 'p4', label: '4校時', time: '11:25-12:10', ratioKey: 'normal', isClass: true },
+          { id: 'lunch', label: '給食・昼', time: '12:10-13:40', ratioKey: 'none', isClass: false, defaultText: '給食・ロング昼休み' },
+          { id: 'p5', label: '5校時', time: '13:45-14:30', ratioKey: 'normal', isClass: true }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let activeTab = 'editor';
+    let paletteTab = 'subjects';
+    let priorityScope = 'term';
+    let priorityGrade = null;
+    let haitoGrade = null;
+    let statsScope = 'term2';
+    let selectedCell = null;
+    let clipboardCell = null;
+    let dragPayload = null;
+    let historyStack = [];
+    let redoStack = [];
+    let modalEditContext = null;
+    let modalInitialSnapshot = '';
+    let confirmResolver = null;
+    let hoverTimer = null;
+
+    function createInitialState() {
+      const makeProfile = (id, className, teacher, type, grades) => ({
+        id, className, teacher, type, grades,
+        shiftDropMode: 'toggle',
+        defaultSplitMode: 'split',
+        weekdayLayout: 'mon-fri',
+        holidayDisplayStyle: 'hatch',
+        printOrientation: 'landscape',
+        shortRatio: 0.9,
+        moduleRatio: 0.35,
+        haitoLocked: true,
+        subjectColors: Object.fromEntries(SUBJECT_DEFS.map(s => [s.id, s.color])),
+        routines: ['朝読書', '朝学習', '全校朝会', '掃除', 'クラブ・委員会'],
+        items: ['習字セット', '絵の具セット', '体操服', 'リコーダー', 'タブレット'],
+        printOptions: {
+          teacher: true, date: true, period: true, times: true,
+          topic: true, item: true, routines: true, dismissal: true, notice: true
+        },
+        haito: Object.fromEntries(grades.map(g => [g, {
+          term1: { days: 72, total: 413, kokugo: 59, shakai: 39, sansu: 65, rika: 37, seikatsu: 0, ongaku: 18, zukou: 14, katei: 22, taiiku: 33, doutoku: 12, gaikokugo: 12, sougou: 16, gakkatsu: 12, events: 24 },
+          term2: { days: 81, total: 469, kokugo: 67, shakai: 37, sansu: 70, rika: 39, seikatsu: 0, ongaku: 19, zukou: 20, katei: 22, taiiku: 40, doutoku: 14, gaikokugo: 14, sougou: 32, gakkatsu: 14, events: 22 },
+          term3: { days: 54, total: 312, kokugo: 49, shakai: 24, sansu: 40, rika: 29, seikatsu: 0, ongaku: 13, zukou: 16, katei: 16, taiiku: 17, doutoku: 9, gaikokugo: 9, sougou: 22, gakkatsu: 9, events: 23 }
+        }])),
+        currentWeekMonday: '2026-12-21',
+        weeks: {}
+      });
+
+      const p1 = makeProfile('prof-34', '3・4年複式 あおぞら学級', '佐藤 健太', 'multi', [3, 4]);
+      const p2 = makeProfile('prof-5-1', '5年1組', '鈴木 美咲', 'single', [5]);
+
+      const w1 = ensureWeekData(p1, '2026-12-21');
+      w1.notice = '木曜日は書写（毛筆）がありますので習字セットを持たせてください。\n水曜日は特別校時のため14:45頃の下校となります。';
+      const setSample = (dateISO, slotId, sub, topic, item, isSplit, subKey) => {
+        const entry = getSlotEntry(p1, '2026-12-21', dateISO, slotId);
+        entry.isSplit = isSplit;
+        const payload = { subjectName: sub, topic, item, note: '' };
+        if (isSplit) entry.sub[subKey] = payload;
+        else entry.merged = payload;
+      };
+      setSample('2026-12-21', 'p1', '国語', '詩を楽しもう', '', true, '3');
+      setSample('2026-12-21', 'p1', '国語', '詩の世界', '', true, '4');
+      setSample('2026-12-22', 'p1', '算数', '分数のたし算', '', true, '3');
+      setSample('2026-12-22', 'p1', '算数', '大きな面積', '', true, '4');
+      setSample('2026-12-23', 'p3', '道徳', '思いやり・親切', '', false, 'merged');
+      setSample('2026-12-24', 'p1', '国語', '書写（毛筆）', '習字セット', true, '3');
+      setSample('2026-12-24', 'p1', '国語', '書写（毛筆）', '習字セット', true, '4');
+      setSample('2026-12-25', 'p4', '体育', 'ボール運動', '', false, 'merged');
+
+      return {
+        activeProfileId: 'prof-34',
+        profiles: [p1, p2],
+        holidays: buildJapaneseHolidays(2026)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.holidays && parsed.holidays['2026-12-23'] === '天皇誕生日') {
+            delete parsed.holidays['2026-12-23'];
+            parsed.holidays['2026-02-23'] = '天皇誕生日';
+          }
+          return parsed;
+        }
+      } catch (e) { console.warn(e); }
+      return createInitialState();
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('保存容量の上限に達しました');
+      }
+    }
+
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+    }
+
+    function parseISO(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function toISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function addDays(iso, n) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() + n);
+      return toISO(d);
+    }
+
+    function nthMonday(year, month, nth) {
+      const first = new Date(year, month - 1, 1);
+      const offset = (8 - first.getDay()) % 7;
+      return new Date(year, month - 1, 1 + offset + (nth - 1) * 7);
+    }
+    function equinoxDay(year, isVernal) {
+      const base = isVernal ? 20.8431 : 23.2488;
+      return Math.floor(base + 0.242194 * (year - 1980) - Math.floor((year - 1980) / 4));
+    }
+    function buildJapaneseHolidays(year) {
+      const map = {};
+      const add = (d, name) => { map[toISO(d)] = name; };
+      add(new Date(year, 0, 1), '元日');
+      add(nthMonday(year, 1, 2), '成人の日');
+      add(new Date(year, 1, 11), '建国記念の日');
+      add(new Date(year, 1, 23), '天皇誕生日');
+      add(new Date(year, 2, equinoxDay(year, true)), '春分の日');
+      add(new Date(year, 3, 29), '昭和の日');
+      add(new Date(year, 4, 3), '憲法記念日');
+      add(new Date(year, 4, 4), 'みどりの日');
+      add(new Date(year, 4, 5), 'こどもの日');
+      add(nthMonday(year, 7, 3), '海の日');
+      add(new Date(year, 7, 11), '山の日');
+      add(nthMonday(year, 9, 3), '敬老の日');
+      add(new Date(year, 8, equinoxDay(year, false)), '秋分の日');
+      add(nthMonday(year, 10, 2), 'スポーツの日');
+      add(new Date(year, 10, 3), '文化の日');
+      add(new Date(year, 10, 23), '勤労感謝の日');
+
+      Object.keys(map).sort().forEach(iso => {
+        const next = addDays(iso, 1);
+        const after = addDays(iso, 2);
+        if (!map[next] && map[after] && parseISO(next).getDay() !== 0) {
+          map[next] = '国民の休日';
+        }
+      });
+
+      Object.keys(map).sort().forEach(iso => {
+        if (parseISO(iso).getDay() === 0) {
+          let sub = addDays(iso, 1);
+          while (map[sub]) sub = addDays(sub, 1);
+          map[sub] = '振替休日';
+        }
+      });
+      return map;
+    }
+
+    function ensureWeekData(profile, mondayISO) {
+      if (!profile.weeks[mondayISO]) {
+        profile.weeks[mondayISO] = {
+          title: `${profile.className} 週間予定表`,
+          notice: '',
+          patterns: {
+            [addDays(mondayISO, -1)]: 'normal6',
+            [mondayISO]: 'normal6',
+            [addDays(mondayISO, 1)]: 'normal6',
+            [addDays(mondayISO, 2)]: 'wed5',
+            [addDays(mondayISO, 3)]: 'normal6',
+            [addDays(mondayISO, 4)]: 'normal6',
+            [addDays(mondayISO, 5)]: 'normal6'
+          },
+          dismissals: {},
+          cells: {}
+        };
+      }
+      return profile.weeks[mondayISO];
+    }
+
+    function getSlotEntry(profile, mondayISO, dateISO, slotId) {
+      const week = ensureWeekData(profile, mondayISO);
+      if (!week.cells[dateISO]) week.cells[dateISO] = {};
+      if (!week.cells[dateISO][slotId]) {
+        const defaultSplit = profile.type === 'multi' ? (profile.defaultSplitMode !== 'merged') : false;
+        week.cells[dateISO][slotId] = { isSplit: defaultSplit, merged: {}, sub: {} };
+      }
+      return week.cells[dateISO][slotId];
+    }
+
+    function resetEntryToDefaultSplit(profile, entry) {
+      entry.isSplit = profile.type === 'multi' ? (profile.defaultSplitMode !== 'merged') : false;
+    }
+
+    function getVisibleDates(profile, mondayISO) {
+      const layout = profile.weekdayLayout || 'mon-fri';
+      const sun = addDays(mondayISO, -1);
+      const days = [0, 1, 2, 3, 4].map(i => addDays(mondayISO, i));
+      const sat = addDays(mondayISO, 5);
+      if (layout === 'sun-sat') return [sun, ...days, sat];
+      if (layout === 'mon-sat') return [...days, sat];
+      if (layout === 'mon-sun') return [...days, sat, addDays(mondayISO, 6)];
+      return days;
+    }
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify(state));
+      if (historyStack.length > 60) historyStack.shift();
+      redoStack = [];
+      updateUndoRedoButtons();
+    }
+    function undoAction() {
+      if (!historyStack.length) return;
+      redoStack.push(JSON.stringify(state));
+      state = JSON.parse(historyStack.pop());
+      saveStateToStorage();
+      renderAll();
+      showToast('元に戻しました');
+    }
+    function redoAction() {
+      if (!redoStack.length) return;
+      historyStack.push(JSON.stringify(state));
+      state = JSON.parse(redoStack.pop());
+      saveStateToStorage();
+      renderAll();
+      showToast('やり直しました');
+    }
+    function updateUndoRedoButtons() {
+      document.getElementById('btn-undo').disabled = !historyStack.length;
+      document.getElementById('btn-redo').disabled = !redoStack.length;
+    }
+
+    function switchMainTab(tab) {
+      activeTab = tab;
+      ['editor', 'annual', 'hours', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${active ? 'bg-[#1E3932] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'}`;
+      });
+      if (tab === 'annual') renderAnnualView();
+      if (tab === 'hours') renderHoursView();
+      if (tab === 'settings') renderSettingsView();
+    }
+
+    function switchProfile(id) {
+      state.activeProfileId = id;
+      const p = getActiveProfile();
+      priorityGrade = p.grades[0] || 1;
+      haitoGrade = p.grades[0] || 1;
+      selectedCell = null;
+      saveStateToStorage();
+      renderAll();
+    }
+
+    function shiftWeek(delta) {
+      const p = getActiveProfile();
+      p.currentWeekMonday = addDays(p.currentWeekMonday, delta * 7);
+      selectedCell = null;
+      saveStateToStorage();
+      renderEditorView();
+    }
+
+    function copyPreviousWeek() {
+      const p = getActiveProfile();
+      const prevMonday = addDays(p.currentWeekMonday, -7);
+      const prev = p.weeks[prevMonday];
+      if (!prev) return showToast('前週のデータがありません');
+      pushHistory();
+      const cur = ensureWeekData(p, p.currentWeekMonday);
+      const prevDates = getVisibleDates(p, prevMonday);
+      const curDates = getVisibleDates(p, p.currentWeekMonday);
+      prevDates.forEach((d, i) => {
+        const target = curDates[i];
+        if (!target) return;
+        if (prev.patterns[d]) cur.patterns[target] = prev.patterns[d];
+        if (prev.dismissals[d]) cur.dismissals[target] = prev.dismissals[d];
+        if (prev.cells[d]) cur.cells[target] = JSON.parse(JSON.stringify(prev.cells[d]));
+      });
+      cur.notice = prev.notice;
+      saveStateToStorage();
+      renderEditorView();
+      showToast('前週の内容をコピーしました');
+    }
+
+    function setWeekdayLayout(layout) {
+      const p = getActiveProfile();
+      p.weekdayLayout = layout;
+      saveStateToStorage();
+      renderEditorView();
+    }
+
+    function setHolidayDisplayStyle(style) {
+      const p = getActiveProfile();
+      p.holidayDisplayStyle = style;
+      saveStateToStorage();
+      renderEditorView();
+    }
+
+    function renderAll() {
+      const p = getActiveProfile();
+      if (!priorityGrade || !p.grades.includes(priorityGrade)) priorityGrade = p.grades[0] || 1;
+      if (!haitoGrade || !p.grades.includes(haitoGrade)) haitoGrade = p.grades[0] || 1;
+
+      const sel = document.getElementById('profile-select');
+      sel.innerHTML = state.profiles.map(pr => `<option value="${pr.id}" ${pr.id === p.id ? 'selected' : ''}>${escapeHtml(pr.className)}（${escapeHtml(pr.teacher)}）</option>`).join('');
+
+      updateUndoRedoButtons();
+      renderPalette();
+      renderEditorView();
+      renderPrintOptionsGrid();
+    }
+
+    function switchPaletteTab(tab) {
+      paletteTab = tab;
+      renderPalette();
+    }
+    function setPriorityScope(scope) {
+      priorityScope = scope;
+      renderPalette();
+    }
+
+    function computeSubjectStats(profile, grade, scope) {
+      const h = (profile.haito && profile.haito[grade]) || {};
+      const terms = scope === 'term1' ? ['term1'] : scope === 'term2' ? ['term2'] : scope === 'term3' ? ['term3'] : ['term1', 'term2', 'term3'];
+      const planned = {};
+      SUBJECT_DEFS.forEach(s => {
+        planned[s.id] = terms.reduce((sum, t) => sum + Number((h[t] && h[t][s.id]) || 0), 0);
+      });
+      const actual = {};
+      SUBJECT_DEFS.forEach(s => actual[s.id] = 0);
+
+      Object.entries(profile.weeks || {}).forEach(([, week]) => {
+        Object.entries(week.cells || {}).forEach(([dateISO, slots]) => {
+          if (state.holidays && state.holidays[dateISO]) return;
+          const m = parseISO(dateISO).getMonth() + 1;
+          const term = m >= 4 && m <= 8 ? 'term1' : m >= 9 && m <= 12 ? 'term2' : 'term3';
+          if (!terms.includes(term)) return;
+          const pat = SCHEDULE_PATTERNS[week.patterns[dateISO] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+          Object.entries(slots).forEach(([slotId, entry]) => {
+            const slot = pat.slots.find(x => x.id === slotId);
+            if (!slot || !slot.isClass) return;
+            const ratio = slot.ratioKey === 'module' ? (profile.moduleRatio || 0.35) : 1;
+            const objs = entry.isSplit ? [entry.sub && entry.sub[String(grade)]] : [entry.merged];
+            objs.forEach(o => {
+              if (!o || !o.subjectName) return;
+              const def = SUBJECT_DEFS.find(s => s.name === o.subjectName);
+              if (def) actual[def.id] += ratio;
+            });
+          });
+        });
+      });
+      return { planned, actual };
+    }
+
+    function renderPalette() {
+      const p = getActiveProfile();
+      document.querySelectorAll('.ptab-btn').forEach(b => {
+        const active = b.dataset.ptab === paletteTab;
+        b.className = `ptab-btn flex-1 py-1 rounded-lg font-semibold ${active ? 'bg-white text-[#1E3932] shadow-sm' : 'text-[#6E6E73]'}`;
+      });
+      document.getElementById('prio-scope-term').className = `px-2 py-0.5 rounded-full border ${priorityScope === 'term' ? 'bg-[#1E3932] text-white border-[#1E3932]' : 'border-[#E5E5EA]'}`;
+      document.getElementById('prio-scope-year').className = `px-2 py-0.5 rounded-full border ${priorityScope === 'year' ? 'bg-[#1E3932] text-white border-[#1E3932]' : 'border-[#E5E5EA]'}`;
+
+      const gradeBtns = document.getElementById('prio-grade-buttons');
+      gradeBtns.innerHTML = p.grades.map(g => `<button onclick="priorityGrade=${g};renderPalette();" class="px-2 py-0.5 rounded-full border ${priorityGrade === g ? 'bg-[#0071E3] text-white border-[#0071E3]' : 'border-[#E5E5EA]'}">${g}年</button>`).join('');
+
+      const list = document.getElementById('palette-list');
+      if (paletteTab === 'subjects') {
+        const stats = computeSubjectStats(p, priorityGrade, priorityScope === 'term' ? 'term2' : 'year');
+        const rows = SUBJECT_DEFS.map(s => {
+          const rem = Math.max(0, Math.round((stats.planned[s.id] || 0) - (stats.actual[s.id] || 0)));
+          const color = (p.subjectColors && p.subjectColors[s.id]) || s.color;
+          return { ...s, rem, color };
+        }).sort((a, b) => b.rem - a.rem);
+
+        list.innerHTML = rows.map(r => `
+          <div draggable="true"
+            ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(r.name)}', '${r.color}', 'subject')"
+            data-hover-tip="${escapeHtml(r.name)}：予定残 約${r.rem}時間（Shift＋ドロップで合同/分割切替）"
+            class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border border-[#EFECE6] bg-white hover:border-[#1E3932]/40 cursor-grab text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${r.color}"></span>
+              <span class="font-medium">${escapeHtml(r.name)}</span>
+            </div>
+            <span class="text-[11px] font-semibold ${r.rem >= 30 ? 'text-[#0071E3]' : 'text-[#6E6E73]'}">${r.rem}h</span>
+          </div>
+        `).join('');
+      } else if (paletteTab === 'routines') {
+        list.innerHTML = p.routines.map(name => `
+          <div draggable="true" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#64748B', 'routine')"
+            class="px-2.5 py-1.5 rounded-xl border border-[#EFECE6] bg-[#F5F5F7] text-xs cursor-grab">${escapeHtml(name)}</div>
+        `).join('');
+      } else {
+        list.innerHTML = p.items.map(name => `
+          <div draggable="true" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#1E3932', 'item')"
+            class="px-2.5 py-1.5 rounded-xl border border-[#EFECE6] bg-white text-xs cursor-grab">🎒 ${escapeHtml(name)}</div>
+        `).join('');
+      }
+      bindHoverTooltips();
+    }
+
+    function renderEditorView() {
+      const p = getActiveProfile();
+      const week = ensureWeekData(p, p.currentWeekMonday);
+      const dates = getVisibleDates(p, p.currentWeekMonday);
+      const isMulti = p.type === 'multi';
+      const holidayStyle = p.holidayDisplayStyle || 'hatch';
+
+      document.getElementById('week-label').textContent = `${dates[0].slice(5)} 〜 ${dates[dates.length - 1].slice(5)}`;
+      document.getElementById('sheet-title').value = week.title || `${p.className} 週間予定表`;
+      document.getElementById('sheet-subtitle').textContent = `担任：${p.teacher} ／ ${p.grades.join('・')}年`;
+      document.getElementById('week-notice').value = week.notice || '';
+      document.getElementById('holiday-style-select').value = holidayStyle;
+
+      document.querySelectorAll('.layout-btn').forEach(b => {
+        const active = b.dataset.layout === (p.weekdayLayout || 'mon-fri');
+        b.className = `layout-btn px-2.5 py-0.5 rounded-full font-semibold ${active ? 'bg-[#1E3932] text-white' : 'text-[#6E6E73]'}`;
+      });
+
+      const fmt = week.format || { fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center' };
+      document.getElementById('fmt-font').value = fmt.fontFamily;
+      document.getElementById('fmt-size').value = String(fmt.fontSize);
+      document.getElementById('fmt-align').value = fmt.textAlign;
+
+      const fontClass = fmt.fontFamily === 'maru' ? 'font-maru' : fmt.fontFamily === 'mincho' ? 'font-mincho' : 'font-gothic';
+      const table = document.getElementById('timetable-table');
+      table.className = `timetable-table ${fontClass}`;
+
+      const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+      let thead = `<thead><tr class="bg-[#F5F5F7]">
+        <th class="w-[12%] py-2 text-xs font-bold text-[#1E3932]">校時</th>`;
+      dates.forEach(d => {
+        const dt = parseISO(d);
+        const hName = state.holidays && state.holidays[d];
+        const patKey = week.patterns[d] || 'normal6';
+        const patOptions = Object.entries(SCHEDULE_PATTERNS).map(([k, v]) => `<option value="${k}" ${patKey === k ? 'selected' : ''}>${v.name}</option>`).join('');
+        thead += `<th class="py-1.5 px-1 text-xs">
+          <div class="font-bold ${hName || dt.getDay() === 0 ? 'text-red-600' : dt.getDay() === 6 ? 'text-[#0071E3]' : 'text-[#1D1D1F]'}">${d.slice(5)} (${dayNames[dt.getDay()]})</div>
+          <select onchange="updateDayPattern('${d}', this.value)" class="mt-0.5 text-[10px] border border-[#E5E5EA] rounded-full px-1.5 py-0.5 bg-white">${patOptions}</select>
+          ${isMulti ? `<div class="grid grid-cols-2 text-[10px] text-[#6E6E73] mt-1 border-t border-[#E5E5EA] pt-0.5"><span>${p.grades[0]}年</span><span>${p.grades[1] || ''}年</span></div>` : ''}
+        </th>`;
+      });
+      thead += `</tr></thead>`;
+
+      const maxSlots = SCHEDULE_PATTERNS.normal6.slots;
+      const holidayClass = holidayStyle === 'gray' ? 'holiday-gray' : holidayStyle === 'none' ? 'holiday-none' : 'holiday-hatch';
+      let tbody = '<tbody>';
+
+      maxSlots.forEach((baseSlot, rowIdx) => {
+        tbody += `<tr>
+          <td class="px-2 py-2 bg-[#FAFAFA] text-center">
+            <div class="text-xs font-bold text-[#1E3932]">${baseSlot.label}</div>
+            <div class="text-[10px] text-[#6E6E73]">${baseSlot.time}</div>
+          </td>`;
+
+        dates.forEach(d => {
+          const dt = parseISO(d);
+          const hName = state.holidays && state.holidays[d];
+          const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+          if (hName || (isWeekend && p.weekdayLayout !== 'mon-fri')) {
+            if (rowIdx === 0) {
+              const label = hName || (dt.getDay() === 0 ? '日曜日' : '土曜日');
+              tbody += `<td rowspan="${maxSlots.length}" class="${holidayClass} text-center align-middle">
+                <div class="inline-flex items-center justify-center vertical-holiday-label text-xl text-[#1E3932] px-2 py-6 bg-white/80 rounded-xl border border-[#1E3932]/20">${escapeHtml(label)}</div>
+              </td>`;
+            }
+            return;
+          }
+
+          const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+          const slot = pat.slots.find(s => s.id === baseSlot.id);
+          if (!slot) {
+            tbody += `<td class="bg-[#FAFAFA] text-center text-[10px] text-[#9CA3AF]">—</td>`;
+            return;
+          }
+
+          const entry = getSlotEntry(p, p.currentWeekMonday, d, slot.id);
+          if (!slot.isClass) {
+            const text = entry.merged.subjectName || slot.defaultText || '';
+            tbody += `<td ondblclick="openCellModal('${d}','${slot.id}','merged')" class="px-2 py-2 text-center bg-[#F9FAFB] cursor-pointer">
+              <div class="font-semibold text-[#374151]" style="font-size:${fmt.fontSize}px">${escapeHtml(text)}</div>
+            </td>`;
+            return;
+          }
+
+          if (isMulti && entry.isSplit) {
+            const gA = String(p.grades[0]);
+            const gB = String(p.grades[1] || p.grades[0]);
+            tbody += `<td class="p-0 h-[72px]">
+              <div class="grid grid-cols-2 h-full divide-x divide-dashed divide-[#9CA3AF]">
+                ${renderSplitHalf(p, d, slot.id, gA, entry.sub[gA], fmt)}
+                ${renderSplitHalf(p, d, slot.id, gB, entry.sub[gB], fmt)}
+              </div>
+            </td>`;
+          } else {
+            const c = entry.merged || {};
+            const selClass = selectedCell && selectedCell.dateISO === d && selectedCell.slotId === slot.id ? 'cell-selected' : '';
+            const bg = c.subjectName ? getSubjectColorByName(p, c.subjectName) + '22' : '#FFFFFF';
+            tbody += `<td data-date="${d}" data-slot="${slot.id}" data-sub="merged"
+              draggable="${c.subjectName ? 'true' : 'false'}"
+              ondragstart="handleCellDragStart(event,'${d}','${slot.id}','merged')"
+              ondragover="handleCellDragOver(event)"
+              ondragleave="handleCellDragLeave(event)"
+              ondrop="handleCellDrop(event,'${d}','${slot.id}','merged')"
+              onclick="selectCell('${d}','${slot.id}','merged')"
+              ondblclick="openCellModal('${d}','${slot.id}','merged')"
+              class="px-2 py-1.5 h-[72px] cursor-pointer ${selClass}" style="background:${bg}">
+              <div class="h-full flex flex-col items-center justify-center ${fmt.bold ? 'font-bold' : ''} ${fmt.italic ? 'italic' : ''} ${fmt.underline ? 'underline' : ''}" style="font-size:${fmt.fontSize}px;text-align:${fmt.textAlign}">
+                ${c.subjectName ? `<div class="font-bold text-[#1D1D1F]">${escapeHtml(c.subjectName)}</div>` : ''}
+                ${c.topic ? `<div class="text-[11px] text-[#374151] leading-tight">${escapeHtml(c.topic)}</div>` : ''}
+                ${c.item ? `<div class="text-[10px] text-[#0071E3]">持:${escapeHtml(c.item)}</div>` : ''}
+              </div>
+            </td>`;
+          }
+        });
+        tbody += '</tr>';
+      });
+      tbody += '</tbody>';
+      table.innerHTML = thead + tbody;
+
+      const disRow = document.getElementById('dismissal-row');
+      disRow.style.gridTemplateColumns = `repeat(${dates.length}, minmax(0, 1fr))`;
+      disRow.innerHTML = dates.map(d => {
+        const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+        const val = week.dismissals[d] || pat.dismissal || '15:40';
+        return `<input value="${escapeHtml(val)}" onchange="updateDismissal('${d}', this.value)" class="w-full text-center bg-white border border-[#E5E5EA] rounded-lg py-1 font-semibold text-[#1E3932]" />`;
+      }).join('');
+    }
+
+    function renderSplitHalf(profile, dateISO, slotId, subKey, cell, fmt) {
+      const c = cell || {};
+      const selClass = selectedCell && selectedCell.dateISO === dateISO && selectedCell.slotId === slotId && selectedCell.subKey === subKey ? 'cell-selected' : '';
+      const bg = c.subjectName ? getSubjectColorByName(profile, c.subjectName) + '22' : 'transparent';
+      return `<div data-date="${dateISO}" data-slot="${slotId}" data-sub="${subKey}"
+        draggable="${c.subjectName ? 'true' : 'false'}"
+        ondragstart="handleCellDragStart(event,'${dateISO}','${slotId}','${subKey}')"
+        ondragover="handleCellDragOver(event)"
+        ondragleave="handleCellDragLeave(event)"
+        ondrop="handleCellDrop(event,'${dateISO}','${slotId}','${subKey}')"
+        onclick="selectCell('${dateISO}','${slotId}','${subKey}')"
+        ondblclick="openCellModal('${dateISO}','${slotId}','${subKey}')"
+        class="h-full px-1.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${bg}">
+        ${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${escapeHtml(c.subjectName)}</div>` : ''}
+        ${c.topic ? `<div class="text-[10px] text-[#374151] leading-tight text-center">${escapeHtml(c.topic)}</div>` : ''}
+        ${c.item ? `<div class="text-[9px] text-[#0071E3]">持:${escapeHtml(c.item)}</div>` : ''}
+      </div>`;
+    }
+
+    function getSubjectColorByName(profile, name) {
+      const def = SUBJECT_DEFS.find(s => s.name === name);
+      if (!def) return '#94A3B8';
+      return (profile.subjectColors && profile.subjectColors[def.id]) || def.color;
+    }
+
+    function selectCell(dateISO, slotId, subKey) {
+      selectedCell = { dateISO, slotId, subKey };
+      renderEditorView();
+    }
+
+    function handlePaletteDragStart(e, encodedName, color, kind) {
+      dragPayload = { source: 'palette', name: decodeURIComponent(encodedName), color, kind };
+      e.dataTransfer.effectAllowed = 'copy';
+    }
+
+    function handleCellDragStart(e, dateISO, slotId, subKey) {
+      const p = getActiveProfile();
+      const entry = getSlotEntry(p, p.currentWeekMonday, dateISO, slotId);
+      const data = entry.isSplit ? entry.sub[subKey] : entry.merged;
+      if (!data || !data.subjectName) return e.preventDefault();
+      dragPayload = {
+        source: 'cell',
+        dateISO, slotId, subKey,
+        isCopy: !!(e.ctrlKey || e.metaKey),
+        wasSplit: entry.isSplit,
+        data: JSON.parse(JSON.stringify(data))
+      };
+      e.dataTransfer.effectAllowed = dragPayload.isCopy ? 'copy' : 'move';
+    }
+
+    function handleCellDragOver(e) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      el.classList.remove('drag-over-cell', 'drag-over-shift');
+      el.classList.add(e.shiftKey ? 'drag-over-shift' : 'drag-over-cell');
+    }
+    function handleCellDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over-cell', 'drag-over-shift');
+    }
+
+    function handleCellDrop(e, targetDate, targetSlot, targetSub) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over-cell', 'drag-over-shift');
+      if (!dragPayload) return;
+
+      const p = getActiveProfile();
+      const targetEntry = getSlotEntry(p, p.currentWeekMonday, targetDate, targetSlot);
+      pushHistory();
+
+      if (p.type === 'multi' && e.shiftKey) {
+        const mode = p.shiftDropMode || 'toggle';
+        if (mode === 'merge') targetEntry.isSplit = false;
+        else if (mode === 'split') targetEntry.isSplit = true;
+        else targetEntry.isSplit = !targetEntry.isSplit;
+      }
+
+      if (dragPayload.source === 'palette') {
+        const itemObj = { subjectName: dragPayload.name, topic: '', item: '', note: '' };
+        if (p.type === 'multi' && targetEntry.isSplit) {
+          const key = targetSub === 'merged' ? String(p.grades[0]) : targetSub;
+          targetEntry.sub[key] = itemObj;
+        } else {
+          targetEntry.merged = itemObj;
+        }
+      } else if (dragPayload.source === 'cell') {
+        const srcEntry = getSlotEntry(p, p.currentWeekMonday, dragPayload.dateISO, dragPayload.slotId);
+        const srcData = dragPayload.data;
+        const targetData = targetEntry.isSplit ? targetEntry.sub[targetSub] : targetEntry.merged;
+
+        if (p.type === 'multi' && dragPayload.isCopy) {
+          targetEntry.isSplit = dragPayload.wasSplit;
+        }
+
+        if (targetEntry.isSplit) {
+          const key = targetSub === 'merged' ? String(p.grades[0]) : targetSub;
+          targetEntry.sub[key] = JSON.parse(JSON.stringify(srcData));
+        } else {
+          targetEntry.merged = JSON.parse(JSON.stringify(srcData));
+        }
+
+        if (!dragPayload.isCopy) {
+          if (targetData && targetData.subjectName && !(dragPayload.dateISO === targetDate && dragPayload.slotId === targetSlot && dragPayload.subKey === targetSub)) {
+            if (srcEntry.isSplit) srcEntry.sub[dragPayload.subKey] = JSON.parse(JSON.stringify(targetData));
+            else srcEntry.merged = JSON.parse(JSON.stringify(targetData));
+          } else {
+            if (srcEntry.isSplit) delete srcEntry.sub[dragPayload.subKey];
+            else srcEntry.merged = {};
+            resetEntryToDefaultSplit(p, srcEntry);
+          }
+        }
+      }
+
+      dragPayload = null;
+      saveStateToStorage();
+      renderEditorView();
+      renderPalette();
+    }
+
+    function openCellModal(dateISO, slotId, subKey) {
+      const p = getActiveProfile();
+      const entry = getSlotEntry(p, p.currentWeekMonday, dateISO, slotId);
+      const c = entry.isSplit ? (entry.sub[subKey] || {}) : (entry.merged || {});
+      modalEditContext = { dateISO, slotId, subKey };
+
+      document.getElementById('cell-modal-title').textContent = `${dateISO} / ${slotId} ${subKey === 'merged' ? '' : `(${subKey}年)`}`;
+      document.getElementById('cell-subject-input').value = c.subjectName || '';
+      document.getElementById('cell-topic-input').value = c.topic || '';
+      document.getElementById('cell-item-input').value = c.item || '';
+      document.getElementById('cell-note-input').value = c.note || '';
+
+      const sel = document.getElementById('cell-count-subject');
+      sel.innerHTML = SUBJECT_DEFS.map(s => `<option value="${s.name}" ${s.name === c.subjectName ? 'selected' : ''}>${s.name}</option>`).join('');
+
+      modalInitialSnapshot = JSON.stringify({
+        subjectName: c.subjectName || '', topic: c.topic || '', item: c.item || '', note: c.note || ''
+      });
+      const m = document.getElementById('cell-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function getModalCurrentSnapshot() {
+      return JSON.stringify({
+        subjectName: document.getElementById('cell-subject-input').value.trim(),
+        topic: document.getElementById('cell-topic-input').value.trim(),
+        item: document.getElementById('cell-item-input').value.trim(),
+        note: document.getElementById('cell-note-input').value
+      });
+    }
+
+    function handleBackdropClick(kind, e) {
+      if (e.target !== e.currentTarget) return;
+      if (kind === 'cell') requestCloseCellModal();
+      if (kind === 'profile') closeProfileModal();
+    }
+
+    function requestCloseCellModal() {
+      if (getModalCurrentSnapshot() !== modalInitialSnapshot) {
+        openConfirmModal().then(choice => {
+          if (choice === 'save') saveCellModal();
+          else if (choice === 'discard') closeCellModalDirect();
+        });
+      } else {
+        closeCellModalDirect();
+      }
+    }
+
+    function closeCellModalDirect() {
+      const m = document.getElementById('cell-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      modalEditContext = null;
+    }
+
+    function saveCellModal() {
+      if (!modalEditContext) return;
+      const p = getActiveProfile();
+      const entry = getSlotEntry(p, p.currentWeekMonday, modalEditContext.dateISO, modalEditContext.slotId);
+      pushHistory();
+      const payload = {
+        subjectName: document.getElementById('cell-subject-input').value.trim(),
+        topic: document.getElementById('cell-topic-input').value.trim(),
+        item: document.getElementById('cell-item-input').value.trim(),
+        note: document.getElementById('cell-note-input').value
+      };
+      if (entry.isSplit) entry.sub[modalEditContext.subKey] = payload;
+      else entry.merged = payload;
+      saveStateToStorage();
+      closeCellModalDirect();
+      renderEditorView();
+      renderPalette();
+    }
+
+    function clearCellFromModal() {
+      if (!modalEditContext) return;
+      const p = getActiveProfile();
+      const entry = getSlotEntry(p, p.currentWeekMonday, modalEditContext.dateISO, modalEditContext.slotId);
+      pushHistory();
+      if (entry.isSplit) delete entry.sub[modalEditContext.subKey];
+      else entry.merged = {};
+      resetEntryToDefaultSplit(p, entry);
+      saveStateToStorage();
+      closeCellModalDirect();
+      renderEditorView();
+      renderPalette();
+    }
+
+    function openConfirmModal() {
+      return new Promise(resolve => {
+        confirmResolver = resolve;
+        const m = document.getElementById('confirm-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+    }
+    function resolveConfirm(choice) {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      if (confirmResolver) {
+        const r = confirmResolver;
+        confirmResolver = null;
+        r(choice);
+      }
+    }
+
+    function openProfileModal(mode) {
+      modalEditContext = { mode };
+      const p = getActiveProfile();
+      if (mode === 'edit') {
+        document.getElementById('profile-modal-title').textContent = '学級・先生設定の編集';
+        document.getElementById('profile-class-input').value = p.className;
+        document.getElementById('profile-teacher-input').value = p.teacher;
+        document.getElementById('profile-type-select').value = p.type;
+        document.getElementById('profile-grades-input').value = p.grades.join(',');
+        document.getElementById('profile-shift-mode').value = p.shiftDropMode || 'toggle';
+        document.getElementById('profile-default-split').value = p.defaultSplitMode || 'split';
+      } else {
+        document.getElementById('profile-modal-title').textContent = '新しい先生・学級を追加';
+        document.getElementById('profile-class-input').value = '6年1組';
+        document.getElementById('profile-teacher-input').value = '高橋 誠';
+        document.getElementById('profile-type-select').value = 'single';
+        document.getElementById('profile-grades-input').value = '6';
+        document.getElementById('profile-shift-mode').value = 'toggle';
+        document.getElementById('profile-default-split').value = 'split';
+      }
+      const m = document.getElementById('profile-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveProfileModal() {
+      pushHistory();
+      const className = document.getElementById('profile-class-input').value.trim() || '学級';
+      const teacher = document.getElementById('profile-teacher-input').value.trim() || '担任';
+      const type = document.getElementById('profile-type-select').value;
+      const grades = document.getElementById('profile-grades-input').value.split(',').map(s => Number(s.trim())).filter(Boolean);
+      const shiftDropMode = document.getElementById('profile-shift-mode').value;
+      const defaultSplitMode = document.getElementById('profile-default-split').value;
+
+      if (modalEditContext && modalEditContext.mode === 'new') {
+        const base = JSON.parse(JSON.stringify(getActiveProfile()));
+        base.id = `prof-${Date.now()}`;
+        base.className = className;
+        base.teacher = teacher;
+        base.type = type;
+        base.grades = grades.length ? grades : [1];
+        base.shiftDropMode = shiftDropMode;
+        base.defaultSplitMode = defaultSplitMode;
+        grades.forEach(g => {
+          if (!base.haito[g]) base.haito[g] = JSON.parse(JSON.stringify(Object.values(base.haito)[0]));
+        });
+        state.profiles.push(base);
+        state.activeProfileId = base.id;
+      } else {
+        const p = getActiveProfile();
+        p.className = className;
+        p.teacher = teacher;
+        p.type = type;
+        p.grades = grades.length ? grades : [1];
+        p.shiftDropMode = shiftDropMode;
+        p.defaultSplitMode = defaultSplitMode;
+      }
+      saveStateToStorage();
+      closeProfileModal();
+      renderAll();
+      showToast('学級・先生設定を保存しました');
+    }
+
+    function updateDayPattern(dateISO, patKey) {
+      const p = getActiveProfile();
+      pushHistory();
+      ensureWeekData(p, p.currentWeekMonday).patterns[dateISO] = patKey;
+      saveStateToStorage();
+      renderEditorView();
+    }
+    function updateDismissal(dateISO, val) {
+      const p = getActiveProfile();
+      ensureWeekData(p, p.currentWeekMonday).dismissals[dateISO] = val;
+      saveStateToStorage();
+    }
+    function updateWeekMeta(key, val) {
+      const p = getActiveProfile();
+      ensureWeekData(p, p.currentWeekMonday)[key] = val;
+      saveStateToStorage();
+    }
+    function handleNoticeInput(val) {
+      const p = getActiveProfile();
+      ensureWeekData(p, p.currentWeekMonday).notice = val;
+      saveStateToStorage();
+    }
+    function updateFormat(key, val) {
+      const p = getActiveProfile();
+      const w = ensureWeekData(p, p.currentWeekMonday);
+      w.format = Object.assign({ fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center' }, w.format, { [key]: val });
+      saveStateToStorage();
+      renderEditorView();
+    }
+    function toggleFormatBool(key) {
+      const p = getActiveProfile();
+      const w = ensureWeekData(p, p.currentWeekMonday);
+      const cur = !!(w.format && w.format[key]);
+      updateFormat(key, !cur);
+    }
+
+    function togglePrintOptionsPopover() {
+      document.getElementById('print-options-popover').classList.toggle('hidden');
+    }
+    function renderPrintOptionsGrid() {
+      const p = getActiveProfile();
+      const labels = {
+        teacher: '担任名', date: '発行日', period: '対象期間', times: '校時時刻',
+        topic: '単元名', item: '持ち物メモ', routines: '朝・昼活動', dismissal: '下校時刻', notice: 'お知らせ欄'
+      };
+      document.getElementById('print-options-grid').innerHTML = Object.entries(labels).map(([k, lbl]) => `
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" ${p.printOptions[k] !== false ? 'checked' : ''} onchange="togglePrintOption('${k}', this.checked)" />
+          <span>${lbl}</span>
+        </label>
+      `).join('');
+    }
+    function togglePrintOption(key, checked) {
+      const p = getActiveProfile();
+      p.printOptions[key] = checked;
+      saveStateToStorage();
+    }
+    function applyMinimalPrintPreset() {
+      const p = getActiveProfile();
+      p.printOptions = { teacher: false, date: false, period: true, times: true, topic: true, item: true, routines: true, dismissal: true, notice: true };
+      saveStateToStorage();
+      renderPrintOptionsGrid();
+      showToast('名前なしシンプル配布を適用しました');
+    }
+
+    function openHolidayModal() {
+      renderHolidayList();
+      const m = document.getElementById('holiday-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeHolidayModal() {
+      const m = document.getElementById('holiday-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function importJapaneseHolidays() {
+      const year = Number(document.getElementById('holiday-year').value) || 2026;
+      pushHistory();
+      state.holidays = Object.assign({}, state.holidays, buildJapaneseHolidays(year));
+      saveStateToStorage();
+      renderHolidayList();
+      renderEditorView();
+      showToast(`${year}年の祝日・振替休日を取得しました`);
+    }
+    function addCustomHoliday() {
+      const d = document.getElementById('holiday-date-input').value;
+      const name = document.getElementById('holiday-name-input').value.trim();
+      if (!d || !name) return;
+      pushHistory();
+      state.holidays[d] = name;
+      saveStateToStorage();
+      renderHolidayList();
+      renderEditorView();
+    }
+    function deleteHoliday(d) {
+      pushHistory();
+      delete state.holidays[d];
+      saveStateToStorage();
+      renderHolidayList();
+      renderEditorView();
+    }
+    function renderHolidayList() {
+      const entries = Object.entries(state.holidays || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      document.getElementById('holiday-list').innerHTML = entries.map(([d, name]) => `
+        <div class="flex items-center justify-between py-1.5">
+          <span><strong class="mr-2">${d}</strong>${escapeHtml(name)}</span>
+          <button onclick="deleteHoliday('${d}')" class="text-red-600">削除</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAnnualView() {
+      const sel = document.getElementById('annual-default-pattern');
+      sel.innerHTML = Object.entries(SCHEDULE_PATTERNS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+    }
+    function generateAnnualTemplates() {
+      const p = getActiveProfile();
+      const start = document.getElementById('annual-t1-start').value;
+      const end = document.getElementById('annual-t3-end').value;
+      const pat = document.getElementById('annual-default-pattern').value;
+      if (!start || !end) return;
+      pushHistory();
+      let cur = start;
+      let count = 0;
+      while (cur <= end && count < 60) {
+        const dt = parseISO(cur);
+        if (dt.getDay() === 1) {
+          const w = ensureWeekData(p, cur);
+          [0, 1, 2, 3, 4, 5].forEach(i => {
+            const d = addDays(cur, i);
+            w.patterns[d] = parseISO(d).getDay() === 3 ? 'wed5' : pat;
+          });
+          count++;
+        }
+        cur = addDays(cur, 1);
+      }
+      saveStateToStorage();
+      document.getElementById('annual-result').textContent = `${count}週分の時間割テンプレートを作成しました。`;
+      showToast(`${count}週分を作成しました`);
+    }
+
+    function renderHoursView() {
+      const p = getActiveProfile();
+      if (!haitoGrade || !p.grades.includes(haitoGrade)) haitoGrade = p.grades[0] || 1;
+      document.getElementById('haito-grade-pills').innerHTML = p.grades.map(g => `
+        <button onclick="haitoGrade=${g};renderHoursView();" class="px-3 py-1 rounded-full text-xs font-semibold ${haitoGrade === g ? 'bg-[#1E3932] text-white' : 'bg-[#F5F5F7] text-[#6E6E73]'}">${g}年</button>
+      `).join('');
+
+      const lockBtn = document.getElementById('btn-haito-lock');
+      lockBtn.textContent = p.haitoLocked ? '🔒 ロック中（コピー可・編集不可）' : '🔓 編集可能';
+      lockBtn.className = `px-3 py-1.5 rounded-full border text-xs font-semibold ${p.haitoLocked ? 'bg-[#1E3932] text-white border-[#1E3932]' : 'bg-white text-[#1E3932] border-[#1E3932]'}`;
+
+      const cols = ['days', 'total', ...SUBJECT_DEFS.map(s => s.id), 'events'];
+      const labels = ['授業日数', '①総時数', ...SUBJECT_DEFS.map(s => s.name), '行事等'];
+      const h = p.haito[haitoGrade];
+
+      let html = `<thead><tr class="bg-[#F5F5F7]"><th>学期</th>${labels.map(l => `<th class="px-1.5 py-1.5">${l}</th>`).join('')}<th>②小計</th><th>予備</th></tr></thead><tbody>`;
+      ['term1', 'term2', 'term3'].forEach((term, tIdx) => {
+        const row = h[term];
+        const sum = SUBJECT_DEFS.reduce((acc, s) => acc + Number(row[s.id] || 0), 0);
+        const reserve = Number(row.total || 0) - sum - Number(row.events || 0);
+        html += `<tr><td class="px-2 py-1 font-semibold bg-[#FAFAFA]">${tIdx + 1}学期</td>`;
+        cols.forEach((col, cIdx) => {
+          html += `<td><input type="text" inputmode="decimal" value="${row[col] ?? 0}" ${p.haitoLocked ? 'readonly' : ''}
+            data-term="${term}" data-col="${col}" data-r="${tIdx}" data-c="${cIdx}"
+            onchange="updateHaitoCell('${term}','${col}',this.value)"
+            onpaste="handleHaitoPaste(event,${tIdx},${cIdx})"
+            class="haito-input" /></td>`;
+        });
+        html += `<td class="px-2 font-bold text-right">${sum}</td><td class="px-2 text-right">${reserve}</td></tr>`;
+      });
+      html += '</tbody>';
+      document.getElementById('haito-table').innerHTML = html;
+
+      document.querySelectorAll('.stats-scope-btn').forEach(b => {
+        const active = b.dataset.scope === statsScope;
+        b.className = `stats-scope-btn px-3 py-1 rounded-full text-xs border ${active ? 'bg-[#1E3932] text-white border-[#1E3932]' : 'border-[#E5E5EA]'}`;
+      });
+      const stats = computeSubjectStats(p, haitoGrade, statsScope);
+      document.getElementById('hours-stats-table').innerHTML = `<table class="w-full border-collapse text-xs border border-[#E5E5EA]">
+        <thead><tr class="bg-[#F5F5F7]"><th class="p-2 text-left">教科</th><th class="p-2 text-right">予定</th><th class="p-2 text-right">実施</th><th class="p-2 text-right">残り</th></tr></thead>
+        <tbody>${SUBJECT_DEFS.map(s => {
+          const pl = stats.planned[s.id] || 0;
+          const ac = Math.round((stats.actual[s.id] || 0) * 10) / 10;
+          return `<tr><td class="p-2 border-t">${s.name}</td><td class="p-2 border-t text-right">${pl}</td><td class="p-2 border-t text-right">${ac}</td><td class="p-2 border-t text-right font-bold">${Math.max(0, pl - ac)}</td></tr>`;
+        }).join('')}</tbody></table>`;
+    }
+
+    function toggleHaitoLock() {
+      const p = getActiveProfile();
+      p.haitoLocked = !p.haitoLocked;
+      saveStateToStorage();
+      renderHoursView();
+    }
+    function updateHaitoCell(term, col, val) {
+      const p = getActiveProfile();
+      if (p.haitoLocked) return;
+      pushHistory();
+      const num = Number(String(val).replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)));
+      p.haito[haitoGrade][term][col] = isNaN(num) ? 0 : num;
+      saveStateToStorage();
+      renderHoursView();
+      renderPalette();
+    }
+    function handleHaitoPaste(e, startR, startC) {
+      const p = getActiveProfile();
+      if (p.haitoLocked) {
+        e.preventDefault();
+        return showToast('ロック中のため貼り付けできません');
+      }
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
+      e.preventDefault();
+      pushHistory();
+      const cols = ['days', 'total', ...SUBJECT_DEFS.map(s => s.id), 'events'];
+      const terms = ['term1', 'term2', 'term3'];
+      const rows = text.trim().split(/\r?\n/).map(r => r.split('\t'));
+      rows.forEach((cells, rOff) => {
+        const term = terms[startR + rOff];
+        if (!term) return;
+        cells.forEach((v, cOff) => {
+          const col = cols[startC + cOff];
+          if (!col) return;
+          const num = Number(String(v).trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)));
+          if (!isNaN(num)) p.haito[haitoGrade][term][col] = num;
+        });
+      });
+      saveStateToStorage();
+      renderHoursView();
+      renderPalette();
+      showToast('表計算ソフトから一括貼り付けしました');
+    }
+    function loadStandardHaitoPreset() {
+      const p = getActiveProfile();
+      if (p.haitoLocked) return showToast('ロックを解除してから読み込んでください');
+      pushHistory();
+      p.haito = createInitialState().profiles[0].haito;
+      saveStateToStorage();
+      renderHoursView();
+    }
+    function setStatsScope(scope) {
+      statsScope = scope;
+      renderHoursView();
+    }
+
+    function renderSettingsView() {
+      const p = getActiveProfile();
+      document.getElementById('setting-print-orientation').value = p.printOrientation || 'landscape';
+      document.getElementById('setting-short-ratio').value = p.shortRatio || 0.9;
+      document.getElementById('setting-module-ratio').value = p.moduleRatio || 0.35;
+      document.getElementById('settings-subject-colors').innerHTML = SUBJECT_DEFS.map(s => {
+        const col = (p.subjectColors && p.subjectColors[s.id]) || s.color;
+        return `<label class="flex items-center justify-between border border-[#EFECE6] rounded-xl px-2.5 py-1.5 text-xs">
+          <span>${s.name}</span>
+          <input type="color" value="${col}" onchange="updateSubjectColor('${s.id}', this.value)" />
+        </label>`;
+      }).join('');
+    }
+    function updateProfileSetting(key, val) {
+      const p = getActiveProfile();
+      p[key] = val;
+      saveStateToStorage();
+    }
+    function updateSubjectColor(id, color) {
+      const p = getActiveProfile();
+      pushHistory();
+      p.subjectColors[id] = color;
+      saveStateToStorage();
+      renderPalette();
+      renderEditorView();
+    }
+
+    function buildPrintSheetHTML(p, week, dates) {
+      const opts = p.printOptions || {};
+      const isMulti = p.type === 'multi';
+      const holidayStyle = p.holidayDisplayStyle || 'hatch';
+      const holidayClass = holidayStyle === 'gray' ? 'holiday-gray' : holidayStyle === 'none' ? 'holiday-none' : 'holiday-hatch';
+      const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+
+      let html = `<div class="flex items-end justify-between border-b-2 border-black pb-2 mb-3">
+        <div>
+          <div class="text-lg font-bold">${escapeHtml(week.title || p.className + ' 週間予定表')}</div>
+          ${opts.period !== false ? `<div class="text-xs">${dates[0]} 〜 ${dates[dates.length - 1]}</div>` : ''}
+        </div>
+        <div class="text-right text-xs">
+          ${opts.date !== false ? `<div>発行：${toISO(new Date())}</div>` : ''}
+          ${opts.teacher !== false ? `<div>担任：${escapeHtml(p.teacher)}</div>` : ''}
+        </div>
+      </div>`;
+
+      html += `<table class="print-clean-table"><thead><tr><th style="width:12%">校時</th>`;
+      dates.forEach(d => {
+        const dt = parseISO(d);
+        html += `<th>${d.slice(5)}(${dayNames[dt.getDay()]})</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      const slots = SCHEDULE_PATTERNS.normal6.slots;
+      slots.forEach((baseSlot, rIdx) => {
+        html += `<tr><td><div class="font-bold text-xs">${baseSlot.label}</div>${opts.times !== false ? `<div class="text-[10px]">${baseSlot.time}</div>` : ''}</td>`;
+        dates.forEach(d => {
+          const dt = parseISO(d);
+          const hName = state.holidays && state.holidays[d];
+          const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+          if (hName || (isWeekend && p.weekdayLayout !== 'mon-fri')) {
+            if (rIdx === 0) {
+              const lbl = hName || (dt.getDay() === 0 ? '日曜日' : '土曜日');
+              html += `<td rowspan="${slots.length}" class="${holidayClass}"><div class="inline-flex vertical-holiday-label text-lg px-1 py-4 border border-black bg-white">${escapeHtml(lbl)}</div></td>`;
+            }
+            return;
+          }
+          const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+          const slot = pat.slots.find(s => s.id === baseSlot.id);
+          if (!slot) return html += `<td>—</td>`;
+          const entry = getSlotEntry(p, p.currentWeekMonday, d, slot.id);
+          if (!slot.isClass) {
+            if (opts.routines === false) return html += `<td></td>`;
+            return html += `<td class="text-xs font-semibold">${escapeHtml(entry.merged.subjectName || slot.defaultText || '')}</td>`;
+          }
+          if (isMulti && entry.isSplit) {
+            const gA = String(p.grades[0]);
+            const gB = String(p.grades[1] || p.grades[0]);
+            const renderHalf = c => {
+              if (!c || !c.subjectName) return '';
+              return `<div class="font-bold text-xs">${escapeHtml(c.subjectName)}</div>${opts.topic !== false && c.topic ? `<div class="text-[10px]">${escapeHtml(c.topic)}</div>` : ''}${opts.item !== false && c.item ? `<div class="text-[9px]">持:${escapeHtml(c.item)}</div>` : ''}`;
+            };
+            html += `<td class="p-0"><div class="print-split-wrap"><div class="print-split-half">${renderHalf(entry.sub[gA])}</div><div class="print-split-half">${renderHalf(entry.sub[gB])}</div></div></td>`;
+          } else {
+            const c = entry.merged || {};
+            html += `<td>${c.subjectName ? `<div class="font-bold text-xs">${escapeHtml(c.subjectName)}</div>` : ''}${opts.topic !== false && c.topic ? `<div class="text-[10px]">${escapeHtml(c.topic)}</div>` : ''}${opts.item !== false && c.item ? `<div class="text-[9px]">持:${escapeHtml(c.item)}</div>` : ''}</td>`;
+          }
+        });
+        html += `</tr>`;
+      });
+
+      if (opts.dismissal !== false) {
+        html += `<tr><td class="font-bold text-xs">下校時刻</td>`;
+        dates.forEach(d => {
+          const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+          html += `<td class="text-xs font-semibold">${escapeHtml(week.dismissals[d] || pat.dismissal || '15:40')}</td>`;
+        });
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+
+      if (opts.notice !== false) {
+        html += `<div class="mt-3 border border-black p-2.5 text-xs"><div class="font-bold mb-1">お知らせ・ご家庭への連絡</div><div class="whitespace-pre-line">${escapeHtml(week.notice || '')}</div></div>`;
+      }
+      return html;
+    }
+
+    function openPrintPreviewModal() {
+      const p = getActiveProfile();
+      const week = ensureWeekData(p, p.currentWeekMonday);
+      const dates = getVisibleDates(p, p.currentWeekMonday);
+      const sheet = document.getElementById('a4-preview-sheet');
+      sheet.className = `a4-sheet ${p.printOrientation === 'portrait' ? 'is-portrait' : 'is-landscape'}`;
+      sheet.innerHTML = buildPrintSheetHTML(p, week, dates);
+      document.getElementById('preview-meta-label').textContent = `A4 ${p.printOrientation === 'portrait' ? '縦向き' : '横向き'} プレビュー`;
+      const m = document.getElementById('print-preview-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePrintPreviewModal() {
+      const m = document.getElementById('print-preview-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function printFromModal() {
+      const p = getActiveProfile();
+      const week = ensureWeekData(p, p.currentWeekMonday);
+      const dates = getVisibleDates(p, p.currentWeekMonday);
+      const host = document.getElementById('print-area-host');
+      host.innerHTML = `<div class="a4-sheet ${p.printOrientation === 'portrait' ? 'is-portrait' : 'is-landscape'}" style="box-shadow:none;width:100%;min-height:auto;">${buildPrintSheetHTML(p, week, dates)}</div>`;
+      window.print();
+    }
+
+    function bindHoverTooltips() {
+      const tip = document.getElementById('smart-hover-tooltip');
+      document.querySelectorAll('[data-hover-tip]').forEach(el => {
+        el.onmouseenter = e => {
+          clearTimeout(hoverTimer);
+          const text = el.getAttribute('data-hover-tip');
+          hoverTimer = setTimeout(() => {
+            tip.textContent = text;
+            tip.style.left = Math.min(window.innerWidth - 300, e.clientX + 12) + 'px';
+            tip.style.top = Math.min(window.innerHeight - 80, e.clientY + 12) + 'px';
+            tip.style.opacity = '1';
+          }, 3000);
+        };
+        el.onmousemove = e => {
+          if (tip.style.opacity === '1') {
+            tip.style.left = Math.min(window.innerWidth - 300, e.clientX + 12) + 'px';
+            tip.style.top = Math.min(window.innerHeight - 80, e.clientY + 12) + 'px';
+          }
+        };
+        el.onmouseleave = () => {
+          clearTimeout(hoverTimer);
+          tip.style.opacity = '0';
+        };
+      });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      const confirmOpen = !document.getElementById('confirm-modal').classList.contains('hidden');
+      if (confirmOpen) {
+        if (e.key === 'Enter') { e.preventDefault(); resolveConfirm('save'); }
+        if (e.key === 'Escape') { e.preventDefault(); resolveConfirm('cancel'); }
+        return;
+      }
+      const tag = document.activeElement && document.activeElement.tagName;
+      const isEditingText = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      const isMod = e.ctrlKey || e.metaKey;
+
+      if (isMod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); return undoAction(); }
+      if ((isMod && e.key.toLowerCase() === 'y') || (isMod && e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); return redoAction(); }
+      if (isEditingText) return;
+
+      if (selectedCell && (e.key === 'Delete' || e.key === 'Backspace')) {
+        e.preventDefault();
+        const p = getActiveProfile();
+        const entry = getSlotEntry(p, p.currentWeekMonday, selectedCell.dateISO, selectedCell.slotId);
+        pushHistory();
+        if (entry.isSplit) delete entry.sub[selectedCell.subKey];
+        else entry.merged = {};
+        resetEntryToDefaultSplit(p, entry);
+        saveStateToStorage();
+        renderEditorView();
+        renderPalette();
+        showToast('コマを空にして既定の形態に戻しました');
+        return;
+      }
+
+      if (isMod && selectedCell && (e.key.toLowerCase() === 'c' || e.key.toLowerCase() === 'x')) {
+        e.preventDefault();
+        const p = getActiveProfile();
+        const entry = getSlotEntry(p, p.currentWeekMonday, selectedCell.dateISO, selectedCell.slotId);
+        const data = entry.isSplit ? entry.sub[selectedCell.subKey] : entry.merged;
+        if (!data || !data.subjectName) return;
+        const wasCut = e.key.toLowerCase() === 'x';
+        clipboardCell = {
+          sourceDateISO: selectedCell.dateISO,
+          sourceSlotId: selectedCell.slotId,
+          sourceSubKey: selectedCell.subKey,
+          wasSplit: entry.isSplit,
+          wasCut,
+          data: JSON.parse(JSON.stringify(data))
+        };
+        if (wasCut) {
+          pushHistory();
+          if (entry.isSplit) delete entry.sub[selectedCell.subKey];
+          else entry.merged = {};
+          resetEntryToDefaultSplit(p, entry);
+          saveStateToStorage();
+          renderEditorView();
+          renderPalette();
+        }
+        showToast(wasCut ? '切り取りました' : 'コピーしました');
+        return;
+      }
+
+      if (isMod && selectedCell && clipboardCell && e.key.toLowerCase() === 'v') {
+        e.preventDefault();
+        const p = getActiveProfile();
+        const entry = getSlotEntry(p, p.currentWeekMonday, selectedCell.dateISO, selectedCell.slotId);
+        pushHistory();
+        if (p.type === 'multi' && e.shiftKey) entry.isSplit = !entry.isSplit;
+        if (entry.isSplit) {
+          const key = selectedCell.subKey === 'merged' ? String(p.grades[0]) : selectedCell.subKey;
+          entry.sub[key] = JSON.parse(JSON.stringify(clipboardCell.data));
+        } else {
+          entry.merged = JSON.parse(JSON.stringify(clipboardCell.data));
+        }
+        if (clipboardCell.wasCut) clipboardCell = null;
+        saveStateToStorage();
+        renderEditorView();
+        renderPalette();
+        showToast('貼り付けました');
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    switchMainTab('editor');
+    renderAll();
+  </script>
+</body>
+</html>
