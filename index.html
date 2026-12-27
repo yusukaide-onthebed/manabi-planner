@@ -338,6 +338,13 @@
     .font-handle-e {right:-5px;top:calc(50% - 4px);cursor:ew-resize;} .font-handle-se {right:-5px;bottom:-5px;cursor:nwse-resize;} .font-handle-s {left:calc(50% - 4px);bottom:-5px;cursor:ns-resize;}
     .font-handle-sw {left:-5px;bottom:-5px;cursor:nesw-resize;} .font-handle-w {left:-5px;top:calc(50% - 4px);cursor:ew-resize;}
     .design-editing .vertical-holiday-label {cursor:text;} @media print {.print-column-grip,.print-font-handle {display:none !important;}}
+      .config-input,.config-grid input:not([type=range]):not([type=color]),.config-grid select {border:1px solid #d4deda;border-radius:8px;padding:7px 9px;background:white;max-width:100%;}
+    .config-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;} .config-grid label {display:flex;flex-direction:column;gap:4px;font-size:12px;}
+    .config-primary,.config-secondary {padding:8px 14px;border-radius:20px;font-size:12px;} .config-primary{background:#1e3932;color:white;} .config-secondary{border:1px solid #d4deda;background:white;}
+    .custom-word-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #eee;padding:8px 0;font-size:12px;} .custom-word-row button {text-decoration:underline;}
+    .holiday-name-edit {display:block;margin:12px auto 0;font-size:11px;border:1px solid #ccd6d1;border-radius:20px;background:white;padding:4px 10px;} .calendar-holiday-name {font-size:11px;line-height:1.4;color:#b44343;margin:3px 0;}
+    #haito-table {table-layout:auto;min-width:1100px;} #haito-table th,#haito-table td:first-child {white-space:nowrap;} #haito-table th {min-width:46px;} #haito-table th:nth-last-child(2){min-width:62px;}
+    ruby {ruby-align:center;} rt {font-size:.55em;line-height:1;} .palette-block span.font-medium {font-size:inherit;} @media(max-width:600px){.config-grid{grid-template-columns:1fr;}}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -357,7 +364,7 @@
       <!-- メインタブ（横スクロールなし） -->
       <nav class="flex items-center gap-1 bg-[#F5F5F7] p-1 rounded-full border border-[#EFECE6]">
         <button data-tab="editor" onclick="switchMainTab('editor')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">週案・時間割</button>
-        <button data-tab="annual" onclick="switchMainTab('annual')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">年間一括作成</button>
+
         <button data-tab="hours" onclick="switchMainTab('hours')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">時数・予定</button>
         <button data-tab="settings" onclick="switchMainTab('settings')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">設定</button>
       </nav>
@@ -442,7 +449,7 @@
             </div>
             <div id="prio-grade-buttons" class="flex gap-1"></div>
           </div>
-          <div id="palette-list" class="space-y-1.5 max-h-[620px] overflow-y-auto pr-0.5"></div>
+          <div id="palette-list" class="space-y-1.5 max-h-[620px] overflow-y-auto pr-0.5"></div><button onclick="openBlockManager()" class="w-full text-xs border rounded-full py-2">＋ ブロック・表示を編集</button>
         </aside>
 
         <!-- 右シート -->
@@ -471,12 +478,12 @@
           <div class="flex flex-col gap-2.5 pt-1">
             <div class="bg-[#F5F5F7]/70 rounded-xl p-2.5 border border-[#EFECE6] overflow-x-auto">
               <div class="flex items-center gap-2 min-w-0">
-                <div class="w-[8%] shrink-0 text-[11px] font-bold text-[#1E3932] text-center">下校時刻</div>
+                <div id="editor-dismissal-label" class="w-[8%] shrink-0 text-[11px] font-bold text-[#1E3932] text-center">下校時刻</div>
                 <div id="dismissal-row" class="flex-1 grid gap-1.5 text-center text-xs"></div>
               </div>
             </div>
             <div class="bg-[#F5F5F7]/70 rounded-xl p-3 border border-[#EFECE6]">
-              <div class="text-[11px] font-bold text-[#1E3932] mb-1">お知らせ・ご家庭への連絡</div>
+              <div id="editor-notice-label" class="text-[11px] font-bold text-[#1E3932] mb-1">お知らせ・ご家庭への連絡</div>
               <textarea id="week-notice" rows="5" oninput="handleNoticeInput(this.value)" placeholder="例：木曜日は書写（毛筆）がありますので習字セットを持たせてください。&#10;水曜日は特別校時のため14:45頃の下校となります。" class="w-full text-xs leading-relaxed bg-white border border-[#E5E5EA] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1E3932] resize-y"></textarea>
             </div>
           </div>
@@ -542,6 +549,7 @@
           <input id="setting-module-ratio" type="number" step="0.05" onchange="updateProfileSetting('moduleRatio', Number(this.value))" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white" />
         </label>
       </div>
+      <div class="flex flex-wrap items-center gap-3 text-sm"><label>学級の標準表記 <select id="settings-text-mode" class="config-input" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-secondary" onclick="openWordSettings()">部分ごとの表記・読み</button><button class="config-secondary" onclick="openBlockManager()">ブロック追加・一覧表示</button></div>
       <div class="space-y-2">
         <div class="text-xs font-bold text-[#1E3932]">教科カラー設定（クリックで変更）</div>
         <div id="settings-subject-colors" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
@@ -563,6 +571,7 @@
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">単元・内容</span><input id="cell-topic-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">持ち物・メモ</span><input id="cell-item-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">教師用メモ（印刷時非表示）</span><textarea id="cell-note-input" rows="2" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"></textarea></label>
+      <details class="text-xs"><summary>部分ごとの表記・読み</summary><div class="space-y-2 pt-2"><label class="block">教科・活動名<select id="cell-mode-subjectName" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-subjectName" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">単元・内容<select id="cell-mode-topic" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-topic" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">持ち物<select id="cell-mode-item" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-item" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label></div></details><label class="text-xs flex gap-2"><input type="checkbox" id="cell-register-blocks">未登録の教科・持ち物を自分の一覧にも追加する</label>
       <div class="flex items-center justify-between pt-2">
         <button onclick="clearCellFromModal()" class="text-xs text-red-600 font-semibold">空にする（既定へ）</button>
         <div class="flex gap-2">
@@ -598,6 +607,7 @@
           <option value="merged">合同授業（連結・基本）</option>
         </select>
       </label>
+      <label class="block text-xs">時間割・配布プリントの標準表記<select id="profile-text-mode" class="config-input w-full"><option value="kanji">漢字を使う</option><option value="hiragana">ひらがなを使う</option><option value="ruby">ふりがなを付ける</option></select></label>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeProfileModal()" class="px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs">キャンセル</button>
         <button onclick="saveProfileModal()" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white text-xs font-semibold">保存</button>
@@ -613,15 +623,15 @@
         <button onclick="closeHolidayModal()" class="text-xs text-[#6E6E73]">✕</button>
       </div>
       <div class="flex flex-wrap gap-2 items-center text-xs">
-        <input id="holiday-year" type="number" value="2026" class="w-24 border border-[#E5E5EA] rounded-xl px-3 py-2" />
-        <button onclick="importJapaneseHolidays()" class="px-4 py-2 rounded-full bg-[#1E3932] text-white font-semibold">日本の祝日・振替休日を自動取得</button>
+        <input id="holiday-year" type="number" min="2000" max="2099" value="2026" class="w-24 border border-[#E5E5EA] rounded-xl px-3 py-2" />
+        <button onclick="importJapaneseHolidays()" class="px-4 py-2 rounded-full bg-[#1E3932] text-white font-semibold">日本の祝日・振替休日を補完</button>
       </div>
       <div class="flex flex-wrap gap-2 items-center text-xs">
         <input id="holiday-date-input" type="date" class="border border-[#E5E5EA] rounded-xl px-3 py-2" />
         <input id="holiday-name-input" placeholder="例：振替休業日・開校記念日" class="flex-1 border border-[#E5E5EA] rounded-xl px-3 py-2" />
         <button onclick="addCustomHoliday()" class="px-4 py-2 rounded-full bg-[#F5F5F7] font-semibold">追加</button>
       </div>
-      <div id="holiday-list" class="max-h-60 overflow-y-auto divide-y divide-[#EFECE6] text-xs border border-[#EFECE6] rounded-xl px-3"></div>
+      <p id="holiday-count" class="text-xs text-gray-500"></p><p class="text-xs"><a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" target="_blank" rel="noopener" class="underline">内閣府の祝日一覧</a>と2026・2027年を照合済み。その他の年は規則による計算です。</p><div id="holiday-list" class="max-h-60 overflow-y-auto divide-y divide-[#EFECE6] text-xs border border-[#EFECE6] rounded-xl px-3"></div>
     </div>
   </div>
 
@@ -693,7 +703,7 @@
   <div id="list-edit-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3">
       <h3 id="list-edit-title" class="font-bold"></h3>
-      <textarea id="list-edit-input" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea>
+      <label class="block text-xs"><input type="checkbox" id="list-register-blocks"> 未登録の名前を自分の一覧にも追加する</label><textarea id="list-edit-input" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea>
       <p class="text-xs text-gray-500">1行に1つ入力。同じ名前は自動でまとめます。空欄で保存すると全て外します。</p>
       <div class="flex justify-end gap-3"><button onclick="closeListEditor()">キャンセル</button><button class="bg-[#1E3932] text-white rounded-full px-4 py-2" onclick="saveListEditor()">保存</button></div>
     </div>
@@ -715,6 +725,10 @@
   </div>
 
   <!-- 3秒静止ツールチップ＆トースト -->
+<div id="day-name-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="day-name-heading" onclick="if(event.target===this)closeDayNameEditor()"><section class="bg-white rounded-2xl p-5 w-full max-w-md space-y-4"><h2 id="day-name-heading" class="font-bold">休日名</h2><label class="block text-sm">表示する名前<input id="day-name-value" maxlength="60" class="config-input w-full" placeholder="休日・振替休業日など"></label><p class="text-xs text-gray-500">この先生の、この日だけの名前です。空欄にすると元の名前へ戻ります。</p><div class="flex justify-end gap-3"><button onclick="closeDayNameEditor()">キャンセル</button><button class="config-primary" onclick="saveDayNameEditor()">保存</button></div></section></div>
+<div id="block-manager-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="block-manager-title" onclick="if(event.target===this)closeBlockManager()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="block-manager-title" class="font-bold">この先生のブロック・一覧表示</h2><button onclick="closeBlockManager()">閉じる</button></header><div class="config-grid"><label>種類<select id="block-kind" onchange="renderBlockChoices();newBlockForm()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select></label><label>編集するブロック<select id="block-existing" onchange="loadBlockForm()"></select></label></div><div class="config-grid" oninput="previewBlockForm()"><label>名前<input id="block-name" maxlength="80"></label><label>読み<input id="block-reading" placeholder="独自の名前はここで読みを指定"></label><label>表記<select id="block-text-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>ブロックの色<input id="block-color" type="color" value="#64748b"></label><label>背景<select id="block-fill"><option value="white">白</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select></label><label>指定する背景色<input id="block-background" type="color" value="#eef3f0"></label><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div><div id="block-preview" class="border rounded-xl p-3 flex items-center">プレビュー</div><p class="text-xs text-gray-500">既存ブロックの名前は集計に使うため固定です。新しい名称は「新しく追加」から作成してください。表示設定は先生ごとに保存します。</p><footer class="flex justify-between"><button class="config-secondary" onclick="newBlockForm()">＋ 新しく追加</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer></section></div>
+<div id="word-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="word-title" onclick="if(event.target===this)closeWordSettings()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="word-title" class="font-bold">この学級の表記・読み</h2><button onclick="closeWordSettings()">閉じる</button></header><label class="block text-sm">学級全体の標準<select id="word-profile-mode" class="config-input ml-3" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><p class="text-xs text-gray-500">時間割・一覧・配布プリントの表記を変更します。元の教科名や時数集計は変わりません。標準語には読みを用意しています。自由入力の文章・人名・独自名称は、正しい読みをここか授業詳細で指定してください。</p><div class="config-grid"><label>元の文字・文章<input id="word-original" placeholder="例：開校記念日"></label><label>読み<input id="word-reading" placeholder="例：かいこうきねんび"></label><label>この部分の表記<select id="word-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-primary self-end" onclick="saveWord()">個別指定を保存</button></div><div id="word-list"></div></section></div>
+
   <div id="image-context-menu" role="menu" aria-label="画像の編集" class="hidden" onpointerdown="event.stopPropagation()"></div>
   <div id="smart-hover-tooltip"></div>
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[80] bg-[#1D1D1F] text-white text-xs px-4 py-2.5 rounded-full shadow-lg"></div>
@@ -861,7 +875,7 @@
             parsed.holidays['2026-02-23'] = '天皇誕生日';
           }
           for(const p of parsed.profiles||[]){if(!p.holidayStyleVersion){if(!p.holidayDisplayStyle||p.holidayDisplayStyle==='hatch')p.holidayDisplayStyle='gray';p.holidayStyleVersion=2;}}
-          return parsed;
+          const years=[new Date().getFullYear(),new Date().getFullYear()+1];for(const p of parsed.profiles||[])for(const monday of Object.keys(p.weeks||{}))years.push(Number(monday.slice(0,4)));ensureHolidayYears(parsed,years);return parsed;
         }
       } catch (e) { console.warn(e); }
       return createInitialState();
@@ -1002,23 +1016,17 @@
     }
 
     function switchMainTab(tab) {
-      activeTab = tab;
-      ['editor', 'annual', 'hours', 'settings'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.main-tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = `main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${active ? 'bg-[#1E3932] text-white' : 'text-[#6E6E73] hover:text-[#1D1D1F]'}`;
-      });
-      if (tab === 'annual') renderAnnualView();
-      if (tab === 'hours') renderHoursView();
-      if (tab === 'settings') renderSettingsView();
+      if(!['editor','hours','settings'].includes(tab))tab='editor';
+      if(activeTab!==tab){saveStateToStorage();clearWorkspaceHistory();}
+      activeTab=tab;['editor','annual','hours','settings'].forEach(t=>document.getElementById('view-'+t).classList.toggle('hidden',t!==tab));
+      document.querySelectorAll('.main-tab-btn').forEach(btn=>{const active=btn.dataset.tab===tab;btn.className=`main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${active?'bg-[#1E3932] text-white':'text-[#6E6E73] hover:text-[#1D1D1F]'}`;});
+      if(tab==='hours')renderHoursView();else if(tab==='settings')renderSettingsView();else{renderEditorView();renderPalette();}
     }
 
     function switchProfile(id) {
       if(anyWorkspaceModalOpen()){document.getElementById('profile-select').value=getActiveProfile().id;return;}
       if (id === '__new__') { document.getElementById('profile-select').value = getActiveProfile().id; openProfileModal('new'); return; }
-      state.activeProfileId = id;
+      saveStateToStorage();clearWorkspaceHistory();state.activeProfileId = id;
       const p = getActiveProfile();
       priorityGrade = p.grades[0] || 1;
       haitoGrade = p.grades[0] || 1;
@@ -1080,7 +1088,7 @@
       updateUndoRedoButtons();
       renderPalette();
       renderEditorView();
-      renderPrintOptionsGrid();
+      renderPrintOptionsGrid();if(activeTab==='hours')renderHoursView();if(activeTab==='settings')renderSettingsView();
     }
 
     function switchPaletteTab(tab) {
@@ -1096,11 +1104,11 @@
       const h = (profile.haito && profile.haito[grade]) || {};
       const terms = scope === 'term1' ? ['term1'] : scope === 'term2' ? ['term2'] : scope === 'term3' ? ['term3'] : ['term1', 'term2', 'term3'];
       const planned = {};
-      SUBJECT_DEFS.forEach(s => {
+      subjectDefs(profile).forEach(s => {
         planned[s.id] = terms.reduce((sum, t) => sum + Number((h[t] && h[t][s.id]) || 0), 0);
       });
       const actual = {};
-      SUBJECT_DEFS.forEach(s => actual[s.id] = 0);
+      subjectDefs(profile).forEach(s => actual[s.id] = 0);
 
       Object.entries(profile.weeks || {}).forEach(([, week]) => {
         Object.entries(week.cells || {}).forEach(([dateISO, slots]) => {
@@ -1116,7 +1124,7 @@
             const objs = entry.isSplit ? [entry.sub && entry.sub[String(grade)]] : [entry.merged];
             objs.forEach(o => {
               if (!o || !o.subjectName) return;
-              const def = SUBJECT_DEFS.find(s => s.name === o.subjectName);
+              const def = subjectDefs(profile).find(s => s.id===o.countSubjectId)||subjectDefs(profile).find(s => s.name === o.subjectName);
               if (def) actual[def.id] += ratio;
             });
           });
@@ -1140,15 +1148,15 @@
       const list = document.getElementById('palette-list');
       if (paletteTab === 'subjects') {
         const stats = computeSubjectStats(p, priorityGrade, priorityScope === 'term' ? 'term2' : 'year');
-        const rows = SUBJECT_DEFS.map(s => {
+        const rows = subjectDefs(p).map(s => {
           const rem = Math.max(0, Math.round((stats.planned[s.id] || 0) - (stats.actual[s.id] || 0)));
           const color = (p.subjectColors && p.subjectColors[s.id]) || s.color;
           return { ...s, rem, color };
         }).sort((a, b) => b.rem - a.rem);
 
         list.innerHTML = rows.map(r => `
-          <div draggable="true" data-palette-name="${encodeURIComponent(r.name)}" data-palette-kind="subject" data-palette-color="${r.color}"
-            ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(r.name)}', '${r.color}', 'subject')"
+          <div draggable="true" data-palette-name="${encodeInlineName(r.name)}" data-palette-kind="subject" data-palette-color="${r.color}"
+            ondragstart="handlePaletteDragStart(event, '${encodeInlineName(r.name)}', '${r.color}', 'subject')"
             data-hover-tip="${escapeHtml(r.name)}：予定残 約${r.rem}時間（結合・分割キー＋ドロップで合同/分割切替）"
             class="palette-block flex items-center justify-between px-3 py-3 rounded-xl border border-[#EFECE6] bg-white hover:border-[#1E3932]/40 cursor-grab text-xs">
             <div class="flex items-center gap-2">
@@ -1160,29 +1168,30 @@
         `).join('');
       } else if (paletteTab === 'routines') {
         list.innerHTML = p.routines.map(name => `
-          <div draggable="true" data-palette-name="${encodeURIComponent(name)}" data-palette-kind="routine" data-palette-color="#64748B" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#64748B', 'routine')"
+          <div draggable="true" data-palette-name="${encodeInlineName(name)}" data-palette-kind="routine" data-palette-color="#64748B" ondragstart="handlePaletteDragStart(event, '${encodeInlineName(name)}', '#64748B', 'routine')"
             class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-[#F5F5F7] text-sm cursor-grab">${escapeHtml(name)}</div>
         `).join('');
       } else {
         list.innerHTML = p.items.map(name => `
-          <div draggable="true" data-palette-name="${encodeURIComponent(name)}" data-palette-kind="item" data-palette-color="#1E3932" ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(name)}', '#1E3932', 'item')"
+          <div draggable="true" data-palette-name="${encodeInlineName(name)}" data-palette-kind="item" data-palette-color="#1E3932" ondragstart="handlePaletteDragStart(event, '${encodeInlineName(name)}', '#1E3932', 'item')"
             class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-white text-sm cursor-grab">🎒 ${escapeHtml(name)}</div>
         `).join('');
       }
-      bindHoverTooltips();
+      list.innerHTML=studentHTML({...p,textMode:p.paletteAppearance?.mode&&p.paletteAppearance.mode!=='inherit'?p.paletteAppearance.mode:p.textMode},list.innerHTML);applyPaletteAppearance();bindHoverTooltips();
     }
 
     function renderEditorView() {
       const p = getActiveProfile();
       const week = ensureWeekData(p, p.currentWeekMonday);
       const dates = getVisibleDates(p, p.currentWeekMonday);
+      if(ensureHolidayYears(state,dates.map(d=>Number(d.slice(0,4)))))saveStateToStorage();
       const isMulti = p.type === 'multi';
       const holidayStyle = p.holidayDisplayStyle || 'gray';
 
       document.getElementById('week-label').textContent = `${displayDate(dates[0])} 〜 ${displayDate(dates[dates.length - 1])}`;
       document.getElementById('sheet-title').value = week.title || `${p.className} 週間予定表`;
       document.getElementById('sheet-subtitle').textContent = `担任：${p.teacher} ／ ${p.grades.join('・')}年`;
-      document.getElementById('week-notice').value = week.notice || '';
+      document.getElementById('week-notice').value = week.notice || '';document.getElementById('editor-dismissal-label').innerHTML=renderStudentText(p,'下校時刻');document.getElementById('editor-notice-label').innerHTML=renderStudentText(p,'お知らせ・ご家庭への連絡');
       document.getElementById('holiday-style-select').value = holidayStyle;
 
       document.getElementById('weekday-layout-choice').innerHTML=weekLayouts(p).map(row=>`<option value="${row.id}" ${row.id===activeWeekLayout(p).id?'selected':''}>${escapeHtml(row.name)}</option>`).join('');
@@ -1206,7 +1215,7 @@
         const hName = dayOffLabel(p,d);
         const patOptions = dayPatternOptions(p,week,d);
         thead += `<th class="py-1.5 px-1 text-xs">
-          <div class="font-bold ${hName || dt.getDay() === 0 ? 'text-red-600' : dt.getDay() === 6 ? 'text-[#0071E3]' : 'text-[#1D1D1F]'}">${displayDate(d)} (${dayNames[dt.getDay()]})</div>
+          <div class="font-bold ${hName || dt.getDay() === 0 ? 'text-red-600' : dt.getDay() === 6 ? 'text-[#0071E3]' : 'text-[#1D1D1F]'}">${displayDate(d)} (${dayNames[dt.getDay()]})</div>${state.holidays?.[d]?`<div class="calendar-holiday-name">${escapeHtml(state.holidays[d])}</div>`:''}
           <select aria-label="${displayDate(d)} 校時・休日" onchange="updateDayPattern('${d}', this.value)" class="mt-0.5 text-[10px] border border-[#E5E5EA] rounded-full px-1.5 py-0.5 bg-white">${patOptions}</select>
           ${isMulti ? `<div class="grid grid-cols-2 text-[10px] text-[#6E6E73] mt-1 border-t border-[#E5E5EA] pt-0.5"><span>${p.grades[0]}年</span><span>${p.grades[1] || ''}年</span></div>` : ''}
         </th>`;
@@ -1230,9 +1239,9 @@
           const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
           if (dayOffLabel(p,d)) {
             if (rowIdx === 0) {
-              const label = hName || (dt.getDay() === 0 ? '日曜日' : '土曜日');
+              const label = dayOffLabel(p,d);
               tbody += `<td rowspan="${maxSlots.length}" class="${holidayClass} text-center align-middle">
-                <div class="inline-flex items-center justify-center vertical-holiday-label text-xl text-[#1E3932] px-2 py-6 bg-white/80 rounded-xl border border-[#1E3932]/20">${escapeHtml(label)}</div>
+                <div class="inline-flex items-center justify-center vertical-holiday-label text-xl text-[#1E3932] px-2 py-6 bg-white/80 rounded-xl border border-[#1E3932]/20">${escapeHtml(label)}</div><button class="holiday-name-edit" onclick="openDayNameEditor('${d}')">名称を変更</button>
               </td>`;
             }
             return;
@@ -1274,8 +1283,8 @@
               ondblclick="openCellModal('${d}','${slot.id}','merged')"
               class="px-2 py-1.5 h-[72px] cursor-pointer ${selClass}" style="background:${bg}">
               <div class="h-full flex flex-col items-center justify-center ${fmt.bold ? 'font-bold' : ''} ${fmt.italic ? 'italic' : ''} ${fmt.underline ? 'underline' : ''}" style="font-size:${fmt.fontSize}px;text-align:${fmt.textAlign}">
-                ${c.subjectName ? `<div class="font-bold text-[#1D1D1F]">${escapeHtml(c.subjectName)}</div>` : ''}
-                ${c.topic ? `<div class="text-[11px] text-[#374151] leading-tight">${escapeHtml(c.topic)}</div>` : ''}
+                ${c.subjectName ? `<div class="font-bold text-[#1D1D1F]">${studentField(p,c,'subjectName')}</div>` : ''}
+                ${c.topic ? `<div class="text-[11px] text-[#374151] leading-tight">${studentField(p,c,'topic')}</div>` : ''}
                 ${renderLessonItems(p, d, c)}
               </div>
             </td>`;
@@ -1284,7 +1293,7 @@
         tbody += '</tr>';
       });
       tbody += '</tbody>';
-      table.innerHTML = thead + tbody;
+      table.innerHTML = studentHTML(p,thead + tbody);
 
       document.getElementById('item-display-select').value = p.itemDisplay || 'both';
       const disRow = document.getElementById('dismissal-row');
@@ -1309,14 +1318,14 @@
         onclick="selectCell('${dateISO}','${slotId}','${subKey}')"
         ondblclick="openCellModal('${dateISO}','${slotId}','${subKey}')"
         class="h-full px-0.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${bg}">
-        ${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${escapeHtml(c.subjectName)}</div>` : ''}
-        ${c.topic ? `<div class="cell-topic text-[11px] text-[#374151] leading-snug text-center">${escapeHtml(c.topic)}</div>` : ''}
+        ${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${studentField(profile,c,'subjectName')}</div>` : ''}
+        ${c.topic ? `<div class="cell-topic text-[11px] text-[#374151] leading-snug text-center">${studentField(profile,c,'topic')}</div>` : ''}
         ${renderLessonItems(profile, dateISO, c)}
       </div>`;
     }
 
     function getSubjectColorByName(profile, name) {
-      const def = SUBJECT_DEFS.find(s => s.name === name);
+      const def = subjectDefs(profile).find(s => s.name === name);
       if (!def) return '#94A3B8';
       return (profile.subjectColors && profile.subjectColors[def.id]) || def.color;
     }
@@ -1412,11 +1421,9 @@
       document.getElementById('cell-note-input').value = c.note || '';
 
       const sel = document.getElementById('cell-count-subject');
-      sel.innerHTML = SUBJECT_DEFS.map(s => `<option value="${s.name}" ${s.name === c.subjectName ? 'selected' : ''}>${s.name}</option>`).join('');
-
-      modalInitialSnapshot = JSON.stringify({
-        subjectName: c.subjectName || '', topic: c.topic || '', item: c.item || '', note: c.note || ''
-      });
+      sel.innerHTML='<option value="">教科・活動名に合わせる</option>'+subjectDefs(p).map(row=>`<option value="${row.id}">${escapeHtml(row.name)}</option>`).join('');sel.value=c.countSubjectId||'';
+      for(const key of ['subjectName','topic','item']){document.getElementById('cell-mode-'+key).value=c.textStyles?.[key]?.mode||'inherit';document.getElementById('cell-reading-'+key).value=c.textStyles?.[key]?.reading||'';}
+      document.getElementById('cell-register-blocks').checked=false;modalInitialSnapshot=getModalCurrentSnapshot();
       const m = document.getElementById('cell-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -1427,7 +1434,7 @@
         subjectName: document.getElementById('cell-subject-input').value.trim(),
         topic: document.getElementById('cell-topic-input').value.trim(),
         item: document.getElementById('cell-item-input').value.trim(),
-        note: document.getElementById('cell-note-input').value
+        note: document.getElementById('cell-note-input').value, countSubjectId:document.getElementById('cell-count-subject').value,textStyles:cellTextStylesFromForm()
       });
     }
 
@@ -1464,10 +1471,11 @@
         subjectName: document.getElementById('cell-subject-input').value.trim(),
         topic: document.getElementById('cell-topic-input').value.trim(),
         item: document.getElementById('cell-item-input').value.trim(),
-        note: document.getElementById('cell-note-input').value
+        note: document.getElementById('cell-note-input').value,countSubjectId:document.getElementById('cell-count-subject').value,textStyles:cellTextStylesFromForm()
       };
       if (entry.isSplit) entry.sub[modalEditContext.subKey] = payload;
       else entry.merged = payload;
+      if(document.getElementById('cell-register-blocks').checked){if(registerBlock(p,'subject',payload.subjectName)){p.blockLooks||={};p.blockLooks.subject||={};p.blockLooks.subject[payload.subjectName]=payload.textStyles.subjectName;}for(const name of splitItemNames(payload.item))registerBlock(p,'item',name);}
       saveStateToStorage();
       closeCellModalDirect();
       renderEditorView();
@@ -1518,6 +1526,7 @@
         document.getElementById('profile-shift-mode').value = 'toggle';
         document.getElementById('profile-default-split').value = 'split';
       }
+      document.getElementById('profile-text-mode').value=mode==='edit'?p.textMode||'kanji':'kanji';
       const m = document.getElementById('profile-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -1539,11 +1548,11 @@
       const defaultSplitMode = document.getElementById('profile-default-split').value;
 
       if (modalEditContext && modalEditContext.mode === 'new') {
-        const base = JSON.parse(JSON.stringify(getActiveProfile()));
+        const base = JSON.parse(JSON.stringify(createInitialState().profiles[0]));
         base.id = `prof-${Date.now()}`;
         base.printDesign = undefined;
         delete base.printTemplates;delete base.printTemplateDraft;delete base.activePrintTemplateId;
-        base.weeks = {};
+        base.weeks = {};base.currentWeekMonday=getActiveProfile().currentWeekMonday;
         base.className = className;
         base.teacher = teacher;
         base.type = type;
@@ -1564,7 +1573,7 @@
         p.shiftDropMode = shiftDropMode;
         p.defaultSplitMode = defaultSplitMode;
       }
-      saveStateToStorage();
+      getActiveProfile().textMode=document.getElementById('profile-text-mode').value||'kanji';saveStateToStorage();
       closeProfileModal();
       renderAll();
       showToast('学級・先生設定を保存しました');
@@ -1636,7 +1645,7 @@
     }
 
     function openHolidayModal() {
-      renderHolidayList();
+      const year=Number(getActiveProfile().currentWeekMonday.slice(0,4));document.getElementById('holiday-year').value=year;ensureHolidayYears(state,[year,year+1]);saveStateToStorage();renderHolidayList();
       const m = document.getElementById('holiday-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -1649,11 +1658,12 @@
     function importJapaneseHolidays() {
       const year = Number(document.getElementById('holiday-year').value) || 2026;
       pushHistory();
+      for(const date of Object.keys(state.holidayExclusions||{}))if(date.startsWith(year+'-'))delete state.holidayExclusions[date];
       state.holidays = Object.assign({}, state.holidays, buildJapaneseHolidays(year));
       saveStateToStorage();
       renderHolidayList();
       renderEditorView();
-      showToast(`${year}年の祝日・振替休日を取得しました`);
+      showToast(`${year}年の祝日・振替休日を補完しました`);
     }
     function addCustomHoliday() {
       const d = document.getElementById('holiday-date-input').value;
@@ -1667,13 +1677,14 @@
     }
     function deleteHoliday(d) {
       pushHistory();
-      delete state.holidays[d];
+      state.holidayExclusions||={};state.holidayExclusions[d]=true;delete state.holidays[d];
       saveStateToStorage();
       renderHolidayList();
       renderEditorView();
     }
     function renderHolidayList() {
       const entries = Object.entries(state.holidays || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      document.getElementById('holiday-count').textContent=entries.length+'件の祝日・学校休日';
       document.getElementById('holiday-list').innerHTML = entries.map(([d, name]) => `
         <div class="flex items-center justify-between py-1.5">
           <span><strong class="mr-2">${d}</strong>${escapeHtml(name)}</span>
@@ -1723,14 +1734,14 @@
       lockBtn.textContent = p.haitoLocked ? '🔒 ロック中（コピー可・編集不可）' : '🔓 編集可能';
       lockBtn.className = `px-3 py-1.5 rounded-full border text-xs font-semibold ${p.haitoLocked ? 'bg-[#1E3932] text-white border-[#1E3932]' : 'bg-white text-[#1E3932] border-[#1E3932]'}`;
 
-      const cols = ['days', 'total', ...SUBJECT_DEFS.map(s => s.id), 'events'];
-      const labels = ['授業日数', '①総時数', ...SUBJECT_DEFS.map(s => s.name), '行事等'];
-      const h = p.haito[haitoGrade];
+      const cols = ['days', 'total', ...subjectDefs(p).map(s => s.id), 'events'];
+      const labels = ['授業日数', '①総時数', ...subjectDefs(p).map(s => s.name), '行事等'];
+      p.haito||={};if(!p.haito[haitoGrade])p.haito[haitoGrade]=cloneData(Object.values(p.haito)[0]||{term1:{},term2:{},term3:{}});const h = p.haito[haitoGrade];
 
-      let html = `<thead><tr class="bg-[#F5F5F7]"><th>学期</th>${labels.map(l => `<th class="px-1.5 py-1.5">${l}</th>`).join('')}<th>②小計</th><th>予備</th></tr></thead><tbody>`;
+      let html = `<thead><tr class="bg-[#F5F5F7]"><th>学期</th>${labels.map(l => `<th class="px-1.5 py-1.5">${escapeHtml(l)}</th>`).join('')}<th>②小計</th><th>予備</th></tr></thead><tbody>`;
       ['term1', 'term2', 'term3'].forEach((term, tIdx) => {
         const row = h[term];
-        const sum = SUBJECT_DEFS.reduce((acc, s) => acc + Number(row[s.id] || 0), 0);
+        const sum = subjectDefs(p).reduce((acc, s) => acc + Number(row[s.id] || 0), 0);
         const reserve = Number(row.total || 0) - sum - Number(row.events || 0);
         html += `<tr><td class="px-2 py-1 font-semibold bg-[#FAFAFA]">${tIdx + 1}学期</td>`;
         cols.forEach((col, cIdx) => {
@@ -1752,16 +1763,16 @@
       const stats = computeSubjectStats(p, haitoGrade, statsScope);
       document.getElementById('hours-stats-table').innerHTML = `<table class="w-full border-collapse text-xs border border-[#E5E5EA]">
         <thead><tr class="bg-[#F5F5F7]"><th class="p-2 text-left">教科</th><th class="p-2 text-right">予定</th><th class="p-2 text-right">実施</th><th class="p-2 text-right">残り</th></tr></thead>
-        <tbody>${SUBJECT_DEFS.map(s => {
+        <tbody>${subjectDefs(p).map(s => {
           const pl = stats.planned[s.id] || 0;
           const ac = Math.round((stats.actual[s.id] || 0) * 10) / 10;
-          return `<tr><td class="p-2 border-t">${s.name}</td><td class="p-2 border-t text-right">${pl}</td><td class="p-2 border-t text-right">${ac}</td><td class="p-2 border-t text-right font-bold">${Math.max(0, pl - ac)}</td></tr>`;
+          return `<tr><td class="p-2 border-t">${escapeHtml(s.name)}</td><td class="p-2 border-t text-right">${pl}</td><td class="p-2 border-t text-right">${ac}</td><td class="p-2 border-t text-right font-bold">${Math.max(0, pl - ac)}</td></tr>`;
         }).join('')}</tbody></table>`;
     }
 
     function toggleHaitoLock() {
       const p = getActiveProfile();
-      p.haitoLocked = !p.haitoLocked;
+      pushHistory();p.haitoLocked = !p.haitoLocked;
       saveStateToStorage();
       renderHoursView();
     }
@@ -1785,7 +1796,7 @@
       if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
       e.preventDefault();
       pushHistory();
-      const cols = ['days', 'total', ...SUBJECT_DEFS.map(s => s.id), 'events'];
+      const cols = ['days', 'total', ...subjectDefs(p).map(s => s.id), 'events'];
       const terms = ['term1', 'term2', 'term3'];
       const rows = text.trim().split(/\r?\n/).map(r => r.split('\t'));
       rows.forEach((cells, rOff) => {
@@ -1817,23 +1828,22 @@
     }
 
     function renderSettingsView() {
-      const p = getActiveProfile();
+      const p = getActiveProfile();document.getElementById('settings-text-mode').value=p.textMode||'kanji';
       document.getElementById('setting-print-orientation').value = p.printOrientation || 'landscape';
       document.getElementById('setting-short-ratio').value = p.shortRatio || 0.9;
       document.getElementById('setting-module-ratio').value = p.moduleRatio || 0.35;
-      document.getElementById('settings-subject-colors').innerHTML = SUBJECT_DEFS.map(s => {
+      document.getElementById('settings-subject-colors').innerHTML = subjectDefs(p).map(s => {
         const col = (p.subjectColors && p.subjectColors[s.id]) || s.color;
         return `<label class="flex items-center justify-between border border-[#EFECE6] rounded-xl px-2.5 py-1.5 text-xs">
-          <span>${s.name}</span>
+          <span>${escapeHtml(s.name)}</span>
           <input type="color" value="${col}" onchange="updateSubjectColor('${s.id}', this.value)" />
         </label>`;
       }).join('');
     }
-    function updateProfileSetting(key, val) {
-      const p = getActiveProfile();
-      p[key] = val;
-      saveStateToStorage();
+    function updateProfileSetting(key,val) {
+      pushHistory();getActiveProfile()[key]=val;saveStateToStorage();renderPalette();renderEditorView();
     }
+
     function updateSubjectColor(id, color) {
       const p = getActiveProfile();
       pushHistory();
@@ -1845,7 +1855,7 @@
 
     function buildPrintSheetHTML(p,week,dates) {
       const opts=p.printOptions||{},design=getPrintDesign(p),dayNames=['日','月','火','水','木','金','土'],key=(d,slot,sub='merged')=>`${parseISO(d).getDay()}:${slot}:${sub}`;
-      const renderCourse=c=>c?`${c.subjectName?`<div class="print-course">${escapeHtml(c.subjectName)}</div>`:''}${opts.topic!==false&&c.topic?`<div class="print-detail">${escapeHtml(c.topic)}</div>`:''}`:'';
+      const renderCourse=c=>c?`${c.subjectName?`<div class="print-course">${studentField(p,c,'subjectName')}</div>`:''}${opts.topic!==false&&c.topic?`<div class="print-detail">${studentField(p,c,'topic')}</div>`:''}`:'';
       let html=`<div class="print-heading"><div><h1>${escapeHtml(week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${dates[0].slice(0,4)}/${displayDate(dates[0])} 〜 ${displayDate(dates.at(-1))}</div>`:''}</div><div>${opts.date!==false?`<div>発行：${toISO(new Date()).replaceAll('-','/')}</div>`:''}${opts.teacher!==false?`<div>担任：${escapeHtml(p.teacher)}</div>`:''}</div></div>`;
       const portrait=p.printOrientation==='portrait',labelWidth=portrait?88:92,layoutKey=printColumnLayoutKey(p,dates);
       html+=`<table class="print-clean-table" data-column-layout="${layoutKey}" data-label-width="${labelWidth}"><colgroup><col style="width:${labelWidth}px">${dates.map(()=>'<col>').join('')}</colgroup><thead><tr><th>校時</th>${dates.map(d=>{const holiday=dayOffLabel(p,d),weekend=isWeekendHoliday(p,d),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+parseISO(d).getDay()]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);return `<th data-weekday="${parseISO(d).getDay()}" data-holiday="${!!holiday}" data-holiday-size="${show?size:0}" class="${holiday?'print-day-off-heading':''}">${opts.date!==false?`<span class="print-date">${displayDate(d)}</span> `:''}<span class="print-weekday">(${dayNames[parseISO(d).getDay()]})</span>${p.type==='multi'&&!holiday?`<div class="print-grades">${p.grades.join('・')}年</div>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
@@ -1864,7 +1874,7 @@
         });html+='</tr>';
       });
       if(opts.dismissal!==false){html+='<tr><th>下校時刻</th>';dates.forEach(d=>{const pat=SCHEDULE_PATTERNS[week.patterns[d]||'normal6']||SCHEDULE_PATTERNS.normal6;html+=`<td ${printCellAttributes(design,key(d,'dismissal'),`${displayDate(d)} 下校時刻`)}>${slotKind(p,d,'items')?escapeHtml(week.dismissals[d]||pat.dismissal):'—'}</td>`;});html+='</tr>';}
-      html+='</tbody></table>';if(opts.notice!==false)html+=`<div class="print-notice" ${printCellAttributes(design,'notice','お知らせ')}><strong>お知らせ・ご家庭への連絡</strong><div>${escapeHtml(week.notice||'')}</div></div>`;return html;
+      html+='</tbody></table>';if(opts.notice!==false)html+=`<div class="print-notice" ${printCellAttributes(design,'notice','お知らせ')}><strong>お知らせ・ご家庭への連絡</strong><div>${escapeHtml(week.notice||'')}</div></div>`;return studentHTML(p,html);
     }
 
     function openPrintPreviewModal() {
@@ -1921,7 +1931,7 @@
         if(bindingPressed(e,'undo')){e.preventDefault();undoPrintDesign();return;}if(bindingPressed(e,'redo')){e.preventDefault();undoPrintDesign(true);return;}
         if(bindingPressed(e,'clearSelection')){e.preventDefault();if(selectedDesignImage){selectedDesignImage=null;renderDesignControls();refreshPrintPreview();}else closeTemplateEditor();return;}
       }
-      if(modalOpen){if(bindingPressed(e,'clearSelection')&&!editing){if(!document.getElementById('cell-modal').classList.contains('hidden'))requestCloseCellModal();else if(!document.getElementById('list-edit-modal').classList.contains('hidden'))closeListEditor();}return;}
+      if(modalOpen){if(bindingPressed(e,'clearSelection')&&!editing){if(!document.getElementById('day-name-modal').classList.contains('hidden'))closeDayNameEditor();else if(!document.getElementById('block-manager-modal').classList.contains('hidden'))closeBlockManager();else if(!document.getElementById('word-modal').classList.contains('hidden'))closeWordSettings();else if(!document.getElementById('cell-modal').classList.contains('hidden'))requestCloseCellModal();else if(!document.getElementById('list-edit-modal').classList.contains('hidden'))closeListEditor();}return;}
       if(editing)return;
       if(bindingPressed(e,'clearSelection')){e.preventDefault();clearCellSelection();return;}
       if(bindingPressed(e,'undo')){e.preventDefault();undoAction();return;}if(bindingPressed(e,'redo')){e.preventDefault();redoAction();return;}
@@ -2038,7 +2048,7 @@
     function renderLessonItems(profile, date, cell, printable = false) {
       if ((profile.itemDisplay || 'both') === 'daily' || !cell.subjectName) return '';
       const names = [...new Set([...splitItemNames(cell.item),...getList(profile,date,'items')])];
-      return names.length ? `<div class="lesson-items" style="font-size:11px;color:${printable ? '#000' : '#0071E3'}">持：${escapeHtml(names.join('、'))}</div>` : '';
+      return names.length ? `<div class="lesson-items" style="font-size:11px;color:${printable ? '#000' : '#0071E3'}">持：${studentField(profile,{...cell,item:names.join('、')},'item')}</div>` : '';
     }
 
 
@@ -2052,14 +2062,14 @@
     function renderListCell(profile, date, slot, entry) {
       const names = getList(profile,date,slot.id);
       const kind = slot.id === 'items' ? 'item' : 'routine';
-      const chips = names.map((name,i) => `<span class="list-chip" data-list-index="${i}" onclick="selectListBlock(event,'${date}','${slot.id}',${i})" draggable="true" ondragstart="handleListDragStart(event,'${date}','${slot.id}',${i})"><span>${escapeHtml(name)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();removeListItem('${date}','${slot.id}',${i})">×</button></span>`).join('');
+      const chips = names.map((name,i) => `<span class="list-chip" data-list-index="${i}" style="background:${blockAppearance(profile,kind,name).background}" onclick="selectListBlock(event,'${date}','${slot.id}',${i})" draggable="true" ondragstart="handleListDragStart(event,'${date}','${slot.id}',${i})"><span>${escapeHtml(name)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();removeListItem('${date}','${slot.id}',${i})">×</button></span>`).join('');
       const summary = kind === 'item' && (profile.itemDisplay || 'both') !== 'lesson' ? dailyItemSummary(profile,date).filter(i=>!names.includes(i.name)).map(i=>`<span class="derived-item">${escapeHtml(i.label)}</span>`).join('') : '';
       return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" onclick="selectListTarget(event,'${date}','${slot.id}')" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell"><div class="list-chips">${chips}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind === 'item' ? '持ち物' : '日課'}</button></td>`;
     }
 
 
     function openListEditor(date, slotId) {
-      const p=getActiveProfile();
+      const p=getActiveProfile();document.getElementById('list-register-blocks').checked=false;
       document.getElementById('list-edit-title').textContent = `${displayDate(date)} ${slotId==='items'?'持ち物':'日課'}（1行に1つ）`;
       document.getElementById('list-edit-input').value = getList(p,date,slotId).join('\n');
       const modal=document.getElementById('list-edit-modal');modal.dataset.date=date;modal.dataset.slot=slotId;
@@ -2071,6 +2081,7 @@
       const modal=document.getElementById('list-edit-modal');
       const names=[...new Set(document.getElementById('list-edit-input').value.split('\n').map(s=>s.trim()).filter(Boolean))];
       pushHistory();getSlotEntry(getActiveProfile(),getActiveProfile().currentWeekMonday,modal.dataset.date,modal.dataset.slot).list=names;
+      if(document.getElementById('list-register-blocks').checked)for(const name of names)registerBlock(getActiveProfile(),modal.dataset.slot==='items'?'item':'routine',name);
       saveStateToStorage();closeListEditor();renderEditorView();
     }
 
@@ -2148,7 +2159,7 @@
       const rows=[...content.querySelectorAll('[data-print-class]')];rows.forEach(row=>row.style.height='');const height=Math.max(42,...rows.map(row=>row.offsetHeight));rows.forEach(row=>row.style.height=Math.ceil(height)+'px');
       const scale=Math.min(1,(body.clientHeight-2)/content.scrollHeight,(body.clientWidth-2)/content.scrollWidth);
       content.style.transform=`scale(${scale})`;content.style.left=Math.max(0,(body.clientWidth-content.scrollWidth*scale)/2)+'px';
-      const textSizes=[...content.querySelectorAll('*')].filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>parseFloat(getComputedStyle(el).fontSize));
+      const textSizes=[...content.querySelectorAll('*')].filter(el=>!el.closest('rt')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>parseFloat(getComputedStyle(el).fontSize));
       const minFont=Math.min(getPrintDesign(getDesignProfile()).fontSize,...textSizes)*scale,ok=Number.isFinite(scale)&&scale>0&&minFont>=8.5;
       sheet.dataset.fitOk=String(ok);sheet.dataset.printScale=String(scale);return {ok,scale,minFont};
     }
@@ -2384,7 +2395,7 @@
     }
 
     function anyWorkspaceModalOpen() {
-      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal','interaction-modal','week-layout-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal','interaction-modal','week-layout-modal','day-name-modal','block-manager-modal','word-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
     }
 
     function stepTimeDial(dial,step) {
@@ -2409,7 +2420,7 @@
 
     function workspaceFocusTrap(e) {
       if(e.key!=='Tab')return;
-      const modal=['interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
+      const modal=['day-name-modal','block-manager-modal','word-modal','interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
       const focusable=[...modal.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.matches(':disabled')&&el.tabIndex>=0&&el.getClientRects().length);
       if(!focusable.length)return;
       const first=focusable[0],last=focusable.at(-1),active=document.activeElement;
@@ -2617,12 +2628,11 @@
     }
 
     function dayOffLabel(profile,date,week=profile.weeks?.[profile.currentWeekMonday]) {
-      const day=parseISO(date).getDay(),override=week?.dayTypes?.[date];
-      if(override==='school')return '';
-      if(override==='holiday')return state.holidays?.[date]||(day===0?'日曜日':day===6?'土曜日':'休日');
-      if(state.holidays?.[date])return state.holidays[date];
+      const day=parseISO(date).getDay(),override=week?.dayTypes?.[date];if(override==='school')return '';
+      const custom=week?.holidayNames?.[date];if(override==='holiday')return custom||state.holidays?.[date]||(day===0?'日曜日':day===6?'土曜日':'休日');
+      if(state.holidays?.[date])return custom||state.holidays[date];
       const lessons=Object.entries(week?.cells?.[date]||{}).some(([slot,entry])=>/^p\d+$/.test(slot)&&(entry.isSplit?Object.values(entry.sub||{}):[entry.merged]).some(cell=>cell?.subjectName));
-      return !activeWeekLayout(profile).weekendClasses&&!lessons&&(day===0||day===6)?(day===0?'日曜日':'土曜日'):'';
+      return !activeWeekLayout(profile).weekendClasses&&!lessons&&(day===0||day===6)?custom||(day===0?'日曜日':'土曜日'):'';
     }
 
     function validateWeekLayout(name,days) {
@@ -2870,6 +2880,153 @@
       if(cancel){getDesignProfile().printDesign=g.initialDesign;designHistory.pop();}
       persistDesignChange();refreshPrintPreview();renderDesignControls();
     }
+
+    function subjectDefs(profile=getActiveProfile()) {
+      return [...SUBJECT_DEFS,...(profile.customSubjects||[])];
+    }
+
+    function ensureHolidayYears(target,years) {
+      target.holidays||={};let changed=false;
+      for(const year of new Set(years))if(Number.isInteger(year)&&year>=2000&&year<=2099)for(const [date,name] of Object.entries(buildJapaneseHolidays(year)))if(!target.holidays[date]&&!target.holidayExclusions?.[date]){target.holidays[date]=name;changed=true;}
+      return changed;
+    }
+
+    function openDayNameEditor(date) {
+      const modal=document.getElementById('day-name-modal');modal.dataset.date=date;document.getElementById('day-name-heading').textContent=displayDate(date)+' の休日名';document.getElementById('day-name-value').value=dayOffLabel(getActiveProfile(),date)||'休日';modal.classList.remove('hidden');modal.classList.add('flex');document.getElementById('day-name-value').focus();
+    }
+
+    function closeDayNameEditor() {
+      const modal=document.getElementById('day-name-modal');modal.classList.add('hidden');modal.classList.remove('flex');
+    }
+
+    function setDayHolidayName(profile,date,name) {
+      const week=ensureWeekData(profile,profile.currentWeekMonday);week.holidayNames||={};if(String(name).trim())week.holidayNames[date]=String(name).trim().slice(0,60);else delete week.holidayNames[date];
+    }
+
+    function saveDayNameEditor() {
+      const date=document.getElementById('day-name-modal').dataset.date;pushHistory();setDayHolidayName(getActiveProfile(),date,document.getElementById('day-name-value').value);saveStateToStorage();closeDayNameEditor();renderEditorView();
+    }
+
+    function clearWorkspaceHistory() {
+      historyStack=[];redoStack=[];selectedCell=null;updateUndoRedoButtons();
+    }
+
+    function readingDictionary(profile) {
+      const dict={'日課':'にっか','追加':'ついか','名称を変更':'なまえをへんこう','分数のたし算':'ぶんすうのたしざん','スポーツの日':'すぽーつのひ','みどりの日':'みどりのひ','こどもの日':'こどものひ','(日)':'(にち)','(月)':'(げつ)','(火)':'(か)','(水)':'(すい)','(木)':'(もく)','(金)':'(きん)','(土)':'(ど)','国語':'こくご','社会':'しゃかい','算数':'さんすう','理科':'りか','生活':'せいかつ','音楽':'おんがく','図工':'ずこう','家庭':'かてい','体育':'たいいく','道徳':'どうとく','外国語':'がいこくご','総合':'そうごう','学活':'がっかつ','朝の活動':'あさのかつどう','朝読書':'あさどくしょ','朝学習':'あさがくしゅう','全校朝会':'ぜんこうちょうかい','給食':'きゅうしょく','昼休み':'ひるやすみ','清掃':'せいそう','掃除':'そうじ','昼':'ひる','持ち物':'もちもの','下校時刻':'げこうじこく','お知らせ・ご家庭への連絡':'おしらせ・ごかていへのれんらく','日曜日':'にちようび','月曜日':'げつようび','火曜日':'かようび','水曜日':'すいようび','木曜日':'もくようび','金曜日':'きんようび','土曜日':'どようび','休日':'きゅうじつ','振替休日':'ふりかえきゅうじつ','国民の休日':'こくみんのきゅうじつ','校時':'こうじ','通常':'つうじょう','水曜特別':'すいようとくべつ','学年':'がくねん','学級':'がっきゅう','複式':'ふくしき','週間予定表':'しゅうかんよていひょう','週間予定':'しゅうかんよてい','週案':'しゅうあん','担任':'たんにん','発行':'はっこう','年':'ねん','持':'もちもの','習字セット':'しゅうじせっと','絵の具セット':'えのぐせっと','体操服':'たいそうふく','書写':'しょしゃ','毛筆':'もうひつ','分数':'ぶんすう','大きな面積':'おおきなめんせき','詩を楽しもう':'しをたのしもう','詩の世界':'しのせかい','思いやり・親切':'おもいやり・しんせつ','元日':'がんじつ','成人の日':'せいじんのひ','建国記念の日':'けんこくきねんのひ','天皇誕生日':'てんのうたんじょうび','春分の日':'しゅんぶんのひ','昭和の日':'しょうわのひ','憲法記念日':'けんぽうきねんび','海の日':'うみのひ','山の日':'やまのひ','敬老の日':'けいろうのひ','秋分の日':'しゅうぶんのひ','文化の日':'ぶんかのひ','勤労感謝の日':'きんろうかんしゃのひ','クラブ・委員会':'くらぶ・いいんかい'};
+      for(const rows of Object.values(profile.blockLooks||{}))for(const [name,spec] of Object.entries(rows))if(spec.reading)dict[name]=spec.reading;
+      for(const [word,spec] of Object.entries(profile.displayWords||{}))if(spec.reading)dict[word]=spec.reading;
+      return dict;
+    }
+
+    function renderStudentText(profile,text,spec={}) {
+      text=String(text??'');const meta=profile.displayWords?.[text]||Object.values(profile.blockLooks||{}).map(rows=>rows[text]).find(Boolean)||{};
+      const mode=spec.mode&&spec.mode!=='inherit'?spec.mode:meta.mode&&meta.mode!=='inherit'?meta.mode:profile.textMode||'kanji';
+      if(mode==='kanji')return escapeHtml(text);const dict=readingDictionary(profile),reading=spec.reading||meta.reading||dict[text];
+      if(reading)return mode==='ruby'?`<ruby>${escapeHtml(text)}<rt>${escapeHtml(reading)}</rt></ruby>`:escapeHtml(reading);
+      const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);let out='',index=0;
+      while(index<text.length){const word=keys.find(key=>text.startsWith(key,index));if(word){const own=profile.displayWords?.[word]||{},wordMode=own.mode&&own.mode!=='inherit'?own.mode:mode;out+=wordMode==='kanji'?escapeHtml(word):wordMode==='ruby'?`<ruby>${escapeHtml(word)}<rt>${escapeHtml(dict[word])}</rt></ruby>`:escapeHtml(dict[word]);index+=word.length;}else{const ch=text[index++],code=ch.charCodeAt(0);out+=escapeHtml(mode==='hiragana'&&code>=0x30a1&&code<=0x30f6?String.fromCharCode(code-0x60):ch);}}return out;
+    }
+
+    function studentField(profile,cell,key) {
+      return `<span data-reading-ready="true">${renderStudentText(profile,cell?.[key]||'',cell?.textStyles?.[key]||{})}</span>`;
+    }
+
+    function studentHTML(profile,html) {
+      let ready=0;return html.split(/(<[^>]*>)/g).map(part=>{
+        if(part.startsWith('<')){if(/<span\b/.test(part)&&(ready||part.includes('data-reading-ready')))ready++;else if(ready&&/^<\/span/.test(part))ready--;return part;}
+        if(ready)return part;
+        const text=part.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,'\u00a0').replace(/&amp;/g,'&');return renderStudentText(profile,text);
+      }).join('');
+    }
+
+    function openWordSettings() {
+      const p=getActiveProfile();document.getElementById('word-profile-mode').value=p.textMode||'kanji';renderWordList();const modal=document.getElementById('word-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+    }
+
+    function closeWordSettings() {
+      const modal=document.getElementById('word-modal');modal.classList.add('hidden');modal.classList.remove('flex');
+    }
+
+    function renderWordList() {
+      const p=getActiveProfile();document.getElementById('word-list').innerHTML=Object.entries(p.displayWords||{}).map(([word,spec])=>`<div class="custom-word-row"><strong>${escapeHtml(word)}</strong><span>${escapeHtml(spec.reading||'')} / ${spec.mode==='kanji'?'漢字':spec.mode==='ruby'?'ふりがな':spec.mode==='hiragana'?'ひらがな':'学級に合わせる'}</span><button onclick="editWord('${encodeInlineName(word)}')">編集</button><button onclick="removeWord('${encodeInlineName(word)}')">解除</button></div>`).join('')||'<p class="text-sm text-gray-500">個別の指定はまだありません。</p>';
+    }
+
+    function editWord(encoded) {
+      const word=decodeURIComponent(encoded),spec=getActiveProfile().displayWords[word];document.getElementById('word-original').value=word;document.getElementById('word-reading').value=spec.reading||'';document.getElementById('word-mode').value=spec.mode||'inherit';
+    }
+
+    function saveWord() {
+      const p=getActiveProfile(),word=document.getElementById('word-original').value.trim();if(!word)return;const mode=document.getElementById('word-mode').value,reading=document.getElementById('word-reading').value.trim();pushHistory();p.displayWords||={};p.displayWords[word]={mode,reading};saveStateToStorage();renderWordList();renderPalette();renderEditorView();
+    }
+
+    function removeWord(encoded) {
+      pushHistory();delete getActiveProfile().displayWords[decodeURIComponent(encoded)];saveStateToStorage();renderWordList();renderPalette();renderEditorView();
+    }
+
+    function saveClassTextMode(value) {
+      pushHistory();getActiveProfile().textMode=value;saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='settings')renderSettingsView();
+    }
+
+    function cellTextStylesFromForm() {
+      return Object.fromEntries(['subjectName','topic','item'].map(key=>[key,{mode:document.getElementById('cell-mode-'+key).value||'inherit',reading:document.getElementById('cell-reading-'+key).value.trim()}]));
+    }
+
+    function blockNames(profile,kind) {
+      return kind==='subject'?subjectDefs(profile).map(s=>s.name):kind==='routine'?profile.routines:profile.items;
+    }
+
+    function registerBlock(profile,kind,name,options={}) {
+      if(!['subject','routine','item'].includes(kind))return false;name=String(name).trim().slice(0,80);if(!name||blockNames(profile,kind).includes(name))return false;
+      if(kind==='subject'){profile.customSubjects||=[];profile.customSubjects.push({id:'custom-'+crypto.randomUUID(),name,color:options.color||'#64748B'});}
+      else (kind==='routine'?profile.routines:profile.items).push(name);return true;
+    }
+
+    function blockAppearance(profile,kind,name) {
+      const defaults={fill:'white',background:'#eef3f0',fontSize:14,height:48},saved=profile.blockLooks?.[kind]?.[name]||{},all=profile.paletteAppearance||{};
+      const spec={...defaults,...all,...saved};let color=kind==='subject'?getSubjectColorByName(profile,name):spec.color|| (kind==='routine'?'#64748B':'#1E3932');
+      return {...spec,color,background:spec.fill==='match'?color+'22':spec.fill==='white'?'#FFFFFF':/^#[\da-f]{6}$/i.test(spec.background)?spec.background:'#eef3f0'};
+    }
+
+    function applyPaletteAppearance() {
+      const p=getActiveProfile();document.querySelectorAll('#palette-list [data-palette-name]').forEach(el=>{const kind=el.dataset.paletteKind,name=decodeURIComponent(el.dataset.paletteName),spec=blockAppearance(p,kind,name);el.style.background=spec.background;el.style.fontSize=spec.fontSize+'px';el.style.minHeight=spec.height+'px';el.style.paddingBlock='8px';});
+    }
+
+    function openBlockManager(kind=paletteTab==='subjects'?'subject':paletteTab==='routines'?'routine':'item') {
+      document.getElementById('block-kind').value=kind;renderBlockChoices();newBlockForm();const modal=document.getElementById('block-manager-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+    }
+
+    function closeBlockManager() {
+      const modal=document.getElementById('block-manager-modal');modal.classList.add('hidden');modal.classList.remove('flex');
+    }
+
+    function renderBlockChoices() {
+      const kind=document.getElementById('block-kind').value;document.getElementById('block-existing').innerHTML='<option value="">新しく追加</option><option value="__all__">全ブロックの標準表示</option>'+blockNames(getActiveProfile(),kind).map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    }
+
+    function newBlockForm() {
+      document.getElementById('block-existing').value='';loadBlockForm();
+    }
+
+    function loadBlockForm() {
+      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,spec=name==='__all__'?p.paletteAppearance||{}:p.blockLooks?.[kind]?.[name]||{};
+      document.getElementById('block-name').value=name==='__all__'?'全ブロック':name;document.getElementById('block-name').readOnly=!!name;
+      document.getElementById('block-reading').value=spec.reading||'';document.getElementById('block-text-mode').value=spec.mode||'inherit';document.getElementById('block-fill').value=spec.fill||'white';document.getElementById('block-background').value=spec.background||'#eef3f0';document.getElementById('block-font').value=spec.fontSize||14;document.getElementById('block-height').value=spec.height||48;document.getElementById('block-color').value=name&&kind==='subject'?getSubjectColorByName(p,name):spec.color||'#64748B';previewBlockForm();
+    }
+
+    function previewBlockForm() {
+      const p=getActiveProfile(),name=document.getElementById('block-name').value||'プレビュー',reading=document.getElementById('block-reading').value,mode=document.getElementById('block-text-mode').value,fill=document.getElementById('block-fill').value;
+      const el=document.getElementById('block-preview');el.innerHTML=renderStudentText(p,name,{mode,reading});el.style.fontSize=Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14))+'px';el.style.minHeight=Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))+'px';el.style.background=fill==='match'?document.getElementById('block-color').value+'22':fill==='white'?'#fff':document.getElementById('block-background').value;
+    }
+
+    function saveBlockForm() {
+      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,selected=document.getElementById('block-existing').value,name=document.getElementById('block-name').value.trim();if(!name)return showToast('名前を入力してください');
+      if(!selected&&blockNames(p,kind).includes(name))return showToast('同じ名前はすでに一覧にあります');
+      const spec={color:document.getElementById('block-color').value,reading:document.getElementById('block-reading').value.trim(),mode:document.getElementById('block-text-mode').value,fill:document.getElementById('block-fill').value,background:document.getElementById('block-background').value,fontSize:Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14)),height:Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))};
+      pushHistory();if(selected==='__all__')p.paletteAppearance=spec;else{if(!selected)registerBlock(p,kind,name,{color:document.getElementById('block-color').value});p.blockLooks||={};p.blockLooks[kind]||={};p.blockLooks[kind][name]=spec;if(kind==='subject'){const def=subjectDefs(p).find(s=>s.name===name);p.subjectColors[def.id]=document.getElementById('block-color').value;}}
+      saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='settings')renderSettingsView();renderBlockChoices();document.getElementById('block-existing').value=selected==='__all__'?'__all__':name;showToast('この先生のブロックを保存しました');
+    }
+
+    function encodeInlineName(value) {return encodeURIComponent(String(value)).replace(/'/g,'%27');}
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
