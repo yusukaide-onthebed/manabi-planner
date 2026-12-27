@@ -293,6 +293,26 @@
     .preview-window .fit-status { margin:8px 18px; }
     #template-zoom { width:90px; }
 
+      .time-dial {height:66px;width:46px;background:#fff;border:1px solid #d8e1dd;border-radius:12px;box-shadow:0 1px 2px #1e393208;cursor:ns-resize;}
+    .time-dial button {height:18px;color:#668078;font-size:14px;line-height:16px;}
+    .time-dial button:hover {background:#edf3f0;color:#1e3932;}
+    .time-dial .dial-value {font:600 18px/26px 'Noto Sans JP',sans-serif;color:#1e3932;border:0;}
+    .print-split-half {align-items:stretch;padding:2px;}
+    .print-time {white-space:nowrap;}
+    .print-time,.print-grades,.print-content .lesson-items {font-size:max(11px,.85em) !important;}
+    .print-split-wrap {height:auto;}
+    .print-detail {text-align:center;}
+    .print-clean-table td:has(.print-split-wrap) {padding:3px 1px;}
+    .print-split-half {padding:2px 0;}
+    .routine-label {white-space:nowrap;}
+    .derived-item {display:inline;width:auto;overflow-wrap:break-word;}
+    .cell-topic,.lesson-items,.print-clean-table td {overflow-wrap:break-word;line-break:strict;}
+    .binding-field {display:flex;gap:4px;} .binding-field input {width:100%;min-width:0;border:1px solid #d4deda;border-radius:6px;padding:6px;}
+    .binding-field button,.custom-layout-row button {border:1px solid #d4deda;border-radius:6px;padding:4px 8px;background:white;}
+    .binding-table {width:100%;border-collapse:collapse;font-size:12px;} .binding-table th,.binding-table td {padding:5px;text-align:left;} .binding-table th {width:30%;} .binding-table small {display:block;color:#6e6e73;font-weight:normal;}
+    .operation-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .operation-grid label {display:flex;justify-content:space-between;gap:8px;font-size:12px;align-items:center;} .operation-grid select {border:1px solid #d4deda;border-radius:7px;padding:6px;max-width:60%;}
+    .custom-layout-row {display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee;font-size:12px;} .custom-layout-row strong {min-width:100px;}
+    @media(max-width:640px){.operation-grid{grid-template-columns:1fr;}}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -369,7 +389,7 @@
       </div>
 
       <div class="flex items-center justify-between text-xs text-[#6E6E73] px-2">
-        <span>A / ←：前週　D / →：翌週　Esc：コマの選択解除</span>
+        <span id="shortcut-hints"></span><button onclick="openInteractionSettings()" class="border bg-white rounded-full px-3 py-1 whitespace-nowrap">操作設定</button>
         <label>持ち物の表示 <select id="item-display-select" onchange="setItemDisplay(this.value)" class="border rounded-full bg-white px-3 py-1"><option value="lesson">授業内</option><option value="daily">曜日ごと</option><option value="both">両方</option></select></label>
       </div>
       <!-- 配布表示項目ポップオーバー -->
@@ -409,12 +429,7 @@
             </div>
             <!-- 時間割直上の曜日切替＆休日表示 -->
             <div class="flex flex-wrap items-center gap-2">
-              <div class="flex items-center gap-1 bg-[#F5F5F7] p-1 rounded-full text-[11px]">
-                <button data-layout="mon-fri" onclick="setWeekdayLayout('mon-fri')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">月〜金</button>
-                <button data-layout="sun-sat" onclick="setWeekdayLayout('sun-sat')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">日〜土</button>
-                <button data-layout="mon-sat" onclick="setWeekdayLayout('mon-sat')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">月〜土</button>
-                <button data-layout="mon-sun" onclick="setWeekdayLayout('mon-sun')" class="layout-btn px-2.5 py-0.5 rounded-full font-semibold">月〜日</button>
-              </div>
+              <select id="weekday-layout-choice" aria-label="曜日パターン" onchange="setWeekdayLayout(this.value)" class="border rounded-full bg-white text-xs px-3 py-1"></select><button onclick="openWeekLayoutEditor()" class="border rounded-full text-xs px-3 py-1">曜日を編集</button>
               <select id="holiday-style-select" onchange="setHolidayDisplayStyle(this.value)" class="text-[11px] border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
                 <option value="hatch">休日: 斜線</option>
                 <option value="gray">休日: 灰色</option>
@@ -431,7 +446,7 @@
           <div class="flex flex-col gap-2.5 pt-1">
             <div class="bg-[#F5F5F7]/70 rounded-xl p-2.5 border border-[#EFECE6] overflow-x-auto">
               <div class="flex items-center gap-2 min-w-0">
-                <div class="w-[12%] shrink-0 text-[11px] font-bold text-[#1E3932] text-center">下校時刻</div>
+                <div class="w-[8%] shrink-0 text-[11px] font-bold text-[#1E3932] text-center">下校時刻</div>
                 <div id="dismissal-row" class="flex-1 grid gap-1.5 text-center text-xs"></div>
               </div>
             </div>
@@ -544,7 +559,7 @@
         <label class="space-y-1"><span class="text-[#6E6E73]">学年（カンマ区切り）</span><input id="profile-grades-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
       </div>
       <label class="block space-y-1 text-xs">
-        <span class="font-semibold text-[#6E6E73]">Shift＋ドロップ時の挙動</span>
+        <span class="font-semibold text-[#6E6E73]">結合・分割キー＋ドロップ時の挙動</span>
         <select id="profile-shift-mode" class="w-full px-3 py-2 rounded-xl border border-[#E5E5EA]">
           <option value="toggle">現在のコマ形態と逆にする（分割⇔合同）</option>
           <option value="merge">常に合同にする</option>
@@ -606,7 +621,7 @@
           <details class="ribbon-popover"><summary>位置・サイズ</summary><div class="ribbon-panel"><label>左 mm<input id="image-x" type="number" step="0.5" min="0" onchange="updateDesignImage('x',this.value)"></label><label>上 mm<input id="image-y" type="number" step="0.5" min="0" onchange="updateDesignImage('y',this.value)"></label><label>幅 mm<input id="image-width" type="number" step="0.5" min="2" onchange="updateDesignImage('width',this.value)"></label><label>高さ mm<input id="image-height" type="number" step="0.5" min="2" onchange="updateDesignImage('height',this.value)"></label><label>縦横比固定<input id="image-ratio" type="checkbox" onchange="updateDesignImage('lockRatio',this.checked)"></label></div></details>
           <details class="ribbon-popover"><summary>トリミング</summary><div class="ribbon-panel"><label>左 %<input id="crop-left" type="number" min="0" max="90" onchange="updateDesignImage('left',this.value)"></label><label>右 %<input id="crop-right" type="number" min="0" max="90" onchange="updateDesignImage('right',this.value)"></label><label>上 %<input id="crop-top" type="number" min="0" max="90" onchange="updateDesignImage('top',this.value)"></label><label>下 %<input id="crop-bottom" type="number" min="0" max="90" onchange="updateDesignImage('bottom',this.value)"></label><button onclick="resetImageCrop()">切り取りを戻す</button></div></details>
           <details class="ribbon-popover"><summary>回転・配置</summary><div class="ribbon-panel"><button onclick="transformDesignImage('left')">左に90°</button><button onclick="transformDesignImage('right')">右に90°</button><button onclick="transformDesignImage('horizontal')">左右反転</button><button onclick="transformDesignImage('vertical')">上下反転</button><button onclick="arrangeDesignImage('front')">最前面へ</button><button onclick="arrangeDesignImage('back')">画像の背面へ</button></div></details>
-          <button onclick="removeDesignImage()" title="Deleteキーでも外せます">画像を外す</button>
+          <button onclick="removeDesignImage()" title="操作設定の削除キーでも外せます">画像を外す</button>
         </fieldset>
         <details class="ribbon-popover"><summary>表の余白</summary><div class="ribbon-panel"><label>上 mm<input id="design-header-size" type="number" min="0" max="80" onchange="updatePrintDesign('headerMm',this.value)"></label><label>下 mm<input id="design-footer-size" type="number" min="0" max="80" onchange="updatePrintDesign('footerMm',this.value)"></label><p>画像は表の上にも自由に重ねられます。</p></div></details>
         <div class="ribbon-group"><button id="print-design-undo" onclick="undoPrintDesign()">↶ 元に戻す</button><button id="print-design-redo" onclick="undoPrintDesign(true)">↷</button><button onclick="setTemplateZoom('fit')">フィット</button><input id="template-zoom" type="range" min="20" max="150" value="75" aria-label="テンプレート表示倍率" oninput="setTemplateZoom(this.value)"><span id="template-zoom-label"></span></div>
@@ -615,6 +630,38 @@
       <div id="template-canvas-viewport" class="template-canvas-viewport"><div id="template-stage"><div id="template-page" class="a4-sheet" tabindex="0" aria-label="テンプレートのページ" onpointerdown="templateCanvasPointer(event)"></div></div></div>
     </section>
   </div>
+
+<div id="interaction-modal" role="dialog" aria-modal="true" aria-labelledby="interaction-owner" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closeInteractionSettings()">
+ <section class="bg-white rounded-2xl p-5 w-full max-w-3xl max-h-[90vh] overflow-y-auto space-y-4">
+  <header class="flex justify-between items-center"><h2 id="interaction-owner" class="font-bold text-[#1E3932]">操作設定</h2><button onclick="closeInteractionSettings()">閉じる</button></header>
+  <p class="text-xs text-gray-500">割り当て欄を選んで、使いたいキーを押してください。空欄は無効です。文字入力中・詳細画面では時間割のショートカットは働きません。Ctrlと⌘は共通の割り当てです。</p>
+  <table class="binding-table"><thead><tr><th>操作</th><th>割り当て1</th><th>割り当て2</th></tr></thead><tbody id="binding-table-body"></tbody></table>
+  <div class="operation-grid">
+   <label>ドラッグで複製<select id="operation-copyModifier"><option value="mod">Ctrl / ⌘</option><option value="ctrl">Ctrl</option><option value="meta">⌘</option><option value="shift">Shift</option><option value="alt">Alt</option><option value="none">無効</option></select></label>
+   <label>結合・分割の切替<select id="operation-shapeModifier"><option value="shift">Shift</option><option value="mod">Ctrl / ⌘</option><option value="ctrl">Ctrl</option><option value="meta">⌘</option><option value="alt">Alt</option><option value="none">無効</option></select></label>
+   <label>ブロックを右クリック<select id="operation-rightOccupied"><option value="delete">削除</option><option value="edit">詳細を編集</option><option value="select">選択</option><option value="none">ブラウザのメニュー</option></select></label>
+   <label>空欄を右クリック<select id="operation-rightEmpty"><option value="clear">選択解除</option><option value="none">ブラウザのメニュー</option></select></label>
+   <label>時間割の外へドロップ<select id="operation-outsideDrop"><option value="delete">削除</option><option value="cancel">移動を取り消す</option></select></label>
+   <label>ダイヤルの上方向<select id="operation-dialDirection"><option value="up-decrease">小さい値へ（標準）</option><option value="up-increase">大きい値へ</option></select></label>
+  </div>
+  <p id="binding-error" role="status" class="text-sm text-red-700"></p>
+  <footer class="flex justify-between"><button onclick="resetInteractionSettings()" class="border rounded-full px-3 py-2 text-sm">標準に戻す</button><button onclick="saveInteractionSettings()" class="bg-[#1E3932] text-white rounded-full px-4 py-2 text-sm">この先生の設定を保存</button></footer>
+ </section>
+</div>
+<div id="week-layout-modal" role="dialog" aria-modal="true" aria-labelledby="week-layout-title" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closeWeekLayoutEditor()">
+ <section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4">
+  <header class="flex justify-between"><h2 id="week-layout-title" class="font-bold text-[#1E3932]">曜日パターンの追加・編集</h2><button onclick="closeWeekLayoutEditor()">閉じる</button></header>
+  <label class="block text-sm">パターン名<input id="layout-name" maxlength="40" placeholder="例：月〜金＋日曜" class="border rounded-lg px-3 py-2 ml-2"></label>
+  <div class="flex gap-4 flex-wrap text-sm">
+   <label><input type="checkbox" data-layout-day="0"> 月</label><label><input type="checkbox" data-layout-day="1"> 火</label><label><input type="checkbox" data-layout-day="2"> 水</label><label><input type="checkbox" data-layout-day="3"> 木</label><label><input type="checkbox" data-layout-day="4"> 金</label><label><input type="checkbox" data-layout-day="5"> 土</label><label><input type="checkbox" data-layout-day="6"> 日</label>
+  </div>
+  <label class="block text-sm">週の始まり <select id="layout-start" class="border rounded-lg px-3 py-1"><option value="monday">月曜日（末尾に日曜）</option><option value="sunday">日曜日（先頭に日曜）</option></select></label>
+  <label class="block text-sm"><input id="layout-weekend-classes" type="checkbox"> 土日も授業欄として使う（祝日・学校独自の休日は優先）</label>
+  <p id="layout-error" role="status" class="text-sm text-red-700"></p>
+  <button onclick="saveCustomWeekLayout()" class="bg-[#1E3932] text-white rounded-full px-4 py-2 text-sm">保存して適用</button>
+  <h3 class="font-bold text-sm">保存済みパターン</h3><div id="custom-layout-list"></div>
+ </section>
+</div>
 
   <div id="list-edit-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3">
@@ -709,6 +756,7 @@
     let hoverTimer = null;
     let selectedDesignImage = null;
     let designGesture = null;
+    let interactionDraft = null;
     let templateDraft = null;
     let templateZoomMode = 'fit';
     let templateZoom = 1;
@@ -723,7 +771,8 @@
         shiftDropMode: 'toggle',
         defaultSplitMode: 'split',
         weekdayLayout: 'mon-fri',
-        holidayDisplayStyle: 'hatch',
+        holidayDisplayStyle: 'gray',
+        holidayStyleVersion: 2,
         printOrientation: 'landscape',
         shortRatio: 0.9,
         moduleRatio: 0.35,
@@ -781,6 +830,7 @@
             delete parsed.holidays['2026-12-23'];
             parsed.holidays['2026-02-23'] = '天皇誕生日';
           }
+          for(const p of parsed.profiles||[]){if(!p.holidayStyleVersion){if(!p.holidayDisplayStyle||p.holidayDisplayStyle==='hatch')p.holidayDisplayStyle='gray';p.holidayStyleVersion=2;}}
           return parsed;
         }
       } catch (e) { console.warn(e); }
@@ -880,29 +930,18 @@
       return profile.weeks[mondayISO];
     }
 
-    function getSlotEntry(profile, mondayISO, dateISO, slotId) {
-      const week = ensureWeekData(profile, mondayISO);
-      if (!week.cells[dateISO]) week.cells[dateISO] = {};
-      if (!week.cells[dateISO][slotId]) {
-        const defaultSplit = /^p\d+$/.test(slotId) && profile.type === 'multi' ? (profile.defaultSplitMode !== 'merged') : false;
-        week.cells[dateISO][slotId] = { isSplit: defaultSplit, merged: {}, sub: {} };
-      }
-      return week.cells[dateISO][slotId];
+    function getSlotEntry(profile,mondayISO,dateISO,slotId) {
+      const week=ensureWeekData(profile,mondayISO);week.cells[dateISO]||={};
+      if(!week.cells[dateISO][slotId])week.cells[dateISO][slotId]={isSplit:/^p\d+$/.test(slotId)&&profile.type==='multi'&&profile.defaultSplitMode!=='merged',merged:{},sub:{}};
+      const entry=week.cells[dateISO][slotId];return /^p\d+$/.test(slotId)?normalizeEmptyEntry(profile,entry):entry;
     }
 
     function resetEntryToDefaultSplit(profile, entry) {
       entry.isSplit = profile.type === 'multi' ? (profile.defaultSplitMode !== 'merged') : false;
     }
 
-    function getVisibleDates(profile, mondayISO) {
-      const layout = profile.weekdayLayout || 'mon-fri';
-      const sun = addDays(mondayISO, -1);
-      const days = [0, 1, 2, 3, 4].map(i => addDays(mondayISO, i));
-      const sat = addDays(mondayISO, 5);
-      if (layout === 'sun-sat') return [sun, ...days, sat];
-      if (layout === 'mon-sat') return [...days, sat];
-      if (layout === 'mon-sun') return [...days, sat, addDays(mondayISO, 6)];
-      return days;
+    function getVisibleDates(profile,mondayISO) {
+      return activeWeekLayout(profile).days.map(day=>addDays(mondayISO,day));
     }
 
     function pushHistory() {
@@ -988,16 +1027,14 @@
       showToast('前週の内容をコピーしました');
     }
 
-    function setWeekdayLayout(layout) {
-      const p = getActiveProfile();
-      p.weekdayLayout = layout;
-      saveStateToStorage();
-      renderEditorView();
+    function setWeekdayLayout(id) {
+      if(!weekLayouts(getActiveProfile()).some(layout=>layout.id===id))return;
+      pushHistory();getActiveProfile().weekdayLayout=id;clearCellSelection();saveStateToStorage();renderEditorView();
     }
 
     function setHolidayDisplayStyle(style) {
       const p = getActiveProfile();
-      p.holidayDisplayStyle = style;
+      p.holidayDisplayStyle = style; p.holidayStyleVersion=2;
       saveStateToStorage();
       renderEditorView();
     }
@@ -1082,7 +1119,7 @@
         list.innerHTML = rows.map(r => `
           <div draggable="true" data-palette-name="${encodeURIComponent(r.name)}" data-palette-kind="subject" data-palette-color="${r.color}"
             ondragstart="handlePaletteDragStart(event, '${encodeURIComponent(r.name)}', '${r.color}', 'subject')"
-            data-hover-tip="${escapeHtml(r.name)}：予定残 約${r.rem}時間（Shift＋ドロップで合同/分割切替）"
+            data-hover-tip="${escapeHtml(r.name)}：予定残 約${r.rem}時間（結合・分割キー＋ドロップで合同/分割切替）"
             class="palette-block flex items-center justify-between px-3 py-3 rounded-xl border border-[#EFECE6] bg-white hover:border-[#1E3932]/40 cursor-grab text-xs">
             <div class="flex items-center gap-2">
               <span class="w-3 h-3 rounded-full shrink-0" style="background:${r.color}"></span>
@@ -1110,7 +1147,7 @@
       const week = ensureWeekData(p, p.currentWeekMonday);
       const dates = getVisibleDates(p, p.currentWeekMonday);
       const isMulti = p.type === 'multi';
-      const holidayStyle = p.holidayDisplayStyle || 'hatch';
+      const holidayStyle = p.holidayDisplayStyle || 'gray';
 
       document.getElementById('week-label').textContent = `${displayDate(dates[0])} 〜 ${displayDate(dates[dates.length - 1])}`;
       document.getElementById('sheet-title').value = week.title || `${p.className} 週間予定表`;
@@ -1118,10 +1155,9 @@
       document.getElementById('week-notice').value = week.notice || '';
       document.getElementById('holiday-style-select').value = holidayStyle;
 
-      document.querySelectorAll('.layout-btn').forEach(b => {
-        const active = b.dataset.layout === (p.weekdayLayout || 'mon-fri');
-        b.className = `layout-btn px-2.5 py-0.5 rounded-full font-semibold ${active ? 'bg-[#1E3932] text-white' : 'text-[#6E6E73]'}`;
-      });
+      document.getElementById('weekday-layout-choice').innerHTML=weekLayouts(p).map(row=>`<option value="${row.id}" ${row.id===activeWeekLayout(p).id?'selected':''}>${escapeHtml(row.name)}</option>`).join('');
+      document.getElementById('shortcut-hints').textContent=`前週：${bindingHint('previousWeek')}　翌週：${bindingHint('nextWeek')}　一覧：${bindingHint('subjects')} / ${bindingHint('routines')} / ${bindingHint('items')}`;
+
 
       const fmt = week.format || { fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center' };
       document.getElementById('fmt-font').value = fmt.fontFamily;
@@ -1134,10 +1170,10 @@
 
       const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
       let thead = `<thead><tr class="bg-[#F5F5F7]">
-        <th class="w-[12%] py-2 text-xs font-bold text-[#1E3932]">校時</th>`;
+        <th class="w-[8%] py-2 text-xs font-bold text-[#1E3932]">校時</th>`;
       dates.forEach(d => {
         const dt = parseISO(d);
-        const hName = state.holidays && state.holidays[d];
+        const hName = dayOffLabel(p,d);
         const patKey = week.patterns[d] || 'normal6';
         const patOptions = Object.entries(SCHEDULE_PATTERNS).map(([k, v]) => `<option value="${k}" ${patKey === k ? 'selected' : ''}>${v.name}</option>`).join('');
         thead += `<th class="py-1.5 px-1 text-xs">
@@ -1163,7 +1199,7 @@
           const dt = parseISO(d);
           const hName = state.holidays && state.holidays[d];
           const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
-          if (hName || (isWeekend && p.weekdayLayout !== 'mon-fri')) {
+          if (dayOffLabel(p,d)) {
             if (rowIdx === 0) {
               const label = hName || (dt.getDay() === 0 ? '日曜日' : '土曜日');
               tbody += `<td rowspan="${maxSlots.length}" class="${holidayClass} text-center align-middle">
@@ -1243,9 +1279,9 @@
         ondrop="handleCellDrop(event,'${dateISO}','${slotId}','${subKey}')"
         onclick="selectCell('${dateISO}','${slotId}','${subKey}')"
         ondblclick="openCellModal('${dateISO}','${slotId}','${subKey}')"
-        class="h-full px-1.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${bg}">
+        class="h-full px-0.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${bg}">
         ${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${escapeHtml(c.subjectName)}</div>` : ''}
-        ${c.topic ? `<div class="text-[10px] text-[#374151] leading-tight text-center">${escapeHtml(c.topic)}</div>` : ''}
+        ${c.topic ? `<div class="cell-topic text-[11px] text-[#374151] leading-snug text-center">${escapeHtml(c.topic)}</div>` : ''}
         ${renderLessonItems(profile, dateISO, c)}
       </div>`;
     }
@@ -1277,8 +1313,8 @@
     function handleCellDragOver(e) {
       const el=e.currentTarget;el.classList.remove('drag-over-cell','drag-over-shift');
       if(!dragPayload||slotKind(getActiveProfile(),el.dataset.date,el.dataset.slot)!==dragPayload.kind){if(e.dataTransfer)e.dataTransfer.dropEffect='none';return;}
-      e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=dragPayload.source==='palette'||e.ctrlKey||e.metaKey?'copy':'move';
-      el.classList.add(e.shiftKey&&dragPayload.kind==='subject'?'drag-over-shift':'drag-over-cell');
+      e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=dragPayload.source==='palette'||modifierHeld(e,'copyModifier')?'copy':'move';
+      el.classList.add(modifierHeld(e,'shapeModifier')&&dragPayload.kind==='subject'?'drag-over-shift':'drag-over-cell');
     }
 
     function handleCellDragLeave(e) {
@@ -1288,7 +1324,7 @@
     function handleCellDrop(e,targetDate,targetSlot,targetSub) {
       e.preventDefault();e.stopPropagation();e.currentTarget.classList.remove('drag-over-cell','drag-over-shift');
       const payload=dragPayload;dragPayload=null;if(!payload)return;
-      const p=getActiveProfile(),copy=!!(e.ctrlKey||e.metaKey),same=payload.dateISO===targetDate&&payload.slotId===targetSlot;
+      const p=getActiveProfile(),copy=modifierHeld(e,'copyModifier'),shape=modifierHeld(e,'shapeModifier'),same=payload.dateISO===targetDate&&payload.slotId===targetSlot;
       if(slotKind(p,targetDate,targetSlot)!==payload.kind){showToast('教科は授業、日課は朝・給食、持ち物は持ち物の行へ置いてください');return;}
       if(payload.kind!=='subject'){
         if(same)return;
@@ -1296,7 +1332,7 @@
         pushHistory();list.push(payload.name);
         if(payload.source==='list'&&!copy){const source=getList(p,payload.dateISO,payload.slotId),index=source.indexOf(payload.name);if(index>=0)source.splice(index,1);}
       }else{
-        if(same&&payload.subKey===targetSub&&!e.shiftKey)return;
+        if(same&&payload.subKey===targetSub&&!shape)return;
         const target=getSlotEntry(p,p.currentWeekMonday,targetDate,targetSlot);
         const data=payload.source==='palette'?{subjectName:payload.name,topic:'',item:'',note:''}:payload.data;
         let key=targetSub==='merged'?String(p.grades[0]):targetSub;
@@ -1304,8 +1340,8 @@
         const previous=cloneData((target.isSplit?target.sub[key]:target.merged)||{});
         let desired=target.isSplit;
         if(p.type==='multi'){
-          if(copy&&payload.source==='cell')desired=e.shiftKey?!payload.wasSplit:payload.wasSplit;
-          else if(e.shiftKey){const mode=same?'toggle':p.shiftDropMode||'toggle';desired=mode==='merge'?false:mode==='split'?true:!target.isSplit;}
+          if(copy&&payload.source==='cell')desired=shape?!payload.wasSplit:payload.wasSplit;
+          else if(shape){const mode=same?'toggle':p.shiftDropMode||'toggle';desired=mode==='merge'?false:mode==='split'?true:!target.isSplit;}
         }else desired=false;
         pushHistory();
         const shapeChanged=desired!==target.isSplit;
@@ -1316,14 +1352,14 @@
           else if(copy)target.sub=Object.fromEntries(p.grades.map(g=>[String(g),cloneData(data)]));
         }else{
           if(desired){
-            if(copy&&e.shiftKey&&payload.wasSplit===false)target.sub=Object.fromEntries(p.grades.map(g=>[String(g),cloneData(data)]));
+            if(copy&&shape&&payload.wasSplit===false)target.sub=Object.fromEntries(p.grades.map(g=>[String(g),cloneData(data)]));
             else target.sub[key]=cloneData(data);
           }else{target.merged=cloneData(data);target.mergeSnapshot=cloneData(data);target.splitBackup=Object.fromEntries(p.grades.map(g=>[String(g),cloneData(data)]));}
           if(payload.source==='cell'&&!copy&&!same){
             const source=getSlotEntry(p,p.currentWeekMonday,payload.dateISO,payload.slotId);
             if(source.isSplit){if(previous.subjectName)source.sub[payload.subKey]=previous;else delete source.sub[payload.subKey];}
             else source.merged=previous.subjectName?previous:{};
-            if(!previous.subjectName&&!Object.values(source.sub||{}).some(c=>c?.subjectName))resetEntryToDefaultSplit(p,source);
+            normalizeEmptyEntry(p,source);
           }else if(payload.source==='cell'&&!copy&&same&&!shapeChanged){
             // 同じコマの左右を入れ替える。
             if(previous.subjectName)target.sub[payload.subKey]=previous;else delete target.sub[payload.subKey];
@@ -1504,13 +1540,11 @@
       showToast('学級・先生設定を保存しました');
     }
 
-    function updateDayPattern(dateISO, patKey) {
-      const p = getActiveProfile();
-      pushHistory();
-      ensureWeekData(p, p.currentWeekMonday).patterns[dateISO] = patKey;
-      saveStateToStorage();
-      renderEditorView();
+    function updateDayPattern(dateISO,patKey) {
+      if(!SCHEDULE_PATTERNS[patKey])return;
+      const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday);pushHistory();week.patterns[dateISO]=patKey;delete week.dismissals[dateISO];saveStateToStorage();renderEditorView();
     }
+
     function updateDismissal(dateISO, val) {
       const p = getActiveProfile();
       ensureWeekData(p, p.currentWeekMonday).dismissals[dateISO] = val;
@@ -1781,19 +1815,19 @@
       const opts=p.printOptions||{}, design=getPrintDesign(p),dayNames=['日','月','火','水','木','金','土'];
       const renderCourse=c=>c?`${c.subjectName?`<div class="print-course">${escapeHtml(c.subjectName)}</div>`:''}${opts.topic!==false&&c.topic?`<div class="print-detail">${escapeHtml(c.topic)}</div>`:''}`:'';
       let html=`<div class="print-heading"><div><h1>${escapeHtml(week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${dates[0].slice(0,4)}/${displayDate(dates[0])} 〜 ${displayDate(dates.at(-1))}</div>`:''}</div><div>${opts.date!==false?`<div>発行：${toISO(new Date()).replaceAll('-','/')}</div>`:''}${opts.teacher!==false?`<div>担任：${escapeHtml(p.teacher)}</div>`:''}</div></div>`;
-      html+=`<table class="print-clean-table"><thead><tr><th style="width:12%">校時</th>${dates.map(d=>`<th>${opts.date!==false?`${displayDate(d)} `:''}(${dayNames[parseISO(d).getDay()]})${p.type==='multi'?`<div class="print-grades">${p.grades.join('・')}年</div>`:''}</th>`).join('')}</tr></thead><tbody>`;
+      html+=`<table class="print-clean-table"><thead><tr><th style="width:8%">校時</th>${dates.map(d=>`<th>${opts.date!==false?`${displayDate(d)} `:''}(${dayNames[parseISO(d).getDay()]})${p.type==='multi'?`<div class="print-grades">${p.grades.join('・')}年</div>`:''}</th>`).join('')}</tr></thead><tbody>`;
       const slots=SCHEDULE_PATTERNS.normal6.slots.filter(s=>s.isClass||opts.routines!==false);
       if(opts.item!==false&&(p.itemDisplay||'both')!=='lesson')slots.push({id:'items',label:'持ち物',isClass:false});
       slots.forEach((base,r)=>{
         html+=`<tr ${base.isClass?'data-print-class="true"':''}><th>${escapeHtml(base.label)}${base.time&&opts.times!==false?`<div class="print-time">${base.time}</div>`:''}</th>`;
         dates.forEach(d=>{
-          const day=parseISO(d).getDay(), holiday=state.holidays?.[d]||(day===0?'日曜日':day===6?'土曜日':'');
-          if(holiday){if(r===0)html+=`<td rowspan="${slots.length}" class="holiday-${p.holidayDisplayStyle||'hatch'}"><span class="vertical-holiday-label">${escapeHtml(holiday)}</span></td>`;return;}
+          const holiday=dayOffLabel(p,d);
+          if(holiday){if(r===0)html+=`<td rowspan="${slots.length}" class="holiday-${p.holidayDisplayStyle||'gray'}"><span class="vertical-holiday-label">${escapeHtml(holiday)}</span></td>`;return;}
           const pat=SCHEDULE_PATTERNS[week.patterns[d]||'normal6']||SCHEDULE_PATTERNS.normal6;
           const slot=base.id==='items'?base:pat.slots.find(s=>s.id===base.id);
           if(!slot){html+='<td>—</td>';return;}
-          if(base.id==='items'){html+=`<td>${dailyItemSummary(p,d).map(i=>escapeHtml(i.label)).join('<br>')}</td>`;return;}
-          if(!base.isClass){html+=`<td>${getList(p,d,slot.id).map(escapeHtml).join('<br>')}</td>`;return;}
+          if(base.id==='items'){html+=`<td>${dailyItemSummary(p,d).map(i=>escapeHtml(i.label)).join('、')}</td>`;return;}
+          if(!base.isClass){html+=`<td>${getList(p,d,slot.id).map(name=>'<span class="routine-label">'+escapeHtml(name)+'</span>').join('・')}</td>`;return;}
           const entry=getSlotEntry(p,p.currentWeekMonday,d,slot.id);
           const renderCell=c=>renderCourse(c)+(opts.item!==false&&c?renderLessonItems(p,d,c,true):'');
           if(p.type==='multi'&&entry.isSplit)html+=`<td><div class="print-split-wrap">${p.grades.map(g=>`<div class="print-split-half">${renderCell(entry.sub[String(g)])}</div>`).join('')}</div></td>`;
@@ -1863,41 +1897,33 @@
     });
     document.addEventListener('keydown', e => {
       if(e.isComposing)return;
-      if(!document.getElementById('confirm-modal').classList.contains('hidden')){
-        if(e.key==='Enter'){e.preventDefault();resolveConfirm('save');}
-        if(e.key==='Escape'){e.preventDefault();resolveConfirm('cancel');}return;
-      }
-      const editing=e.target.isContentEditable || e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="spinbutton"]');
+      if(!document.getElementById('confirm-modal').classList.contains('hidden')){if(e.key==='Enter'){e.preventDefault();resolveConfirm('save');}if(e.key==='Escape'){e.preventDefault();resolveConfirm('cancel');}return;}
+      const editing=e.target.isContentEditable||e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="spinbutton"]');
       const modalOpen=anyWorkspaceModalOpen();
-      if(modalOpen&&templateDraft&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();document.activeElement?.blur();savePrintTemplate();return;}
+      if(modalOpen&&templateDraft&&bindingPressed(e,'saveTemplate')){e.preventDefault();document.activeElement?.blur();savePrintTemplate();return;}
       if(modalOpen&&templateDraft&&!editing){
-        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoPrintDesign(e.shiftKey);return;}
-        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();undoPrintDesign(true);return;}
-        if(e.key==='Escape'){e.preventDefault();if(selectedDesignImage){selectedDesignImage=null;renderDesignControls();refreshPrintPreview();}else closeTemplateEditor();return;}
+        if(bindingPressed(e,'undo')){e.preventDefault();undoPrintDesign();return;}if(bindingPressed(e,'redo')){e.preventDefault();undoPrintDesign(true);return;}
+        if(bindingPressed(e,'clearSelection')){e.preventDefault();if(selectedDesignImage){selectedDesignImage=null;renderDesignControls();refreshPrintPreview();}else closeTemplateEditor();return;}
       }
-      if(modalOpen){if(e.key==='Escape'&&!editing){if(!document.getElementById('cell-modal').classList.contains('hidden'))requestCloseCellModal();else if(!document.getElementById('list-edit-modal').classList.contains('hidden'))closeListEditor();}return;}
+      if(modalOpen){if(bindingPressed(e,'clearSelection')&&!editing){if(!document.getElementById('cell-modal').classList.contains('hidden'))requestCloseCellModal();else if(!document.getElementById('list-edit-modal').classList.contains('hidden'))closeListEditor();}return;}
       if(editing)return;
-      const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
-      if(e.key==='Escape'){e.preventDefault();clearCellSelection();return;}
-      if(!mod&&!e.altKey&&!e.shiftKey&&!selectedCell&&!dragPayload&&activeTab==='editor'){
-        if(['a','arrowleft','d','arrowright'].includes(key)){e.preventDefault();if(!e.repeat)shiftWeek(['a','arrowleft'].includes(key)?-1:1);return;}
+      if(bindingPressed(e,'clearSelection')){e.preventDefault();clearCellSelection();return;}
+      if(bindingPressed(e,'undo')){e.preventDefault();undoAction();return;}if(bindingPressed(e,'redo')){e.preventDefault();redoAction();return;}
+      if(activeTab!=='editor')return;
+      for(const tab of ['subjects','routines','items'])if(bindingPressed(e,tab)){e.preventDefault();switchPaletteTab(tab);return;}
+      if(!selectedCell&&!dragPayload){if(bindingPressed(e,'previousWeek')){e.preventDefault();if(!e.repeat)shiftWeek(-1);return;}if(bindingPressed(e,'nextWeek')){e.preventDefault();if(!e.repeat)shiftWeek(1);return;}}
+      if(!selectedCell)return;
+      const p=getActiveProfile(),entry=getSlotEntry(p,p.currentWeekMonday,selectedCell.dateISO,selectedCell.slotId),isList=selectedCell.subKey==='list';
+      if(bindingPressed(e,'deleteBlock')){e.preventDefault();removeTimetableBlock(isList?{source:'list',dateISO:selectedCell.dateISO,slotId:selectedCell.slotId,name:selectedCell.listName}:{source:'cell',...selectedCell});return;}
+      if(bindingPressed(e,'copyBlock')||bindingPressed(e,'cutBlock')){
+        const cut=bindingPressed(e,'cutBlock'),data=isList?selectedCell.listName:(entry.isSplit?entry.sub[selectedCell.subKey]:entry.merged);if(isList?!data:!data?.subjectName)return;
+        e.preventDefault();clipboardCell=isList?{kind:slotKind(p,selectedCell.dateISO,selectedCell.slotId),name:data,wasCut:cut}:{kind:'subject',wasSplit:entry.isSplit,wasCut:cut,data:cloneData(data)};
+        if(cut)removeTimetableBlock(isList?{source:'list',dateISO:selectedCell.dateISO,slotId:selectedCell.slotId,name:data}:{source:'cell',...selectedCell});return;
       }
-      if(mod&&key==='z'&&!e.shiftKey){e.preventDefault();return undoAction();}
-      if(mod&&(key==='y'||key==='z'&&e.shiftKey)){e.preventDefault();return redoAction();}
-      if(!selectedCell||activeTab!=='editor')return;
-      const p=getActiveProfile();if(slotKind(p,selectedCell.dateISO,selectedCell.slotId)!=='subject')return;
-      const entry=getSlotEntry(p,p.currentWeekMonday,selectedCell.dateISO,selectedCell.slotId);
-      if(e.key==='Delete'||e.key==='Backspace'){
-        e.preventDefault();removeTimetableBlock({source:'cell',...selectedCell});return;
-      }
-      if(mod&&(key==='c'||key==='x')){
-        const data=entry.isSplit?entry.sub[selectedCell.subKey]:entry.merged;if(!data?.subjectName)return;
-        e.preventDefault();clipboardCell={wasSplit:entry.isSplit,wasCut:key==='x',data:JSON.parse(JSON.stringify(data))};
-        if(key==='x'){pushHistory();if(entry.isSplit)delete entry.sub[selectedCell.subKey];else entry.merged={};saveStateToStorage();renderEditorView();renderPalette();}return;
-      }
-      if(mod&&key==='v'&&clipboardCell){
-        e.preventDefault();pushHistory();if(p.type==='multi'&&e.shiftKey)entry.isSplit=!entry.isSplit;
-        if(entry.isSplit)entry.sub[selectedCell.subKey==='merged'?String(p.grades[0]):selectedCell.subKey]=JSON.parse(JSON.stringify(clipboardCell.data));else entry.merged=JSON.parse(JSON.stringify(clipboardCell.data));
+      if(bindingPressed(e,'pasteBlock')&&clipboardCell){
+        if(clipboardCell.kind!==slotKind(p,selectedCell.dateISO,selectedCell.slotId))return;e.preventDefault();
+        if(isList){const list=getList(p,selectedCell.dateISO,selectedCell.slotId);if(list.includes(clipboardCell.name))return;pushHistory();list.push(clipboardCell.name);}
+        else{pushHistory();if(p.type==='multi'&&modifierHeld(e,'shapeModifier'))changeEntryShape(entry,!entry.isSplit,clipboardCell.data,p.grades);if(entry.isSplit)entry.sub[selectedCell.subKey==='merged'?String(p.grades[0]):selectedCell.subKey]=cloneData(clipboardCell.data);else entry.merged=cloneData(clipboardCell.data);}
         if(clipboardCell.wasCut)clipboardCell=null;saveStateToStorage();renderEditorView();renderPalette();
       }
     });
@@ -1914,7 +1940,7 @@
       const g=blockPointer;if(!g||e.pointerId!==g.pointer)return;g.clientY=e.clientY;
       if(!g.active){
         if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;
-        const fake={stopPropagation(){},preventDefault(){},ctrlKey:e.ctrlKey,metaKey:e.metaKey,dataTransfer:{setData(){}}};
+        const fake={stopPropagation(){},preventDefault(){},ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,dataTransfer:{setData(){}}};
         if(g.source.dataset.paletteKind)handlePaletteDragStart(fake,g.source.dataset.paletteName,g.source.dataset.paletteColor,g.source.dataset.paletteKind);
         else if(g.source.dataset.listIndex!==undefined){const cell=g.source.closest('[data-date]');handleListDragStart(fake,cell.dataset.date,cell.dataset.slot,Number(g.source.dataset.listIndex));}
         else handleCellDragStart(fake,g.source.dataset.date,g.source.dataset.slot,g.source.dataset.sub);
@@ -1925,10 +1951,10 @@
       e.preventDefault();g.ghost.style.left=e.clientX+12+'px';g.ghost.style.top=e.clientY+12+'px';
       const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       if(g.target&&g.target!==target)g.target.classList.remove('drag-over-cell','drag-over-shift');g.target=target;
-      const copy=e.ctrlKey||e.metaKey,outside=!hit?.closest('#timetable-table'),name=dragPayload.name||dragPayload.data.subjectName;
-      g.ghost.textContent=`${outside&&dragPayload.source!=='palette'&&!copy?'削除：':copy?'＋ コピー：':''}${name}${e.shiftKey&&dragPayload.kind==='subject'?'（結合 / 分割）':''}`;
-      g.ghost.classList.toggle('will-delete',outside&&dragPayload.source!=='palette'&&!copy);
-      if(target)handleCellDragOver({preventDefault(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,dataTransfer:{}});
+      const copy=modifierHeld(e,'copyModifier'),outside=!hit?.closest('#timetable-table'),name=dragPayload.name||dragPayload.data.subjectName;
+      g.ghost.textContent=`${outside&&interactionSettings().outsideDrop==='delete'&&dragPayload.source!=='palette'&&!copy?'削除：':copy?'＋ コピー：':''}${name}${modifierHeld(e,'shapeModifier')&&dragPayload.kind==='subject'?'（結合 / 分割）':''}`;
+      g.ghost.classList.toggle('will-delete',outside&&interactionSettings().outsideDrop==='delete'&&dragPayload.source!=='palette'&&!copy);
+      if(target)handleCellDragOver({preventDefault(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,dataTransfer:{}});
     }
 
     function endBlockPointer(e,cancel=false) {
@@ -1937,8 +1963,8 @@
       if(!g.active)return;e.preventDefault();g.ghost?.remove();suppressBlockClick=true;
       const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       g.target?.classList.remove('drag-over-cell','drag-over-shift');
-      if(!cancel&&target)handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,clientX:e.clientX,clientY:e.clientY},target.dataset.date,target.dataset.slot,target.dataset.sub);
-      else{const payload=dragPayload;dragPayload=null;if(!cancel&&!hit?.closest('#timetable-table')&&!e.ctrlKey&&!e.metaKey)removeTimetableBlock(payload);}
+      if(!cancel&&target)handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,clientX:e.clientX,clientY:e.clientY},target.dataset.date,target.dataset.slot,target.dataset.sub);
+      else{const payload=dragPayload;dragPayload=null;if(!cancel&&!hit?.closest('#timetable-table')&&interactionSettings().outsideDrop==='delete'&&!modifierHeld(e,'copyModifier'))removeTimetableBlock(payload);}
       setTimeout(()=>{suppressBlockClick=false;},0);
     }
 
@@ -1950,7 +1976,7 @@
 
     function slotKind(profile, date, slotId) {
       const day = parseISO(date).getDay();
-      if ((state.holidays && state.holidays[date]) || day === 0 || day === 6) return null;
+      if (dayOffLabel(profile,date)) return null;
       if (slotId === 'items') return 'item';
       const week = ensureWeekData(profile, profile.currentWeekMonday);
       const slot = (SCHEDULE_PATTERNS[week.patterns[date] || 'normal6'] || SCHEDULE_PATTERNS.normal6).slots.find(s => s.id === slotId);
@@ -1994,7 +2020,7 @@
     function renderLessonItems(profile, date, cell, printable = false) {
       if ((profile.itemDisplay || 'both') === 'daily' || !cell.subjectName) return '';
       const names = [...new Set([...splitItemNames(cell.item),...getList(profile,date,'items')])];
-      return names.length ? `<div class="lesson-items" style="font-size:10px;color:${printable ? '#000' : '#0071E3'}">持：${escapeHtml(names.join('、'))}</div>` : '';
+      return names.length ? `<div class="lesson-items" style="font-size:11px;color:${printable ? '#000' : '#0071E3'}">持：${escapeHtml(names.join('、'))}</div>` : '';
     }
 
 
@@ -2008,9 +2034,9 @@
     function renderListCell(profile, date, slot, entry) {
       const names = getList(profile,date,slot.id);
       const kind = slot.id === 'items' ? 'item' : 'routine';
-      const chips = names.map((name,i) => `<span class="list-chip" data-list-index="${i}" draggable="true" ondragstart="handleListDragStart(event,'${date}','${slot.id}',${i})"><span>${escapeHtml(name)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();removeListItem('${date}','${slot.id}',${i})">×</button></span>`).join('');
+      const chips = names.map((name,i) => `<span class="list-chip" data-list-index="${i}" onclick="selectListBlock(event,'${date}','${slot.id}',${i})" draggable="true" ondragstart="handleListDragStart(event,'${date}','${slot.id}',${i})"><span>${escapeHtml(name)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();removeListItem('${date}','${slot.id}',${i})">×</button></span>`).join('');
       const summary = kind === 'item' && (profile.itemDisplay || 'both') !== 'lesson' ? dailyItemSummary(profile,date).filter(i=>!names.includes(i.name)).map(i=>`<span class="derived-item">${escapeHtml(i.label)}</span>`).join('') : '';
-      return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell"><div class="list-chips">${chips}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind === 'item' ? '持ち物' : '日課'}</button></td>`;
+      return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" onclick="selectListTarget(event,'${date}','${slot.id}')" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell"><div class="list-chips">${chips}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind === 'item' ? '持ち物' : '日課'}</button></td>`;
     }
 
 
@@ -2043,7 +2069,7 @@
 
     function dismissalControls(date,value) {
       const [hour,minute]=/^\d{2}:\d{2}$/.test(value)?value.split(':').map(Number):[15,40];
-      const dial=(part,n,max)=>`<div class="time-dial" role="spinbutton" tabindex="0" aria-label="${displayDate(date)} 下校時刻 ${part==='hour'?'時':'分'}" aria-valuemin="0" aria-valuemax="${max-1}" aria-valuenow="${n}" data-date="${date}" data-part="${part}" onkeydown="timeDialKey(event)"><button type="button" tabindex="-1" aria-label="${part==='hour'?'時':'分'}を増やす" onclick="stepTimeDial(this.parentElement,1)">▴</button><span class="dial-neighbor" data-previous>${String((n+max-1)%max).padStart(2,'0')}</span><span class="dial-value">${String(n).padStart(2,'0')}</span><span class="dial-neighbor" data-next>${String((n+1)%max).padStart(2,'0')}</span><button type="button" tabindex="-1" aria-label="${part==='hour'?'時':'分'}を減らす" onclick="stepTimeDial(this.parentElement,-1)">▾</button></div>`;
+      const dial=(part,n,max)=>`<div class="time-dial" role="spinbutton" tabindex="0" aria-label="${displayDate(date)} 下校時刻 ${part==='hour'?'時':'分'}" aria-valuemin="0" aria-valuemax="${max-1}" aria-valuenow="${n}" data-date="${date}" data-part="${part}" onkeydown="timeDialKey(event)"><button type="button" tabindex="-1" aria-label="${part==='hour'?'時':'分'}を上方向へ変更" onclick="stepTimeDial(this.parentElement,dialInputStep(1))">⌃</button><span class="dial-value">${String(n).padStart(2,'0')}</span><button type="button" tabindex="-1" aria-label="${part==='hour'?'時':'分'}を下方向へ変更" onclick="stepTimeDial(this.parentElement,dialInputStep(-1))">⌄</button></div>`;
       return `<div class="dismissal-time">${dial('hour',hour,24)}<span class="dial-colon">:</span>${dial('minute',minute,60)}</div>`;
     }
 
@@ -2096,20 +2122,14 @@
     }
 
     function fitPrintPage(sheet) {
-      const body=sheet.querySelector('.print-body'),content=sheet.querySelector('.print-content');
-      if(!body||!body.clientWidth||!body.clientHeight)return {ok:false,scale:0,minFont:0};
-      content.style.transform='none';content.style.width=body.clientWidth+'px';
-      const rows=[...content.querySelectorAll('[data-print-class]')];
-      rows.forEach(row=>row.style.height='');
-      const height=Math.max(42,...rows.map(row=>row.offsetHeight));
-      rows.forEach(row=>row.style.height=Math.ceil(height)+'px');
+      const body=sheet.querySelector('.print-body'),content=sheet.querySelector('.print-content');if(!body||!body.clientWidth||!body.clientHeight)return {ok:false,scale:0,minFont:0};
+      content.style.transform='none';content.style.left='0';content.style.width=body.clientWidth+'px';
+      const rows=[...content.querySelectorAll('[data-print-class]')];rows.forEach(row=>row.style.height='');const height=Math.max(42,...rows.map(row=>row.offsetHeight));rows.forEach(row=>row.style.height=Math.ceil(height)+'px');
       const scale=Math.min(1,(body.clientHeight-2)/content.scrollHeight,(body.clientWidth-2)/content.scrollWidth);
-      content.style.transform=`scale(${scale})`;
+      content.style.transform=`scale(${scale})`;content.style.left=Math.max(0,(body.clientWidth-content.scrollWidth*scale)/2)+'px';
       const textSizes=[...content.querySelectorAll('*')].filter(el=>[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(el=>parseFloat(getComputedStyle(el).fontSize));
-      const minFont=Math.min(getPrintDesign(getDesignProfile()).fontSize,...textSizes)*scale;
-      const ok=Number.isFinite(scale)&&scale>0&&minFont>=7;
-      sheet.dataset.fitOk=String(ok);sheet.dataset.printScale=String(scale);
-      return {ok,scale,minFont};
+      const minFont=Math.min(getPrintDesign(getDesignProfile()).fontSize,...textSizes)*scale,ok=Number.isFinite(scale)&&scale>0&&minFont>=8.5;
+      sheet.dataset.fitOk=String(ok);sheet.dataset.printScale=String(scale);return {ok,scale,minFont};
     }
 
     function refreshPrintPreview() {
@@ -2267,10 +2287,9 @@
     }
 
     function designImageKey(e,id) {
-      const directions={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]};
-      selectedDesignImage=id;
-      if(directions[e.key]){e.preventDefault();e.stopPropagation();const [key,delta]=directions[e.key],image=getPrintDesign(getDesignProfile()).images.find(i=>i.id===id);updateDesignImage(key,image[key]+delta*(e.shiftKey?5:1));document.querySelector(`#template-page [data-image-id="${id}"]`)?.focus();}
-      if(e.key==='Delete'){e.preventDefault();e.stopPropagation();removeDesignImage();}
+      selectedDesignImage=id;const actions={imageLeft:['x',-1],imageRight:['x',1],imageUp:['y',-1],imageDown:['y',1]};
+      for(const [action,[key,delta]] of Object.entries(actions))if(bindingPressed(e,action,true)){e.preventDefault();e.stopPropagation();const image=getPrintDesign(getDesignProfile()).images.find(i=>i.id===id);updateDesignImage(key,image[key]+delta*(e.shiftKey?5:1));document.querySelector(`#template-page [data-image-id="${id}"]`)?.focus();return;}
+      if(bindingPressed(e,'deleteBlock')){e.preventDefault();e.stopPropagation();removeDesignImage();}
     }
 
     function undoPrintDesign(redo=false) {
@@ -2319,46 +2338,44 @@
 
     function timetableContextMenu(e) {
       if(activeTab!=='editor'||anyWorkspaceModalOpen()||e.target.closest('input,textarea,select,[contenteditable]'))return;
-      const cell=e.target.closest('[data-date][data-slot][data-sub]');
-      if(!cell){if(e.target.closest('#view-editor,main')){e.preventDefault();clearCellSelection();}return;}
-      e.preventDefault();const p=getActiveProfile(),{date:dateISO,slot:slotId,sub:subKey}=cell.dataset;
-      const chip=e.target.closest('.list-chip');
-      if(chip){removeTimetableBlock({source:'list',dateISO,slotId,name:getList(p,dateISO,slotId)[Number(chip.dataset.listIndex)]});return;}
-      if(subKey==='list'){clearCellSelection();return;}
+      const prefs=interactionSettings(),cell=e.target.closest('[data-date][data-slot][data-sub]');
+      if(!cell){if(e.target.closest('#view-editor,main')&&prefs.rightEmpty==='clear'){e.preventDefault();clearCellSelection();}return;}
+      const p=getActiveProfile(),{date:dateISO,slot:slotId,sub:subKey}=cell.dataset,chip=e.target.closest('.list-chip');
       const entry=getSlotEntry(p,p.currentWeekMonday,dateISO,slotId),data=entry.isSplit?entry.sub[subKey]:entry.merged;
-      if(data?.subjectName)removeTimetableBlock({source:'cell',dateISO,slotId,subKey});else clearCellSelection();
+      if(chip||subKey!=='list'&&data?.subjectName){
+        if(prefs.rightOccupied==='none')return;e.preventDefault();
+        if(prefs.rightOccupied==='edit'){if(chip)openListEditor(dateISO,slotId);else openCellModal(dateISO,slotId,subKey);}
+        else if(prefs.rightOccupied==='select'){if(chip)selectListBlock(e,dateISO,slotId,Number(chip.dataset.listIndex));else selectCell(dateISO,slotId,subKey);}
+        else removeTimetableBlock(chip?{source:'list',dateISO,slotId,name:getList(p,dateISO,slotId)[Number(chip.dataset.listIndex)]}:{source:'cell',dateISO,slotId,subKey});
+      }else if(prefs.rightEmpty==='clear'){e.preventDefault();clearCellSelection();}
     }
 
     function anyWorkspaceModalOpen() {
-      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal','interaction-modal','week-layout-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
     }
 
     function stepTimeDial(dial,step) {
       const max=dial.dataset.part==='hour'?24:60,value=(Number(dial.getAttribute('aria-valuenow'))+step%max+max)%max;
-      setDismissalPart(dial.dataset.date,dial.dataset.part,String(value));
-      dial.setAttribute('aria-valuenow',String(value));dial.querySelector('.dial-value').textContent=String(value).padStart(2,'0');
-      dial.querySelector('[data-previous]').textContent=String((value+max-1)%max).padStart(2,'0');dial.querySelector('[data-next]').textContent=String((value+1)%max).padStart(2,'0');
+      setDismissalPart(dial.dataset.date,dial.dataset.part,String(value));dial.setAttribute('aria-valuenow',String(value));dial.querySelector('.dial-value').textContent=String(value).padStart(2,'0');
     }
 
     function timeDialKey(e) {
       const steps={ArrowUp:1,ArrowDown:-1,PageUp:5,PageDown:-5};
-      if(steps[e.key]!==undefined){e.preventDefault();e.stopPropagation();stepTimeDial(e.currentTarget,steps[e.key]);}
+      if(steps[e.key]!==undefined){e.preventDefault();e.stopPropagation();stepTimeDial(e.currentTarget,dialInputStep(steps[e.key]));}
       else if(e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();stepTimeDial(e.currentTarget,(e.key==='Home'?0:Number(e.currentTarget.getAttribute('aria-valuemax')))-Number(e.currentTarget.getAttribute('aria-valuenow')));}
     }
 
     function timeDialWheel(e) {
-      const dial=e.target.closest('.time-dial');if(!dial||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-      e.preventDefault();e.stopPropagation();
+      const dial=e.target.closest('.time-dial');if(!dial||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();e.stopPropagation();
       const now=Date.now(),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);
-      if(Math.abs(delta)>=60||e.deltaMode!==0){if(delta)stepTimeDial(dial,delta<0?1:-1);dial.dataset.wheelAt=now;dial.dataset.wheelDelta=0;return;}
-      const accumulated=(now-Number(dial.dataset.wheelAt||0)>250?0:Number(dial.dataset.wheelDelta||0))+delta;
-      dial.dataset.wheelAt=now;dial.dataset.wheelDelta=accumulated;
-      if(Math.abs(accumulated)>=25){const steps=Math.min(5,Math.floor(Math.abs(accumulated)/25));stepTimeDial(dial,accumulated<0?steps:-steps);dial.dataset.wheelDelta=accumulated%25;}
+      if(Math.abs(delta)>=60||e.deltaMode!==0){if(delta)stepTimeDial(dial,dialInputStep(delta<0?1:-1));dial.dataset.wheelAt=now;dial.dataset.wheelDelta=0;return;}
+      const accumulated=(now-Number(dial.dataset.wheelAt||0)>250?0:Number(dial.dataset.wheelDelta||0))+delta;dial.dataset.wheelAt=now;dial.dataset.wheelDelta=accumulated;
+      if(Math.abs(accumulated)>=25){const steps=Math.min(5,Math.floor(Math.abs(accumulated)/25));stepTimeDial(dial,dialInputStep(accumulated<0?steps:-steps));dial.dataset.wheelDelta=accumulated%25;}
     }
 
     function workspaceFocusTrap(e) {
       if(e.key!=='Tab')return;
-      const modal=['template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
+      const modal=['interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
       const focusable=[...modal.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.matches(':disabled')&&el.tabIndex>=0&&el.getClientRects().length);
       if(!focusable.length)return;
       const first=focusable[0],last=focusable.at(-1),active=document.activeElement;
@@ -2449,6 +2466,175 @@
 
     function templateCanvasPointer(e) {
       if(e.target.closest('.design-image'))return;selectedDesignImage=null;document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));renderDesignControls();
+    }
+
+    function bindingActions() {
+      return [
+        {id:'previousWeek',label:'前の週',scope:'main',keys:['a','arrowleft']},{id:'nextWeek',label:'次の週',scope:'main',keys:['d','arrowright']},
+        {id:'subjects',label:'授業の一覧',scope:'main',keys:['z']},{id:'routines',label:'日課の一覧',scope:'main',keys:['x']},{id:'items',label:'持ち物の一覧',scope:'main',keys:['c']},
+        {id:'deleteBlock',label:'選択ブロックの削除',scope:'all',keys:['delete','backspace']},{id:'clearSelection',label:'選択解除',scope:'all',keys:['escape']},
+        {id:'undo',label:'元に戻す',scope:'all',keys:['mod+z']},{id:'redo',label:'やり直す',scope:'all',keys:['mod+y','mod+shift+z']},
+        {id:'copyBlock',label:'ブロックをコピー',scope:'main',keys:['mod+c']},{id:'cutBlock',label:'ブロックを切り取り',scope:'main',keys:['mod+x']},{id:'pasteBlock',label:'ブロックを貼り付け',scope:'main',keys:['mod+v']},
+        {id:'saveTemplate',label:'テンプレートを保存',scope:'template',keys:['mod+s']},
+        {id:'imageLeft',label:'画像を左へ',scope:'template',keys:['arrowleft']},{id:'imageRight',label:'画像を右へ',scope:'template',keys:['arrowright']},{id:'imageUp',label:'画像を上へ',scope:'template',keys:['arrowup']},{id:'imageDown',label:'画像を下へ',scope:'template',keys:['arrowdown']}
+      ];
+    }
+
+    function defaultInteractionSettings() {
+      return {bindings:Object.fromEntries(bindingActions().map(a=>[a.id,[...a.keys]])),copyModifier:'mod',shapeModifier:'shift',rightOccupied:'delete',rightEmpty:'clear',outsideDrop:'delete',dialDirection:'up-decrease'};
+    }
+
+    function interactionSettings(profile=getActiveProfile()) {
+      const defaults=defaultInteractionSettings(),saved=profile.interactionSettings||{};
+      return {...defaults,...saved,bindings:{...defaults.bindings,...saved.bindings}};
+    }
+
+    function eventChord(e,ignoreShift=false) {
+      const key=String(e.key||'').toLowerCase();if(['control','meta','alt','shift'].includes(key))return '';
+      return [e.ctrlKey||e.metaKey?'mod':'',e.altKey?'alt':'',e.shiftKey&&!ignoreShift?'shift':'',key===' '?'space':key].filter(Boolean).join('+');
+    }
+
+    function bindingPressed(e,action,allowShift=false) {
+      const keys=interactionSettings().bindings[action]||[],chord=eventChord(e);
+      return keys.includes(chord)||(allowShift&&e.shiftKey&&keys.includes(eventChord(e,true)));
+    }
+
+    function modifierHeld(e,action) {
+      const name=interactionSettings()[action];return name==='mod'?!!(e.ctrlKey||e.metaKey):name==='ctrl'?!!e.ctrlKey:name==='meta'?!!e.metaKey:name==='shift'?!!e.shiftKey:name==='alt'?!!e.altKey:false;
+    }
+
+    function displayBinding(chord) {
+      if(!chord)return '未割り当て';
+      const names={mod:'Ctrl/⌘',alt:'Alt',shift:'Shift',arrowleft:'←',arrowright:'→',arrowup:'↑',arrowdown:'↓',escape:'Esc',delete:'Delete',backspace:'Backspace',space:'Space'};
+      return chord.split('+').map(s=>names[s]||(s.length===1?s.toUpperCase():s)).join(' + ');
+    }
+
+    function bindingHint(action) {
+      return (interactionSettings().bindings[action]||[]).filter(Boolean).map(displayBinding).join(' / ')||'未割り当て';
+    }
+
+    function openInteractionSettings() {
+      interactionDraft=cloneData(interactionSettings());
+      const modal=document.getElementById('interaction-modal');modal.classList.remove('hidden');modal.classList.add('flex');renderInteractionSettings();
+    }
+
+    function closeInteractionSettings() {
+      document.getElementById('interaction-modal').classList.add('hidden');document.getElementById('interaction-modal').classList.remove('flex');interactionDraft=null;
+    }
+
+    function renderInteractionSettings() {
+      if(!interactionDraft)return;
+      document.getElementById('interaction-owner').textContent=`${getActiveProfile().teacher}先生の操作設定`;
+      document.getElementById('binding-table-body').innerHTML=bindingActions().map(a=>`<tr><th>${a.label}<small>${a.scope==='template'?'テンプレート':a.scope==='main'?'時間割':'共通'}</small></th>${[0,1].map(i=>`<td><div class="binding-field"><input id="binding-${a.id}-${i}" readonly aria-label="${a.label} 割り当て${i+1}" value="${escapeHtml((interactionDraft.bindings[a.id]||[])[i]?displayBinding(interactionDraft.bindings[a.id][i]):'')}" placeholder="選択してキーを押す" onkeydown="captureBinding(event,'${a.id}',${i})"><button type="button" aria-label="${a.label} 割り当て${i+1}を消す" onclick="clearBinding('${a.id}',${i})">×</button></div></td>`).join('')}</tr>`).join('');
+      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection'])document.getElementById('operation-'+key).value=interactionDraft[key];
+      document.getElementById('binding-error').textContent='';
+    }
+
+    function captureBinding(e,action,index) {
+      e.preventDefault();e.stopImmediatePropagation();if(e.isComposing)return;
+      const chord=eventChord(e);if(!chord)return;
+      interactionDraft.bindings[action]||=[];interactionDraft.bindings[action][index]=chord;e.currentTarget.value=displayBinding(chord);
+      document.getElementById('binding-error').textContent='保存すると反映されます。';
+    }
+
+    function clearBinding(action,index) {
+      interactionDraft.bindings[action]||=[];interactionDraft.bindings[action][index]='';document.getElementById(`binding-${action}-${index}`).value='';
+    }
+
+    function validateInteractionSettings(settings) {
+      const used=[];
+      for(const action of bindingActions())for(const chord of (settings.bindings[action.id]||[]).filter(Boolean)){
+        const conflict=used.find(row=>row.chord===chord&&(row.scope===action.scope||row.scope==='all'||action.scope==='all'));
+        if(conflict)return `${displayBinding(chord)} が「${conflict.label}」と「${action.label}」で重複しています。`;
+        used.push({...action,chord});
+      }
+      const a=settings.copyModifier,b=settings.shapeModifier;
+      if(a!=='none'&&b!=='none'&&(a===b||a==='mod'&&['ctrl','meta'].includes(b)||b==='mod'&&['ctrl','meta'].includes(a)))return '複製と結合・分割の修飾キーは別のものを選んでください。';
+      return '';
+    }
+
+    function saveInteractionSettings() {
+      if(!interactionDraft)return;
+      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection'])interactionDraft[key]=document.getElementById('operation-'+key).value;
+      const error=validateInteractionSettings(interactionDraft);if(error){document.getElementById('binding-error').textContent=error;return;}
+      pushHistory();getActiveProfile().interactionSettings=cloneData(interactionDraft);saveStateToStorage();closeInteractionSettings();renderAll();showToast('この先生の操作設定を保存しました');
+    }
+
+    function resetInteractionSettings() {
+      interactionDraft=defaultInteractionSettings();renderInteractionSettings();
+    }
+
+    function normalizeEmptyEntry(profile,entry) {
+      const cells=entry.isSplit?Object.values(entry.sub||{}):[entry.merged||{}];
+      if(cells.some(c=>c&&['subjectName','topic','item','note'].some(key=>String(c[key]||'').trim())))return entry;
+      if(!entry.isSplit&&Object.values(entry.sub||{}).some(c=>c?.subjectName))entry.inactiveSub=cloneData(entry.sub);
+      entry.merged={};entry.sub={};delete entry.splitBackup;delete entry.mergeSnapshot;
+      resetEntryToDefaultSplit(profile,entry);return entry;
+    }
+
+    function weekLayouts(profile) {
+      return [{id:'mon-fri',name:'月〜金',days:[0,1,2,3,4]},{id:'sun-sat',name:'日〜土',days:[-1,0,1,2,3,4,5]},{id:'mon-sat',name:'月〜土',days:[0,1,2,3,4,5]},{id:'mon-sun',name:'月〜日',days:[0,1,2,3,4,5,6]},...(profile.customWeekLayouts||[])];
+    }
+
+    function activeWeekLayout(profile) {
+      return weekLayouts(profile).find(layout=>layout.id===profile.weekdayLayout)||weekLayouts(profile)[0];
+    }
+
+    function dayOffLabel(profile,date) {
+      const day=parseISO(date).getDay();return state.holidays?.[date]||(!activeWeekLayout(profile).weekendClasses&&(day===0||day===6)?(day===0?'日曜日':'土曜日'):'');
+    }
+
+    function validateWeekLayout(name,days) {
+      if(!String(name).trim())return 'パターン名を入力してください。';
+      if(!Array.isArray(days)||days.length<1||days.length>7||days.some(day=>!Number.isInteger(day)||day< -1||day>6)||new Set(days.map(day=>day===-1?6:day)).size!==days.length)return '曜日を1つ以上、重複なしで選んでください。';
+      return '';
+    }
+
+    function openWeekLayoutEditor(id='') {
+      const p=getActiveProfile(),layout=(p.customWeekLayouts||[]).find(row=>row.id===id);
+      const modal=document.getElementById('week-layout-modal');modal.dataset.editId=layout?.id||'';
+      document.getElementById('layout-name').value=layout?.name||'';
+      document.querySelectorAll('[data-layout-day]').forEach(input=>{input.checked=layout?layout.days.some(day=>(day===-1?6:day)===Number(input.dataset.layoutDay)):Number(input.dataset.layoutDay)<5;});
+      document.getElementById('layout-start').value=layout?.days[0]===-1?'sunday':'monday';document.getElementById('layout-weekend-classes').checked=!!layout?.weekendClasses;
+      document.getElementById('layout-error').textContent='';renderCustomWeekLayouts();modal.classList.remove('hidden');modal.classList.add('flex');
+    }
+
+    function renderCustomWeekLayouts() {
+      document.getElementById('custom-layout-list').innerHTML=(getActiveProfile().customWeekLayouts||[]).map(row=>`<div class="custom-layout-row"><strong>${escapeHtml(row.name)}</strong><span>${row.days.map(day=>['月','火','水','木','金','土','日'][day===-1?6:day]).join('・')}${row.weekendClasses?'（土日も授業欄）':''}</span><button onclick="applyCustomWeekLayout('${row.id}')">適用</button><button onclick="openWeekLayoutEditor('${row.id}')">編集</button><button onclick="deleteCustomWeekLayout('${row.id}')">削除</button></div>`).join('')||'<p class="text-sm text-gray-500">保存したパターンはここに並びます。</p>';
+    }
+
+    function saveCustomWeekLayout() {
+      const p=getActiveProfile(),name=document.getElementById('layout-name').value.trim().slice(0,40);
+      let days=[...document.querySelectorAll('[data-layout-day]')].filter(input=>input.checked).map(input=>Number(input.dataset.layoutDay));
+      if(document.getElementById('layout-start').value==='sunday'&&days.includes(6))days=[-1,...days.filter(day=>day!==6)];
+      const error=validateWeekLayout(name,days);if(error){document.getElementById('layout-error').textContent=error;return;}
+      const id=document.getElementById('week-layout-modal').dataset.editId||'days-'+crypto.randomUUID(),record={id,name,days,weekendClasses:document.getElementById('layout-weekend-classes').checked};
+      pushHistory();p.customWeekLayouts||=[];const index=p.customWeekLayouts.findIndex(row=>row.id===id);if(index<0)p.customWeekLayouts.push(record);else p.customWeekLayouts[index]=record;
+      p.weekdayLayout=id;saveStateToStorage();closeWeekLayoutEditor();clearCellSelection();renderEditorView();
+    }
+
+    function closeWeekLayoutEditor() {
+      document.getElementById('week-layout-modal').classList.add('hidden');document.getElementById('week-layout-modal').classList.remove('flex');
+    }
+
+    function applyCustomWeekLayout(id) {
+      setWeekdayLayout(id);closeWeekLayoutEditor();
+    }
+
+    function deleteCustomWeekLayout(id) {
+      const p=getActiveProfile();pushHistory();p.customWeekLayouts=(p.customWeekLayouts||[]).filter(row=>row.id!==id);if(p.weekdayLayout===id)p.weekdayLayout='mon-fri';saveStateToStorage();renderCustomWeekLayouts();renderEditorView();
+    }
+
+    function dialInputStep(amount) {
+      return interactionSettings().dialDirection==='up-decrease'?-amount:amount;
+    }
+
+    function selectListBlock(e,date,slot,index) {
+      e.stopPropagation();selectedCell={dateISO:date,slotId:slot,subKey:'list',listName:getList(getActiveProfile(),date,slot)[index]};renderEditorView();
+    }
+
+    function selectListTarget(e,date,slot) {
+      if(e.target.closest('button,.list-chip'))return;selectedCell={dateISO:date,slotId:slot,subKey:'list',listName:null};renderEditorView();
     }
 
     function escapeHtml(str) {

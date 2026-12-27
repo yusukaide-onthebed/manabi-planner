@@ -123,12 +123,12 @@ test('ダイヤルは上下キーと高解像度ホイールに対応し、値�
   reset();const attributes=new Map([['aria-valuenow','59'],['aria-valuemax','59']]),nodes=new Map();
   const dial={dataset:{date:'2026-12-21',part:'minute'},getAttribute:k=>attributes.get(k),setAttribute:(k,v)=>attributes.set(k,v),querySelector:k=>{if(!nodes.has(k))nodes.set(k,{textContent:''});return nodes.get(k);}};
   context.fixtureDial=dial;
-  context.timeDialKey({key:'ArrowUp',currentTarget:dial,preventDefault(){},stopPropagation(){}});assert.equal(attributes.get('aria-valuenow'),'0');
+  context.timeDialKey({key:'ArrowUp',currentTarget:dial,preventDefault(){},stopPropagation(){}});assert.equal(attributes.get('aria-valuenow'),'58');
   context.timeDialKey({key:'ArrowDown',currentTarget:dial,preventDefault(){},stopPropagation(){}});assert.equal(attributes.get('aria-valuenow'),'59');
   const wheel={target:{closest:()=>dial},deltaX:0,deltaY:-1,deltaMode:0,preventDefault(){},stopPropagation(){}};
   for(let i=0;i<25;i++)context.timeDialWheel(wheel);
-  assert.equal(attributes.get('aria-valuenow'),'0');
-  assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),'15:00');
+  assert.equal(attributes.get('aria-valuenow'),'58');
+  assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),'15:58');
 });
 test('週ショートカットは未選択・未編集・モーダルなしの場合のみ', () => {
   const press = (key,{editing=false,mod=false}={}) => listeners.get('keydown').forEach(listener=>listener({key,isComposing:false,ctrlKey:mod,preventDefault(){},target:{closest:()=>editing?{}:null}}));
@@ -177,4 +177,66 @@ test('既存の上下画像デザインを位置を保って全面座標へ移�
   assert.equal(run(`getPrintDesign(getActiveProfile()).images[1].y`),185);
   run(`getPrintDesign(getActiveProfile());`);assert.equal(run(`getPrintDesign(getActiveProfile()).images[0].x`),18);
 });
-console.log('時間割の回帰検証が完了しました。');
+
+
+test('移動後の空の合同枠は複式の既定形態へ戻り、非表示データは復活しない',()=>{
+ reset();run(`const p=getActiveProfile();const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-23','p3');e.sub={'3':{subjectName:'旧データ'}};`);
+ start('2026-12-23','p3','merged');drop('2026-12-21','p2');
+ assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-23','p3').isSplit`),true);
+ assert.equal(run(`Object.keys(getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-23','p3').sub).length`),0);
+ assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-23','p3').inactiveSub['3'].subjectName`),'旧データ');
+ run(`state=loadState();`);assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-23','p3').isSplit`),true);
+});
+
+test('一覧キーと週移動は先生ごとの割り当てを使い、入力中や設定中は無効',()=>{
+ const press=(key,editing=false,ctrlKey=false)=>listeners.get('keydown').forEach(fn=>fn({key,ctrlKey,preventDefault(){},target:{closest:()=>editing?{}:null}}));
+ reset();press('x');assert.equal(run('paletteTab'),'routines');press('c');assert.equal(run('paletteTab'),'items');press('z');assert.equal(run('paletteTab'),'subjects');press('x',true);assert.equal(run('paletteTab'),'subjects');
+ run(`getActiveProfile().interactionSettings=defaultInteractionSettings();getActiveProfile().interactionSettings.bindings.nextWeek=['g'];`);
+ press('d');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-21');press('g');assert.equal(run('getActiveProfile().currentWeekMonday'),'2026-12-28');
+ element('interaction-modal').classList.remove('hidden');press('x');assert.equal(run('paletteTab'),'subjects');element('interaction-modal').classList.add('hidden');
+ assert.equal(run(`interactionSettings(state.profiles[1]).bindings.nextWeek[0]`),'d');
+ assert.equal(run(`validateInteractionSettings(defaultInteractionSettings())`),'');
+ assert.match(run(`const prefs=defaultInteractionSettings();prefs.bindings.nextWeek=['a'];validateInteractionSettings(prefs);`),/重複/);
+});
+
+test('ダイヤル方向を反転保存でき、校時変更は手動時刻を解除しUndoで復元',()=>{
+ reset();assert.equal(run('dialInputStep(1)'),-1);run(`getActiveProfile().interactionSettings={dialDirection:'up-increase'};saveStateToStorage();state=loadState();`);assert.equal(run('dialInputStep(1)'),1);
+ run(`setDismissalPart('2026-12-21','hour','13');`);
+ run(`updateDayPattern('2026-12-21',Object.keys(SCHEDULE_PATTERNS).find(k=>k!=='normal6'));`);
+ assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),undefined);
+ run('undoAction()');assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),'13:40');
+});
+
+test('曜日パターンは日曜授業と先頭日曜に対応し祝日は優先する',()=>{
+ reset();run(`const p2=getActiveProfile();p2.customWeekLayouts=[{id:'custom',name:'月金日',days:[0,4,6],weekendClasses:true}];p2.weekdayLayout='custom';`);
+ assert.equal(run(`getVisibleDates(getActiveProfile(),'2026-12-21').join(',')`),'2026-12-21,2026-12-25,2026-12-27');
+ assert.equal(run(`slotKind(getActiveProfile(),'2026-12-27','p1')`),'subject');
+ run(`state.holidays['2026-12-27']='学校休日';`);assert.equal(run(`slotKind(getActiveProfile(),'2026-12-27','p1')`),null);
+ run(`getActiveProfile().customWeekLayouts[0].days=[-1,0,4];`);assert.equal(run(`getVisibleDates(getActiveProfile(),'2026-12-21')[0]`),'2026-12-20');
+ assert.notEqual(run(`validateWeekLayout('重複',[-1,6])`),'');assert.notEqual(run(`validateWeekLayout('',[0])`),'');
+});
+
+test('休日は塗りつぶしを標準とし、移行後の明示的な斜線設定は維持',()=>{
+ reset();assert.equal(run('getActiveProfile().holidayDisplayStyle'),'gray');run(`delete getActiveProfile().holidayStyleVersion;getActiveProfile().holidayDisplayStyle='hatch';saveStateToStorage();state=loadState();`);assert.equal(run('getActiveProfile().holidayDisplayStyle'),'gray');
+ run(`getActiveProfile().holidayDisplayStyle='hatch';saveStateToStorage();state=loadState();`);assert.equal(run('getActiveProfile().holidayDisplayStyle'),'hatch');
+});
+
+test('複製・結合の修飾キーと右クリック動作を変更できる',()=>{
+ reset();run(`getActiveProfile().interactionSettings={copyModifier:'alt',shapeModifier:'ctrl',rightOccupied:'select',rightEmpty:'none'};`);
+ start('2026-12-21','p1');drop('2026-12-21','p2','3','altKey:true,ctrlKey:true');
+ assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
+ assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').isSplit`),false);
+ const cell={dataset:{date:'2026-12-21',slot:'p1',sub:'3'}};context.fixtureCell=cell;
+ run(`timetableContextMenu({preventDefault(){},target:{closest(s){return s==='[data-date][data-slot][data-sub]'?fixtureCell:null;}}});`);
+ assert.equal(run('selectedCell.subKey'),'3');
+});
+
+test('印刷縮小後も左右の余白が等しく、日課を強制改行しない',()=>{
+ reset();run(`globalThis.getComputedStyle=()=>({fontSize:'13px'});`);
+ const content={style:{},scrollWidth:1000,scrollHeight:1000,querySelectorAll:()=>[]},body={clientWidth:1000,clientHeight:800};
+ context.fixtureSheet={dataset:{},querySelector:s=>s==='.print-body'?body:content};run('fitPrintPage(fixtureSheet)');
+ const scale=Number(context.fixtureSheet.dataset.printScale);assert.ok(Math.abs(Number.parseFloat(content.style.left)-(1000-1000*scale)/2)<0.01);
+ assert.ok(run(`buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21')).includes('routine-label')`));
+});
+
+console.log('時間割の回帰検証が完了しました（23グループ）。');
