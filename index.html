@@ -345,6 +345,12 @@
     .holiday-name-edit {display:block;margin:12px auto 0;font-size:11px;border:1px solid #ccd6d1;border-radius:20px;background:white;padding:4px 10px;} .calendar-holiday-name {font-size:11px;line-height:1.4;color:#b44343;margin:3px 0;}
     #haito-table {table-layout:auto;min-width:1100px;} #haito-table th,#haito-table td:first-child {white-space:nowrap;} #haito-table th {min-width:46px;} #haito-table th:nth-last-child(2){min-width:62px;}
     ruby {ruby-align:center;} rt {font-size:.55em;line-height:1;} .palette-block span.font-medium {font-size:inherit;} @media(max-width:600px){.config-grid{grid-template-columns:1fr;}}
+      .subject-edit-link {text-decoration:underline;text-decoration-color:#b9cbc2;text-underline-offset:3px;cursor:pointer;text-align:inherit;} .subject-edit-link:hover {color:#1e6d50;} .catalog-inactive{display:block;font-size:10px;color:#7c8780;}
+    .print-text-tools {font-size:11px;} #print-text-target {max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#567065;}
+    .design-editing [data-print-text] {cursor:text;} .design-editing [data-print-text]:hover {outline:1px dashed #7c9d90;} .design-editing .print-text-selected {outline:2px solid #0071e3;outline-offset:1px;background:#0071e308;}
+    .ruby-part-row {display:flex;align-items:center;gap:12px;padding:6px 8px;background:#f5f8f6;border-radius:8px;margin:5px 0;font-size:13px;} .ruby-part-row strong{min-width:70px;} .ruby-part-row input:not([type=checkbox]){border:1px solid #d4deda;border-radius:6px;padding:6px;min-width:0;flex:1;}
+    .ruby-plain-part {font-size:12px;color:#7a857f;white-space:pre-wrap;} #print-reading-preview {font-size:18px;}
+    @media print {.print-text-selected{outline:none !important;background:transparent !important;}}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -513,7 +519,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-haito-lock" onclick="toggleHaitoLock()" class="px-3 py-1.5 rounded-full border text-xs font-semibold"></button>
-          <button onclick="loadStandardHaitoPreset()" class="px-3 py-1.5 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">標準時数プリセット読込</button>
+          <button onclick="openSubjectEditor()" class="config-secondary">教科を編集</button><button onclick="loadStandardHaitoPreset()" class="px-3 py-1.5 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">標準時数プリセット読込</button>
         </div>
       </div>
       <div class="overflow-x-auto">
@@ -549,7 +555,7 @@
           <input id="setting-module-ratio" type="number" step="0.05" onchange="updateProfileSetting('moduleRatio', Number(this.value))" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white" />
         </label>
       </div>
-      <div class="flex flex-wrap items-center gap-3 text-sm"><label>学級の標準表記 <select id="settings-text-mode" class="config-input" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-secondary" onclick="openWordSettings()">部分ごとの表記・読み</button><button class="config-secondary" onclick="openBlockManager()">ブロック追加・一覧表示</button></div>
+      <div class="flex flex-wrap items-center gap-3 text-sm"><label>教科・配布用の標準表記 <select id="settings-text-mode" class="config-input" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-secondary" onclick="openWordSettings()">部分ごとの表記・読み</button><button class="config-secondary" onclick="openBlockManager()">ブロック追加・一覧表示</button></div>
       <div class="space-y-2">
         <div class="text-xs font-bold text-[#1E3932]">教科カラー設定（クリックで変更）</div>
         <div id="settings-subject-colors" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
@@ -571,7 +577,7 @@
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">単元・内容</span><input id="cell-topic-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">持ち物・メモ</span><input id="cell-item-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">教師用メモ（印刷時非表示）</span><textarea id="cell-note-input" rows="2" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"></textarea></label>
-      <details class="text-xs"><summary>部分ごとの表記・読み</summary><div class="space-y-2 pt-2"><label class="block">教科・活動名<select id="cell-mode-subjectName" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-subjectName" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">単元・内容<select id="cell-mode-topic" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-topic" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">持ち物<select id="cell-mode-item" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-item" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label></div></details><label class="text-xs flex gap-2"><input type="checkbox" id="cell-register-blocks">未登録の教科・持ち物を自分の一覧にも追加する</label>
+      <details class="text-xs"><summary>部分ごとの表記・読み</summary><div class="space-y-2 pt-2"><label class="block">教科・活動名<select id="cell-mode-subjectName" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-subjectName" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">単元・内容<select id="cell-mode-topic" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-topic" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">持ち物<select id="cell-mode-item" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-item" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label></div></details><label class="text-xs flex gap-2"><input type="checkbox" id="cell-register-blocks" checked>未登録の教科・持ち物を自分の一覧にも追加する</label>
       <div class="flex items-center justify-between pt-2">
         <button onclick="clearCellFromModal()" class="text-xs text-red-600 font-semibold">空にする（既定へ）</button>
         <div class="flex gap-2">
@@ -651,6 +657,7 @@
       </header>
       <div class="template-ribbon">
         <div class="ribbon-group"><label>用紙 <select id="design-orientation" onchange="updatePrintDesign('orientation',this.value)"><option value="landscape">A4 横</option><option value="portrait">A4 縦</option></select></label><select id="design-font" aria-label="文字の種類" onchange="updatePrintDesign('fontFamily',this.value)"><option value="gothic">ゴシック</option><option value="maru">丸ゴシック</option><option value="mincho">明朝</option></select><span class="direct-font-toolbar"><button type="button" aria-label="文字を小さく" onclick="stepPrintTextSize(-1)">−</button><input id="design-font-size" aria-label="文字サイズ" type="number" min="9" max="36" step="1" onchange="setPrintTextSize(this.value)"><button type="button" aria-label="文字を大きく" onclick="stepPrintTextSize(1)">＋</button><button id="print-cell-reset" onclick="updatePrintCellFont('')" title="選択枠の文字サイズを標準へ戻す" aria-label="選択枠の文字サイズをリセット">↺</button></span><span id="print-cell-label" class="direct-font-label">全体</span></div>
+        <div class="ribbon-group print-text-tools"><span id="print-text-target">文字をクリックして選択</span><select id="print-text-mode" aria-label="選択文字の表記" onchange="updateSelectedPrintTextMode(this.value)"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><button id="print-text-reading" onclick="openPrintReadingEditor()">読み・範囲</button><button id="print-text-reset" onclick="resetSelectedPrintText()" title="選択文字の表記を学級設定へ戻す">↺</button></div>
         <div class="ribbon-group"><label class="ribbon-upload">＋ 画像<input id="design-image-file" type="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange="addDesignImages(this.files)"></label><select id="design-image-list" aria-label="編集する画像" onchange="selectDesignImage(this.value)"></select></div>
         <fieldset id="design-image-properties" class="ribbon-group image-tools" disabled>
           <details class="ribbon-popover"><summary>位置・サイズ</summary><div class="ribbon-panel"><label>左 mm<input id="image-x" type="number" step="0.5" min="0" onchange="updateDesignImage('x',this.value)"></label><label>上 mm<input id="image-y" type="number" step="0.5" min="0" onchange="updateDesignImage('y',this.value)"></label><label>幅 mm<input id="image-width" type="number" step="0.5" min="2" onchange="updateDesignImage('width',this.value)"></label><label>高さ mm<input id="image-height" type="number" step="0.5" min="2" onchange="updateDesignImage('height',this.value)"></label><label>縦横比固定<input id="image-ratio" type="checkbox" onchange="updateDesignImage('lockRatio',this.checked)"></label></div></details>
@@ -703,7 +710,7 @@
   <div id="list-edit-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3">
       <h3 id="list-edit-title" class="font-bold"></h3>
-      <label class="block text-xs"><input type="checkbox" id="list-register-blocks"> 未登録の名前を自分の一覧にも追加する</label><textarea id="list-edit-input" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea>
+      <label class="block text-xs"><input type="checkbox" id="list-register-blocks" checked> 未登録の名前を自分の一覧にも追加する</label><textarea id="list-edit-input" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea>
       <p class="text-xs text-gray-500">1行に1つ入力。同じ名前は自動でまとめます。空欄で保存すると全て外します。</p>
       <div class="flex justify-end gap-3"><button onclick="closeListEditor()">キャンセル</button><button class="bg-[#1E3932] text-white rounded-full px-4 py-2" onclick="saveListEditor()">保存</button></div>
     </div>
@@ -726,8 +733,11 @@
 
   <!-- 3秒静止ツールチップ＆トースト -->
 <div id="day-name-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="day-name-heading" onclick="if(event.target===this)closeDayNameEditor()"><section class="bg-white rounded-2xl p-5 w-full max-w-md space-y-4"><h2 id="day-name-heading" class="font-bold">休日名</h2><label class="block text-sm">表示する名前<input id="day-name-value" maxlength="60" class="config-input w-full" placeholder="休日・振替休業日など"></label><p class="text-xs text-gray-500">この先生の、この日だけの名前です。空欄にすると元の名前へ戻ります。</p><div class="flex justify-end gap-3"><button onclick="closeDayNameEditor()">キャンセル</button><button class="config-primary" onclick="saveDayNameEditor()">保存</button></div></section></div>
-<div id="block-manager-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="block-manager-title" onclick="if(event.target===this)closeBlockManager()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="block-manager-title" class="font-bold">この先生のブロック・一覧表示</h2><button onclick="closeBlockManager()">閉じる</button></header><div class="config-grid"><label>種類<select id="block-kind" onchange="renderBlockChoices();newBlockForm()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select></label><label>編集するブロック<select id="block-existing" onchange="loadBlockForm()"></select></label></div><div class="config-grid" oninput="previewBlockForm()"><label>名前<input id="block-name" maxlength="80"></label><label>読み<input id="block-reading" placeholder="独自の名前はここで読みを指定"></label><label>表記<select id="block-text-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>ブロックの色<input id="block-color" type="color" value="#64748b"></label><label>背景<select id="block-fill"><option value="white">白</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select></label><label>指定する背景色<input id="block-background" type="color" value="#eef3f0"></label><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div><div id="block-preview" class="border rounded-xl p-3 flex items-center">プレビュー</div><p class="text-xs text-gray-500">既存ブロックの名前は集計に使うため固定です。新しい名称は「新しく追加」から作成してください。表示設定は先生ごとに保存します。</p><footer class="flex justify-between"><button class="config-secondary" onclick="newBlockForm()">＋ 新しく追加</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer></section></div>
+<div id="block-manager-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="block-manager-title" onclick="if(event.target===this)closeBlockManager()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="block-manager-title" class="font-bold">この先生のブロック・一覧表示</h2><button onclick="closeBlockManager()">閉じる</button></header><label class="text-xs flex items-center gap-2"><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();newBlockForm()"> 削除した項目も表示</label><div class="config-grid"><label>種類<select id="block-kind" onchange="renderBlockChoices();newBlockForm()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select></label><label>編集するブロック<select id="block-existing" onchange="loadBlockForm()"></select></label></div><div class="config-grid" oninput="previewBlockForm()"><label>名前<input id="block-name" maxlength="80"></label><label>読み<input id="block-reading" placeholder="独自の名前はここで読みを指定"></label><label>表記<select id="block-text-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>ブロックの色<input id="block-color" type="color" value="#64748b"></label><label>背景<select id="block-fill"><option value="white">白</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select></label><label>指定する背景色<input id="block-background" type="color" value="#eef3f0"></label><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div><div id="block-preview" class="border rounded-xl p-3 flex items-center">プレビュー</div><p class="text-xs text-gray-500">名称の変更は保存済みの授業にも反映します。一覧から削除しても過去の授業・配当・集計は残り、削除済み項目から戻せます。設定は先生ごとに保存します。</p><footer class="flex justify-between gap-2 flex-wrap"><button class="config-secondary" onclick="newBlockForm()">＋ 新しく追加</button><button id="block-delete" class="config-secondary text-red-700" onclick="requestCatalogDelete()">一覧から削除</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer></section></div>
 <div id="word-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="word-title" onclick="if(event.target===this)closeWordSettings()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="word-title" class="font-bold">この学級の表記・読み</h2><button onclick="closeWordSettings()">閉じる</button></header><label class="block text-sm">学級全体の標準<select id="word-profile-mode" class="config-input ml-3" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><p class="text-xs text-gray-500">時間割・一覧・配布プリントの表記を変更します。元の教科名や時数集計は変わりません。標準語には読みを用意しています。自由入力の文章・人名・独自名称は、正しい読みをここか授業詳細で指定してください。</p><div class="config-grid"><label>元の文字・文章<input id="word-original" placeholder="例：開校記念日"></label><label>読み<input id="word-reading" placeholder="例：かいこうきねんび"></label><label>この部分の表記<select id="word-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-primary self-end" onclick="saveWord()">個別指定を保存</button></div><div id="word-list"></div></section></div>
+
+<div id="catalog-delete-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="catalog-delete-title" onclick="if(event.target===this)cancelCatalogDelete()"><section class="bg-white rounded-2xl p-5 max-w-lg space-y-4"><h2 id="catalog-delete-title" class="font-bold">使用中の項目を一覧から削除しますか？</h2><p id="catalog-delete-message" class="text-sm leading-relaxed"></p><p class="text-xs text-gray-500">削除済みの項目から戻すか、元に戻す操作で復元できます。</p><footer class="flex justify-end gap-3"><button onclick="cancelCatalogDelete()">キャンセル</button><button class="config-primary" onclick="confirmCatalogDelete()">一覧から削除</button></footer></section></div>
+<div id="print-reading-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="print-reading-title" onclick="if(event.target===this)closePrintReadingEditor()"><section class="bg-white rounded-2xl p-5 max-w-2xl w-full max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="print-reading-title" class="font-bold">選択した文字の表記・ふりがな</h2><button onclick="closePrintReadingEditor()">閉じる</button></header><p id="print-reading-original" class="border rounded-lg p-3 whitespace-pre-wrap"></p><div class="config-grid"><label>この部分の表記<select id="print-reading-mode" onchange="previewPrintReading()"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>文章全体の読み<input id="print-reading-full" placeholder="読みを入力して右下のボタンで分けます"></label></div><button class="config-secondary" onclick="splitPrintReading()">読みから漢字ごとに分ける</button><p class="text-xs text-gray-500">チェックした漢字だけにふりがなを付けます。かな・括弧・記号はそのまま残します。読みが不明な部分は入力してください。</p><div id="print-reading-parts"></div><div id="print-reading-preview" class="border rounded-xl p-4 leading-loose"></div><footer class="flex justify-end"><button class="config-primary" onclick="savePrintReadingEditor()">テンプレートに適用</button></footer></section></div>
 
   <div id="image-context-menu" role="menu" aria-label="画像の編集" class="hidden" onpointerdown="event.stopPropagation()"></div>
   <div id="smart-hover-tooltip"></div>
@@ -800,6 +810,7 @@
     let designGesture = null;
     let selectedPrintCell=null,designImageClipboard=null,designClipboardToken='';
     let printManipulation=null;
+    let selectedPrintText=null,printReadingDraft=null,pendingCatalogDelete=null;
     let interactionDraft = null;
     let templateDraft = null;
     let templateZoomMode = 'fit';
@@ -1124,7 +1135,7 @@
             const objs = entry.isSplit ? [entry.sub && entry.sub[String(grade)]] : [entry.merged];
             objs.forEach(o => {
               if (!o || !o.subjectName) return;
-              const def = subjectDefs(profile).find(s => s.id===o.countSubjectId)||subjectDefs(profile).find(s => s.name === o.subjectName);
+              const def = subjectDefs(profile).find(s => s.id===o.countSubjectId)||subjectForName(profile,o.subjectName);
               if (def) actual[def.id] += ratio;
             });
           });
@@ -1148,7 +1159,7 @@
       const list = document.getElementById('palette-list');
       if (paletteTab === 'subjects') {
         const stats = computeSubjectStats(p, priorityGrade, priorityScope === 'term' ? 'term2' : 'year');
-        const rows = subjectDefs(p).map(s => {
+        const rows = subjectDefs(p).filter(s=>!isCatalogHidden(p,'subject',s.name)).map(s => {
           const rem = Math.max(0, Math.round((stats.planned[s.id] || 0) - (stats.actual[s.id] || 0)));
           const color = (p.subjectColors && p.subjectColors[s.id]) || s.color;
           return { ...s, rem, color };
@@ -1167,12 +1178,12 @@
           </div>
         `).join('');
       } else if (paletteTab === 'routines') {
-        list.innerHTML = p.routines.map(name => `
+        list.innerHTML = blockNames(p,'routine').map(name => `
           <div draggable="true" data-palette-name="${encodeInlineName(name)}" data-palette-kind="routine" data-palette-color="#64748B" ondragstart="handlePaletteDragStart(event, '${encodeInlineName(name)}', '#64748B', 'routine')"
             class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-[#F5F5F7] text-sm cursor-grab">${escapeHtml(name)}</div>
         `).join('');
       } else {
-        list.innerHTML = p.items.map(name => `
+        list.innerHTML = blockNames(p,'item').map(name => `
           <div draggable="true" data-palette-name="${encodeInlineName(name)}" data-palette-kind="item" data-palette-color="#1E3932" ondragstart="handlePaletteDragStart(event, '${encodeInlineName(name)}', '#1E3932', 'item')"
             class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-white text-sm cursor-grab">🎒 ${escapeHtml(name)}</div>
         `).join('');
@@ -1191,7 +1202,7 @@
       document.getElementById('week-label').textContent = `${displayDate(dates[0])} 〜 ${displayDate(dates[dates.length - 1])}`;
       document.getElementById('sheet-title').value = week.title || `${p.className} 週間予定表`;
       document.getElementById('sheet-subtitle').textContent = `担任：${p.teacher} ／ ${p.grades.join('・')}年`;
-      document.getElementById('week-notice').value = week.notice || '';document.getElementById('editor-dismissal-label').innerHTML=renderStudentText(p,'下校時刻');document.getElementById('editor-notice-label').innerHTML=renderStudentText(p,'お知らせ・ご家庭への連絡');
+      document.getElementById('week-notice').value = week.notice || '';document.getElementById('editor-dismissal-label').innerHTML=escapeHtml('下校時刻');document.getElementById('editor-notice-label').innerHTML=escapeHtml('お知らせ・ご家庭への連絡');
       document.getElementById('holiday-style-select').value = holidayStyle;
 
       document.getElementById('weekday-layout-choice').innerHTML=weekLayouts(p).map(row=>`<option value="${row.id}" ${row.id===activeWeekLayout(p).id?'selected':''}>${escapeHtml(row.name)}</option>`).join('');
@@ -1293,7 +1304,7 @@
         tbody += '</tr>';
       });
       tbody += '</tbody>';
-      table.innerHTML = studentHTML(p,thead + tbody);
+      table.innerHTML = thead + tbody;
 
       document.getElementById('item-display-select').value = p.itemDisplay || 'both';
       const disRow = document.getElementById('dismissal-row');
@@ -1325,7 +1336,7 @@
     }
 
     function getSubjectColorByName(profile, name) {
-      const def = subjectDefs(profile).find(s => s.name === name);
+      const def = subjectForName(profile,name);
       if (!def) return '#94A3B8';
       return (profile.subjectColors && profile.subjectColors[def.id]) || def.color;
     }
@@ -1423,7 +1434,7 @@
       const sel = document.getElementById('cell-count-subject');
       sel.innerHTML='<option value="">教科・活動名に合わせる</option>'+subjectDefs(p).map(row=>`<option value="${row.id}">${escapeHtml(row.name)}</option>`).join('');sel.value=c.countSubjectId||'';
       for(const key of ['subjectName','topic','item']){document.getElementById('cell-mode-'+key).value=c.textStyles?.[key]?.mode||'inherit';document.getElementById('cell-reading-'+key).value=c.textStyles?.[key]?.reading||'';}
-      document.getElementById('cell-register-blocks').checked=false;modalInitialSnapshot=getModalCurrentSnapshot();
+      document.getElementById('cell-register-blocks').checked=true;modalInitialSnapshot=getModalCurrentSnapshot();
       const m = document.getElementById('cell-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -1738,7 +1749,7 @@
       const labels = ['授業日数', '①総時数', ...subjectDefs(p).map(s => s.name), '行事等'];
       p.haito||={};if(!p.haito[haitoGrade])p.haito[haitoGrade]=cloneData(Object.values(p.haito)[0]||{term1:{},term2:{},term3:{}});const h = p.haito[haitoGrade];
 
-      let html = `<thead><tr class="bg-[#F5F5F7]"><th>学期</th>${labels.map(l => `<th class="px-1.5 py-1.5">${escapeHtml(l)}</th>`).join('')}<th>②小計</th><th>予備</th></tr></thead><tbody>`;
+      let html = `<thead><tr class="bg-[#F5F5F7]"><th>学期</th>${labels.map(l => `<th class="px-1.5 py-1.5">${subjectDefs(p).some(s=>s.name===l)?`<button class="subject-edit-link" onclick="openSubjectEditor('${encodeInlineName(l)}')">${escapeHtml(l)}</button>`:escapeHtml(l)}</th>`).join('')}<th>②小計</th><th>予備</th></tr></thead><tbody>`;
       ['term1', 'term2', 'term3'].forEach((term, tIdx) => {
         const row = h[term];
         const sum = subjectDefs(p).reduce((acc, s) => acc + Number(row[s.id] || 0), 0);
@@ -1766,7 +1777,7 @@
         <tbody>${subjectDefs(p).map(s => {
           const pl = stats.planned[s.id] || 0;
           const ac = Math.round((stats.actual[s.id] || 0) * 10) / 10;
-          return `<tr><td class="p-2 border-t">${escapeHtml(s.name)}</td><td class="p-2 border-t text-right">${pl}</td><td class="p-2 border-t text-right">${ac}</td><td class="p-2 border-t text-right font-bold">${Math.max(0, pl - ac)}</td></tr>`;
+          return `<tr><td class="p-2 border-t"><button class="subject-edit-link" onclick="openSubjectEditor('${encodeInlineName(s.name)}')">${escapeHtml(s.name)}</button>${isCatalogHidden(p,'subject',s.name)?'<small class="catalog-inactive">一覧削除済</small>':''}</td><td class="p-2 border-t text-right">${pl}</td><td class="p-2 border-t text-right">${ac}</td><td class="p-2 border-t text-right font-bold">${Math.max(0, pl - ac)}</td></tr>`;
         }).join('')}</tbody></table>`;
     }
 
@@ -1834,10 +1845,10 @@
       document.getElementById('setting-module-ratio').value = p.moduleRatio || 0.35;
       document.getElementById('settings-subject-colors').innerHTML = subjectDefs(p).map(s => {
         const col = (p.subjectColors && p.subjectColors[s.id]) || s.color;
-        return `<label class="flex items-center justify-between border border-[#EFECE6] rounded-xl px-2.5 py-1.5 text-xs">
-          <span>${escapeHtml(s.name)}</span>
-          <input type="color" value="${col}" onchange="updateSubjectColor('${s.id}', this.value)" />
-        </label>`;
+        return `<div class="flex items-center justify-between border border-[#EFECE6] rounded-xl px-2.5 py-1.5 text-xs">
+          <button type="button" class="subject-edit-link" onclick="openSubjectEditor('${encodeInlineName(s.name)}')">${escapeHtml(s.name)}</button>
+          <input type="color" aria-label="${escapeHtml(s.name)}の色" value="${col}" onchange="updateSubjectColor('${s.id}', this.value)" />
+        </div>`;
       }).join('');
     }
     function updateProfileSetting(key,val) {
@@ -1854,27 +1865,31 @@
     }
 
     function buildPrintSheetHTML(p,week,dates) {
-      const opts=p.printOptions||{},design=getPrintDesign(p),dayNames=['日','月','火','水','木','金','土'],key=(d,slot,sub='merged')=>`${parseISO(d).getDay()}:${slot}:${sub}`;
-      const renderCourse=c=>c?`${c.subjectName?`<div class="print-course">${studentField(p,c,'subjectName')}</div>`:''}${opts.topic!==false&&c.topic?`<div class="print-detail">${studentField(p,c,'topic')}</div>`:''}`:'';
-      let html=`<div class="print-heading"><div><h1>${escapeHtml(week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${dates[0].slice(0,4)}/${displayDate(dates[0])} 〜 ${displayDate(dates.at(-1))}</div>`:''}</div><div>${opts.date!==false?`<div>発行：${toISO(new Date()).replaceAll('-','/')}</div>`:''}${opts.teacher!==false?`<div>担任：${escapeHtml(p.teacher)}</div>`:''}</div></div>`;
-      const portrait=p.printOrientation==='portrait',labelWidth=portrait?88:92,layoutKey=printColumnLayoutKey(p,dates);
-      html+=`<table class="print-clean-table" data-column-layout="${layoutKey}" data-label-width="${labelWidth}"><colgroup><col style="width:${labelWidth}px">${dates.map(()=>'<col>').join('')}</colgroup><thead><tr><th>校時</th>${dates.map(d=>{const holiday=dayOffLabel(p,d),weekend=isWeekendHoliday(p,d),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+parseISO(d).getDay()]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);return `<th data-weekday="${parseISO(d).getDay()}" data-holiday="${!!holiday}" data-holiday-size="${show?size:0}" class="${holiday?'print-day-off-heading':''}">${opts.date!==false?`<span class="print-date">${displayDate(d)}</span> `:''}<span class="print-weekday">(${dayNames[parseISO(d).getDay()]})</span>${p.type==='multi'&&!holiday?`<div class="print-grades">${p.grades.join('・')}年</div>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
-      const slots=SCHEDULE_PATTERNS.normal6.slots.filter(s=>s.isClass||opts.routines!==false);if(opts.item!==false&&(p.itemDisplay||'both')!=='lesson')slots.push({id:'items',label:'持ち物',isClass:false});
-      slots.forEach((base,r)=>{
-        html+=`<tr ${base.isClass?'data-print-class="true"':''}><th ${printCellAttributes(design,'row:'+base.id,base.label)}>${escapeHtml(base.label)}${base.time&&opts.times!==false?`<div class="print-time">${base.time}</div>`:''}</th>`;
-        dates.forEach(d=>{
-          const holiday=dayOffLabel(p,d);if(holiday){const weekend=isWeekendHoliday(p,d),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+parseISO(d).getDay()]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);if(r===0)html+=`<td rowspan="${slots.length}" class="holiday-${p.holidayDisplayStyle||'gray'}">${show?`<span class="vertical-holiday-label" data-print-key="holiday:${parseISO(d).getDay()}" data-print-label="${escapeHtml(holiday)}" style="font-size:${size}px">${escapeHtml(holiday)}</span>`:''}</td>`;return;}
-          const pat=SCHEDULE_PATTERNS[week.patterns[d]||'normal6']||SCHEDULE_PATTERNS.normal6,slot=base.id==='items'?base:pat.slots.find(s=>s.id===base.id);if(!slot){html+='<td>—</td>';return;}
-          const attrs=printCellAttributes(design,key(d,base.id),`${displayDate(d)} ${base.label}`);
-          if(base.id==='items'){html+=`<td ${attrs}>${dailyItemSummary(p,d).map(i=>escapeHtml(i.label)).join('、')}</td>`;return;}
-          if(!base.isClass){html+=`<td ${attrs}>${getList(p,d,slot.id).map(name=>'<span class="routine-label">'+escapeHtml(name)+'</span>').join('・')}</td>`;return;}
-          const entry=getSlotEntry(p,p.currentWeekMonday,d,slot.id),renderCell=c=>renderCourse(c)+(opts.item!==false&&c?renderLessonItems(p,d,c,true):'');
-          if(p.type==='multi'&&entry.isSplit)html+=`<td><div class="print-split-wrap">${p.grades.map(g=>`<div class="print-split-half" ${printCellAttributes(design,key(d,slot.id,String(g)),`${displayDate(d)} ${slot.label} ${g}年`)}>${renderCell(entry.sub[String(g)])}</div>`).join('')}</div></td>`;
-          else html+=`<td ${attrs}>${renderCell(entry.merged||{})}</td>`;
+      const opts=p.printOptions||{},design=getPrintDesign(p),dayNames=['日','月','火','水','木','金','土'],key=(date,slot,sub='merged')=>`${parseISO(date).getDay()}:${slot}:${sub}`;
+      const text=(id,label,value,spec={})=>printTextField(p,design,id,label,String(value??''),spec);
+      const renderCell=(cell,cellKey,date)=>{if(!cell)return '';let html=cell.subjectName?`<div class="print-course">${text(cellKey+':subjectName','教科・活動名',cell.subjectName,cell.textStyles?.subjectName)}</div>`:'';
+        if(opts.topic!==false&&cell.topic)html+=`<div class="print-detail">${text(cellKey+':topic','単元・内容',cell.topic,cell.textStyles?.topic)}</div>`;
+        if(opts.item!==false&&(p.itemDisplay||'both')!=='daily'&&cell.subjectName){const names=[...new Set([...splitItemNames(cell.item),...getList(p,date,'items')])];if(names.length)html+=`<div class="lesson-items">${text(cellKey+':itemCaption','持ち物の記号','持',{mode:'kanji'})}：${text(cellKey+':item','持ち物',names.join('、'),cell.textStyles?.item)}</div>`;}return html;};
+      let html=`<div class="print-heading"><div><h1 ${printCellAttributes(design,'title','表題')}>${text('title:text','表題',week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${text('heading:period','期間',dates[0].slice(0,4)+'/'+displayDate(dates[0])+' 〜 '+displayDate(dates.at(-1)))}</div>`:''}</div><div>${opts.date!==false?`<div>${text('heading:issue','発行日','発行：'+toISO(new Date()).replaceAll('-','/'))}</div>`:''}${opts.teacher!==false?`<div>${text('heading:teacher','担任','担任：'+p.teacher)}</div>`:''}</div></div>`;
+      const labelWidth=p.printOrientation==='portrait'?88:92,layoutKey=printColumnLayoutKey(p,dates);
+      html+=`<table class="print-clean-table" data-column-layout="${layoutKey}" data-label-width="${labelWidth}"><colgroup><col style="width:${labelWidth}px">${dates.map(()=>'<col>').join('')}</colgroup><thead><tr><th>${text('heading:clock','校時の見出し','校時')}</th>${dates.map(date=>{const day=parseISO(date).getDay(),holiday=dayOffLabel(p,date),weekend=isWeekendHoliday(p,date),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+day]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);return `<th data-weekday="${day}" data-holiday="${!!holiday}" data-holiday-size="${show?size:0}" class="${holiday?'print-day-off-heading':''}">${opts.date!==false?`<span class="print-date">${displayDate(date)}</span> `:''}<span class="print-weekday">${text('heading:day:'+day,'曜日','('+dayNames[day]+')')}</span>${p.type==='multi'&&!holiday?`<div class="print-grades">${text('heading:grades:'+day,'学年',p.grades.join('・')+'年')}</div>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
+      const slots=SCHEDULE_PATTERNS.normal6.slots.filter(slot=>slot.isClass||opts.routines!==false);if(opts.item!==false&&(p.itemDisplay||'both')!=='lesson')slots.push({id:'items',label:'持ち物',isClass:false});
+      slots.forEach((base,row)=>{
+        html+=`<tr ${base.isClass?'data-print-class="true"':''}><th ${printCellAttributes(design,'row:'+base.id,base.label)}>${text('row:'+base.id+':label',base.label,base.label)}${base.time&&opts.times!==false?`<div class="print-time">${base.time}</div>`:''}</th>`;
+        dates.forEach(date=>{
+          const day=parseISO(date).getDay(),holiday=dayOffLabel(p,date);
+          if(holiday){const weekend=isWeekendHoliday(p,date),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+day]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);if(row===0)html+=`<td rowspan="${slots.length}" class="holiday-${p.holidayDisplayStyle||'gray'}">${show?`<span class="vertical-holiday-label" data-print-key="holiday:${day}" data-print-label="${escapeHtml(holiday)}" style="font-size:${size}px">${text('holiday:'+day+':text','休日名',holiday)}</span>`:''}</td>`;return;}
+          const pattern=SCHEDULE_PATTERNS[week.patterns[date]||'normal6']||SCHEDULE_PATTERNS.normal6,slot=base.id==='items'?base:pattern.slots.find(s=>s.id===base.id);if(!slot){html+='<td>—</td>';return;}
+          const cellKey=key(date,base.id),attrs=printCellAttributes(design,cellKey,`${displayDate(date)} ${base.label}`);
+          if(base.id==='items'){html+=`<td ${attrs}>${dailyItemSummary(p,date).map(item=>text(cellKey+':item:'+encodeInlineName(item.name),'持ち物',item.label)).join('、')}</td>`;return;}
+          if(!base.isClass){html+=`<td ${attrs}>${getList(p,date,slot.id).map(name=>`<span class="routine-label">${text(cellKey+':routine:'+encodeInlineName(name),'日課',name)}</span>`).join('・')}</td>`;return;}
+          const entry=getSlotEntry(p,p.currentWeekMonday,date,slot.id);
+          if(p.type==='multi'&&entry.isSplit)html+=`<td><div class="print-split-wrap">${p.grades.map(grade=>`<div class="print-split-half" ${printCellAttributes(design,key(date,slot.id,String(grade)),`${displayDate(date)} ${slot.label} ${grade}年`)}>${renderCell(entry.sub[String(grade)],key(date,slot.id,String(grade)),date)}</div>`).join('')}</div></td>`;
+          else html+=`<td ${attrs}>${renderCell(entry.merged||{},cellKey,date)}</td>`;
         });html+='</tr>';
       });
-      if(opts.dismissal!==false){html+='<tr><th>下校時刻</th>';dates.forEach(d=>{const pat=SCHEDULE_PATTERNS[week.patterns[d]||'normal6']||SCHEDULE_PATTERNS.normal6;html+=`<td ${printCellAttributes(design,key(d,'dismissal'),`${displayDate(d)} 下校時刻`)}>${slotKind(p,d,'items')?escapeHtml(week.dismissals[d]||pat.dismissal):'—'}</td>`;});html+='</tr>';}
-      html+='</tbody></table>';if(opts.notice!==false)html+=`<div class="print-notice" ${printCellAttributes(design,'notice','お知らせ')}><strong>お知らせ・ご家庭への連絡</strong><div>${escapeHtml(week.notice||'')}</div></div>`;return studentHTML(p,html);
+      if(opts.dismissal!==false){html+=`<tr><th>${text('row:dismissal:label','下校時刻','下校時刻')}</th>`;dates.forEach(date=>{const pattern=SCHEDULE_PATTERNS[week.patterns[date]||'normal6']||SCHEDULE_PATTERNS.normal6;html+=`<td ${printCellAttributes(design,key(date,'dismissal'),`${displayDate(date)} 下校時刻`)}>${slotKind(p,date,'items')?escapeHtml(week.dismissals[date]||pattern.dismissal):'—'}</td>`;});html+='</tr>';}
+      html+='</tbody></table>';if(opts.notice!==false)html+=`<div class="print-notice" ${printCellAttributes(design,'notice','お知らせ')}><strong>${text('notice:caption','お知らせの見出し','お知らせ・ご家庭への連絡')}</strong><div>${text('notice:text','お知らせ本文',week.notice||'')}</div></div>`;return html;
     }
 
     function openPrintPreviewModal() {
@@ -1920,6 +1935,8 @@
     });
     document.addEventListener('keydown', e => {
       if(e.isComposing)return;
+      if(!document.getElementById('catalog-delete-modal').classList.contains('hidden')){if(e.key==='Escape'){e.preventDefault();cancelCatalogDelete();}return;}
+      if(!document.getElementById('print-reading-modal').classList.contains('hidden')){if(e.key==='Escape'){e.preventDefault();closePrintReadingEditor();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();savePrintReadingEditor();}return;}
       if(printManipulation&&e.key==='Escape'){e.preventDefault();endPrintManipulation({pointerId:printManipulation.pointer},true);return;}
       if(!document.getElementById('confirm-modal').classList.contains('hidden')){if(e.key==='Enter'){e.preventDefault();resolveConfirm('save');}if(e.key==='Escape'){e.preventDefault();resolveConfirm('cancel');}return;}
       const editing=e.target.isContentEditable||e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="spinbutton"]');
@@ -2062,14 +2079,14 @@
     function renderListCell(profile, date, slot, entry) {
       const names = getList(profile,date,slot.id);
       const kind = slot.id === 'items' ? 'item' : 'routine';
-      const chips = names.map((name,i) => `<span class="list-chip" data-list-index="${i}" style="background:${blockAppearance(profile,kind,name).background}" onclick="selectListBlock(event,'${date}','${slot.id}',${i})" draggable="true" ondragstart="handleListDragStart(event,'${date}','${slot.id}',${i})"><span>${escapeHtml(name)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();removeListItem('${date}','${slot.id}',${i})">×</button></span>`).join('');
-      const summary = kind === 'item' && (profile.itemDisplay || 'both') !== 'lesson' ? dailyItemSummary(profile,date).filter(i=>!names.includes(i.name)).map(i=>`<span class="derived-item">${escapeHtml(i.label)}</span>`).join('') : '';
+      const chips = names.map((name,i) => `<span class="list-chip" data-list-index="${i}" style="background:${blockAppearance(profile,kind,name).background}" onclick="selectListBlock(event,'${date}','${slot.id}',${i})" draggable="true" ondragstart="handleListDragStart(event,'${date}','${slot.id}',${i})"><span>${renderStudentText(profile,name)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();removeListItem('${date}','${slot.id}',${i})">×</button></span>`).join('');
+      const summary = kind === 'item' && (profile.itemDisplay || 'both') !== 'lesson' ? dailyItemSummary(profile,date).filter(i=>!names.includes(i.name)).map(i=>`<span class="derived-item">${renderStudentText(profile,i.label)}</span>`).join('') : '';
       return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" onclick="selectListTarget(event,'${date}','${slot.id}')" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell"><div class="list-chips">${chips}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind === 'item' ? '持ち物' : '日課'}</button></td>`;
     }
 
 
     function openListEditor(date, slotId) {
-      const p=getActiveProfile();document.getElementById('list-register-blocks').checked=false;
+      const p=getActiveProfile();document.getElementById('list-register-blocks').checked=true;
       document.getElementById('list-edit-title').textContent = `${displayDate(date)} ${slotId==='items'?'持ち物':'日課'}（1行に1つ）`;
       document.getElementById('list-edit-input').value = getList(p,date,slotId).join('\n');
       const modal=document.getElementById('list-edit-modal');modal.dataset.date=date;modal.dataset.slot=slotId;
@@ -2149,7 +2166,7 @@
       const p=getDesignProfile(),d=getPrintDesign(p),week=ensureWeekData(p,p.currentWeekMonday);
       sheet.className=`a4-sheet ${p.printOrientation==='portrait'?'is-portrait':'is-landscape'} ${interactive?'design-editing':''}`;
       sheet.innerHTML=`<div class="page-spacer" style="height:${d.headerMm}mm"></div><div class="print-body"><div class="print-content ${d.fontFamily==='mincho'?'font-mincho':d.fontFamily==='maru'?'font-maru':'font-gothic'}" style="font-size:${d.fontSize}px">${buildPrintSheetHTML(p,week,getVisibleDates(p,p.currentWeekMonday))}</div></div><div class="page-spacer" style="height:${d.footerMm}mm"></div><div class="page-art">${d.images.map(i=>designImageHTML(i,interactive)).join('')}</div>`;
-      const result=fitPrintPage(sheet);if(interactive){addPrintColumnHandles(sheet);renderPrintSelection(sheet);}return result;
+      const result=fitPrintPage(sheet);if(interactive){addPrintColumnHandles(sheet);renderPrintSelection(sheet);renderPrintTextSelection();}return result;
     }
 
     function fitPrintPage(sheet) {
@@ -2191,6 +2208,9 @@
       document.getElementById('print-cell-reset').disabled=!selectedPrintCell;
       document.getElementById('print-auto-fit').checked=d.autoFitText!==false;document.getElementById('print-weekend-names').checked=d.showWeekendNames!==false;
       document.getElementById('print-weekend-size').value=d.weekendFontSize||22;document.getElementById('print-holiday-size').value=d.holidayFontSize||28;
+      const part=selectedPrintText?document.querySelector('#template-page [data-print-text="'+selectedPrintText+'"]'):null;
+      document.getElementById('print-text-mode').disabled=!part;document.getElementById('print-text-reading').disabled=!part;document.getElementById('print-text-reset').disabled=!part;document.getElementById('print-text-mode').value=d.textFormats?.[selectedPrintText]?.mode||'inherit';
+      document.getElementById('print-text-target').textContent=part?.dataset.printTextLabel||'文字をクリックして選択';
       if(!image)return;
       document.getElementById('image-angle').value=Math.round(image.rotation||0);
       for(const key of ['x','y','width','height'])document.getElementById('image-'+key).value=Math.round(image[key]*10)/10;
@@ -2217,7 +2237,7 @@
     }
 
     function selectDesignImage(id) {
-      selectedPrintCell=null;selectedDesignImage=id;renderDesignControls();refreshPrintPreview();
+      selectedPrintText=null;renderPrintTextSelection();selectedPrintCell=null;selectedDesignImage=id;renderDesignControls();refreshPrintPreview();
     }
 
     function updateDesignImage(key,value) {
@@ -2300,7 +2320,7 @@
     function startDesignGesture(e,id) {
       if(e.button!==0||!templateDraft)return;e.preventDefault();e.stopPropagation();closeImageContextMenu();
       const image=getPrintDesign(getDesignProfile()).images.find(i=>i.id===id);if(!image)return;
-      selectedPrintCell=null;renderPrintSelection();selectedDesignImage=id;renderDesignControls();const element=e.currentTarget;element.focus();
+      selectedPrintText=null;renderPrintTextSelection();selectedPrintCell=null;renderPrintSelection();selectedDesignImage=id;renderDesignControls();const element=e.currentTarget;element.focus();
       const page=element.closest('.a4-sheet'),rect=page.getBoundingClientRect(),scale=rect.width/printPageSize(getDesignProfile()).width;
       pushDesignHistory();document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));element.classList.add('image-selected');element.setPointerCapture(e.pointerId);
       const cx=rect.left+(image.x+image.width/2)*scale,cy=rect.top+(image.y+image.height/2)*scale;
@@ -2395,7 +2415,7 @@
     }
 
     function anyWorkspaceModalOpen() {
-      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal','interaction-modal','week-layout-modal','day-name-modal','block-manager-modal','word-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal','interaction-modal','week-layout-modal','day-name-modal','block-manager-modal','word-modal','catalog-delete-modal','print-reading-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
     }
 
     function stepTimeDial(dial,step) {
@@ -2420,7 +2440,7 @@
 
     function workspaceFocusTrap(e) {
       if(e.key!=='Tab')return;
-      const modal=['day-name-modal','block-manager-modal','word-modal','interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
+      const modal=['catalog-delete-modal','print-reading-modal','day-name-modal','block-manager-modal','word-modal','interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
       const focusable=[...modal.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.matches(':disabled')&&el.tabIndex>=0&&el.getClientRects().length);
       if(!focusable.length)return;
       const first=focusable[0],last=focusable.at(-1),active=document.activeElement;
@@ -2439,6 +2459,7 @@
     }
 
     function openTemplateEditor() {
+      selectedPrintText=null;closePrintReadingEditor();
       selectedPrintCell=null;closeImageContextMenu();
       closePrintPreviewModal();const p=getActiveProfile(),saved=p.printTemplateDraft;
       templateDraft={templateId:saved?.templateId||p.activePrintTemplateId||null,name:saved?.name||'マイテンプレート',profile:{...p,printOrientation:saved?.orientation||p.printOrientation,printDesign:cloneData(saved?.design||getPrintDesign(p))}};
@@ -2449,6 +2470,7 @@
     }
 
     function closeTemplateEditor() {
+      selectedPrintText=null;closePrintReadingEditor();
       if(printManipulation)endPrintManipulation({pointerId:printManipulation.pointer},true);closeImageContextMenu();selectedPrintCell=null;
       if(templateDraft)persistDesignChange();
       templateDraft=null;selectedDesignImage=null;designGesture=null;
@@ -2456,11 +2478,13 @@
     }
 
     function newPrintTemplate() {
+      selectedPrintText=null;closePrintReadingEditor();
       const p=getActiveProfile();templateDraft={templateId:null,name:`テンプレート ${(p.printTemplates||[]).length+1}`,profile:{...p,printOrientation:p.printOrientation,printDesign:{version:2,headerMm:0,footerMm:0,fontSize:13,fontFamily:'gothic',images:[]}}};
       selectedDesignImage=null;designHistory=[];designRedo=[];persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
     function loadPrintTemplate(id) {
+      selectedPrintText=null;closePrintReadingEditor();
       const p=getActiveProfile(),saved=(p.printTemplates||[]).find(t=>t.id===id);if(!saved)return;
       templateDraft={templateId:saved.id,name:saved.name,profile:{...p,printOrientation:saved.orientation,printDesign:cloneData(saved.design)}};
       getPrintDesign(templateDraft.profile);selectedDesignImage=null;designHistory=[];designRedo=[];persistDesignChange();renderDesignControls();refreshPrintPreview();
@@ -2512,7 +2536,7 @@
     }
 
     function templateCanvasPointer(e) {
-      if(e.target.closest('.design-image,.print-column-grip,.print-font-handle'))return;const cell=e.target.closest('[data-print-key]');if(cell){selectPrintCell(cell);return;}selectedPrintCell=null;selectedDesignImage=null;document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));renderPrintSelection();renderDesignControls();
+      if(e.target.closest('.design-image,.print-column-grip,.print-font-handle'))return;const text=e.target.closest('[data-print-text]');if(text){selectPrintText(text);return;}const cell=e.target.closest('[data-print-key]');if(cell){selectPrintCell(cell);return;}selectedPrintText=null;renderPrintTextSelection();selectedPrintCell=null;selectedDesignImage=null;document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));renderPrintSelection();renderDesignControls();
     }
 
     function bindingActions() {
@@ -2701,7 +2725,7 @@
     }
 
     function openImageContextMenu(e,id) {
-      if(!templateDraft)return;e.preventDefault();e.stopPropagation();selectedDesignImage=id;selectedPrintCell=null;renderDesignControls();refreshPrintPreview();
+      if(!templateDraft)return;e.preventDefault();e.stopPropagation();selectedDesignImage=id;selectedPrintText=null;renderPrintTextSelection();selectedPrintCell=null;renderDesignControls();refreshPrintPreview();
       const menu=document.getElementById('image-context-menu'),image=getPrintDesign(getDesignProfile()).images.find(row=>row.id===id);if(!image)return;
       menu.innerHTML=`<button role="menuitem" onclick="showContextCrop()">トリミング…</button><button role="menuitem" onclick="copyDesignImage();closeImageContextMenu()">コピー <small>Ctrl / ⌘ + C</small></button><button role="menuitem" onclick="pasteDesignImage();closeImageContextMenu()" ${designImageClipboard?'':'disabled'}>貼り付け</button><button role="menuitem" onclick="arrangeDesignImage('front');closeImageContextMenu()">最前面へ移動</button><button role="menuitem" onclick="arrangeDesignImage('back');closeImageContextMenu()">画像の背面へ移動</button><label class="context-angle">回転 <input type="number" aria-label="画像の回転角度" value="${Math.round(image.rotation||0)}" step="1" onchange="updateImageRotation(this.value)"> °</label><div id="context-crop" class="hidden">${['left','right','top','bottom'].map((key,i)=>`<label>${['左','右','上','下'][i]} % <input type="number" min="0" max="90" aria-label="トリミング ${['左','右','上','下'][i]}" value="${image.crop[key]}" onchange="updateDesignImage('${key}',this.value)"></label>`).join('')}<button onclick="resetImageCrop()">切り取りを戻す</button></div>`;
       menu.classList.remove('hidden');menu.style.left=Math.max(8,Math.min(window.innerWidth-260,e.clientX))+'px';menu.style.top=Math.max(8,Math.min(window.innerHeight-menu.offsetHeight-8,e.clientY))+'px';menu.querySelector('button')?.focus();
@@ -2739,7 +2763,7 @@
     }
 
     function selectPrintCell(element) {
-      selectedPrintCell=element.dataset.printKey;selectedDesignImage=null;closeImageContextMenu();document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));renderPrintSelection();renderDesignControls();
+      selectedPrintText=null;renderPrintTextSelection();selectedPrintCell=element.dataset.printKey;selectedDesignImage=null;closeImageContextMenu();document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));renderPrintSelection();renderDesignControls();
     }
 
     function updatePrintCellFont(value) {
@@ -2779,12 +2803,11 @@
     }
 
     function defaultPrintColumnWidths(total,labelWidth,columns) {
-      const label=Math.min(labelWidth,total*.3),holidays=columns.filter(col=>col.holiday),schools=columns.length-holidays.length;
-      let closed=holidays.map(col=>Math.max(38,col.size?col.size*1.15+8:38));
-      const budget=total-label,closedSum=closed.reduce((sum,width)=>sum+width,0);
-      if(schools){const shrink=Math.min(1,budget*.65/Math.max(1,closedSum));closed=closed.map(width=>width*shrink);}
-      const remaining=budget-closed.reduce((sum,width)=>sum+width,0);let index=0;
-      return [label,...columns.map(col=>col.holiday?closed[index++]+(!schools?remaining/columns.length:0):remaining/schools)];
+      const label=Math.min(labelWidth,total*.3),budget=total-label;
+      if(!columns.length)return [total];
+      const widthsFor=unit=>columns.map(col=>col.holiday&&col.weekend?Math.max(38,col.size?col.size*1.15+8:38,unit*.65):unit);
+      let low=0,high=budget*2;for(let i=0;i<60;i++){const middle=(low+high)/2;if(widthsFor(middle).reduce((a,b)=>a+b,0)>budget)high=middle;else low=middle;}
+      const widths=widthsFor((low+high)/2),sum=widths.reduce((a,b)=>a+b,0);return [label,...widths.map(width=>width*budget/sum)];
     }
 
     function applyPrintColumnWidths(content,total) {
@@ -2794,7 +2817,7 @@
       if(Array.isArray(saved)&&saved.length===cols.length&&saved.every(n=>Number.isFinite(n)&&n>0)){
         const sum=saved.reduce((a,b)=>a+b,0);widths=saved.map(n=>n/sum*total);
       }else{
-        const columns=heads.slice(1).map(head=>{const label=content.querySelector('[data-print-key="holiday:'+head.dataset.weekday+'"]');return {holiday:head.dataset.holiday==='true',size:label?Number.parseFloat(getComputedStyle(label).fontSize):Number(head.dataset.holidaySize)||0};});
+        const columns=heads.slice(1).map(head=>{const label=content.querySelector('[data-print-key="holiday:'+head.dataset.weekday+'"]');return {holiday:head.dataset.holiday==='true',weekend:['0','6'].includes(head.dataset.weekday),size:label?Number.parseFloat(getComputedStyle(label).fontSize):Number(head.dataset.holidaySize)||0};});
         widths=defaultPrintColumnWidths(total,Number(table.dataset.labelWidth),columns);
       }
       cols.forEach((col,i)=>col.style.width=widths[i]+'px');
@@ -2882,7 +2905,7 @@
     }
 
     function subjectDefs(profile=getActiveProfile()) {
-      return [...SUBJECT_DEFS,...(profile.customSubjects||[])];
+      return [...SUBJECT_DEFS,...(profile.customSubjects||[])].map(def=>{const edit=profile.subjectEdits?.[def.id]||{};return {...def,...edit,aliases:[...new Set([def.name,...(def.aliases||[]),...(edit.aliases||[])])].filter(name=>name!==(edit.name||def.name))};});
     }
 
     function ensureHolidayYears(target,years) {
@@ -2920,11 +2943,13 @@
 
     function renderStudentText(profile,text,spec={}) {
       text=String(text??'');const meta=profile.displayWords?.[text]||Object.values(profile.blockLooks||{}).map(rows=>rows[text]).find(Boolean)||{};
-      const mode=spec.mode&&spec.mode!=='inherit'?spec.mode:meta.mode&&meta.mode!=='inherit'?meta.mode:profile.textMode||'kanji';
-      if(mode==='kanji')return escapeHtml(text);const dict=readingDictionary(profile),reading=spec.reading||meta.reading||dict[text];
-      if(reading)return mode==='ruby'?`<ruby>${escapeHtml(text)}<rt>${escapeHtml(reading)}</rt></ruby>`:escapeHtml(reading);
+      const mode=spec.mode&&spec.mode!=='inherit'?spec.mode:meta.mode&&meta.mode!=='inherit'?meta.mode:profile.textMode||'kanji';if(mode==='kanji')return escapeHtml(text);
+      const dict=readingDictionary(profile),reading=spec.reading||meta.reading||dict[text];
+      if(mode==='ruby'&&(reading||spec.rubyParts))return rubyTextHTML(text,reading||'',dict,spec.rubyParts);
+      if(reading)return escapeHtml(reading);
       const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);let out='',index=0;
-      while(index<text.length){const word=keys.find(key=>text.startsWith(key,index));if(word){const own=profile.displayWords?.[word]||{},wordMode=own.mode&&own.mode!=='inherit'?own.mode:mode;out+=wordMode==='kanji'?escapeHtml(word):wordMode==='ruby'?`<ruby>${escapeHtml(word)}<rt>${escapeHtml(dict[word])}</rt></ruby>`:escapeHtml(dict[word]);index+=word.length;}else{const ch=text[index++],code=ch.charCodeAt(0);out+=escapeHtml(mode==='hiragana'&&code>=0x30a1&&code<=0x30f6?String.fromCharCode(code-0x60):ch);}}return out;
+      while(index<text.length){const word=keys.find(key=>text.startsWith(key,index));if(word){const own=profile.displayWords?.[word]||{},wordMode=own.mode&&own.mode!=='inherit'?own.mode:mode;out+=wordMode==='kanji'?escapeHtml(word):wordMode==='ruby'?rubyTextHTML(word,dict[word],dict):escapeHtml(dict[word]);index+=word.length;}else{const ch=text[index++],code=ch.charCodeAt(0);out+=escapeHtml(mode==='hiragana'&&code>=0x30a1&&code<=0x30f6?String.fromCharCode(code-0x60):ch);}}
+      return out;
     }
 
     function studentField(profile,cell,key) {
@@ -2971,14 +2996,13 @@
       return Object.fromEntries(['subjectName','topic','item'].map(key=>[key,{mode:document.getElementById('cell-mode-'+key).value||'inherit',reading:document.getElementById('cell-reading-'+key).value.trim()}]));
     }
 
-    function blockNames(profile,kind) {
-      return kind==='subject'?subjectDefs(profile).map(s=>s.name):kind==='routine'?profile.routines:profile.items;
+    function blockNames(profile,kind,includeHidden=false) {
+      const names=kind==='subject'?subjectDefs(profile).map(s=>s.name):kind==='routine'?profile.routines:profile.items;return includeHidden?names:names.filter(name=>!isCatalogHidden(profile,kind,name));
     }
 
     function registerBlock(profile,kind,name,options={}) {
-      if(!['subject','routine','item'].includes(kind))return false;name=String(name).trim().slice(0,80);if(!name||blockNames(profile,kind).includes(name))return false;
-      if(kind==='subject'){profile.customSubjects||=[];profile.customSubjects.push({id:'custom-'+crypto.randomUUID(),name,color:options.color||'#64748B'});}
-      else (kind==='routine'?profile.routines:profile.items).push(name);return true;
+      if(!['subject','routine','item'].includes(kind))return false;name=String(name).trim().slice(0,80);if(!name||blockNames(profile,kind,true).includes(name))return false;
+      if(kind==='subject'){profile.customSubjects||=[];profile.customSubjects.push({id:'custom-'+crypto.randomUUID(),name,color:options.color||'#64748B'});}else(kind==='routine'?profile.routines:profile.items).push(name);return true;
     }
 
     function blockAppearance(profile,kind,name) {
@@ -2992,7 +3016,7 @@
     }
 
     function openBlockManager(kind=paletteTab==='subjects'?'subject':paletteTab==='routines'?'routine':'item') {
-      document.getElementById('block-kind').value=kind;renderBlockChoices();newBlockForm();const modal=document.getElementById('block-manager-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      document.getElementById('block-show-hidden').checked=false;document.getElementById('block-kind').value=kind;renderBlockChoices();newBlockForm();const modal=document.getElementById('block-manager-modal');modal.classList.remove('hidden');modal.classList.add('flex');
     }
 
     function closeBlockManager() {
@@ -3000,7 +3024,8 @@
     }
 
     function renderBlockChoices() {
-      const kind=document.getElementById('block-kind').value;document.getElementById('block-existing').innerHTML='<option value="">新しく追加</option><option value="__all__">全ブロックの標準表示</option>'+blockNames(getActiveProfile(),kind).map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      const kind=document.getElementById('block-kind').value,p=getActiveProfile(),includeHidden=document.getElementById('block-show-hidden').checked;
+      document.getElementById('block-existing').innerHTML='<option value="">新しく追加</option><option value="__all__">全ブロックの標準表示</option>'+blockNames(p,kind,includeHidden).map(name=>`<option value="${escapeHtml(name)}">${isCatalogHidden(p,kind,name)?'［削除済み］ ':''}${escapeHtml(name)}</option>`).join('');
     }
 
     function newBlockForm() {
@@ -3009,7 +3034,7 @@
 
     function loadBlockForm() {
       const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,spec=name==='__all__'?p.paletteAppearance||{}:p.blockLooks?.[kind]?.[name]||{};
-      document.getElementById('block-name').value=name==='__all__'?'全ブロック':name;document.getElementById('block-name').readOnly=!!name;
+      document.getElementById('block-name').value=name==='__all__'?'全ブロック':name;document.getElementById('block-name').readOnly=name==='__all__';document.getElementById('block-delete').disabled=!name||name==='__all__';document.getElementById('block-delete').textContent=isCatalogHidden(p,kind,name)?'一覧へ戻す':'一覧から削除';
       document.getElementById('block-reading').value=spec.reading||'';document.getElementById('block-text-mode').value=spec.mode||'inherit';document.getElementById('block-fill').value=spec.fill||'white';document.getElementById('block-background').value=spec.background||'#eef3f0';document.getElementById('block-font').value=spec.fontSize||14;document.getElementById('block-height').value=spec.height||48;document.getElementById('block-color').value=name&&kind==='subject'?getSubjectColorByName(p,name):spec.color||'#64748B';previewBlockForm();
     }
 
@@ -3020,13 +3045,156 @@
 
     function saveBlockForm() {
       const p=getActiveProfile(),kind=document.getElementById('block-kind').value,selected=document.getElementById('block-existing').value,name=document.getElementById('block-name').value.trim();if(!name)return showToast('名前を入力してください');
-      if(!selected&&blockNames(p,kind).includes(name))return showToast('同じ名前はすでに一覧にあります');
+      if(selected!=='__all__'&&name!==selected&&blockNames(p,kind,true).includes(name))return showToast('同じ名前があります。削除済みの場合は一覧へ戻してください');
       const spec={color:document.getElementById('block-color').value,reading:document.getElementById('block-reading').value.trim(),mode:document.getElementById('block-text-mode').value,fill:document.getElementById('block-fill').value,background:document.getElementById('block-background').value,fontSize:Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14)),height:Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))};
-      pushHistory();if(selected==='__all__')p.paletteAppearance=spec;else{if(!selected)registerBlock(p,kind,name,{color:document.getElementById('block-color').value});p.blockLooks||={};p.blockLooks[kind]||={};p.blockLooks[kind][name]=spec;if(kind==='subject'){const def=subjectDefs(p).find(s=>s.name===name);p.subjectColors[def.id]=document.getElementById('block-color').value;}}
-      saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='settings')renderSettingsView();renderBlockChoices();document.getElementById('block-existing').value=selected==='__all__'?'__all__':name;showToast('この先生のブロックを保存しました');
+      pushHistory();if(selected==='__all__')p.paletteAppearance=spec;else{
+        if(selected&&selected!==name&&!renameCatalogBlock(p,kind,selected,name)){historyStack.pop();return showToast('名前を変更できませんでした');}
+        if(!selected)registerBlock(p,kind,name,{color:spec.color});p.blockLooks||={};p.blockLooks[kind]||={};p.blockLooks[kind][name]=spec;if(kind==='subject'){const def=subjectForName(p,name);p.subjectColors[def.id]=spec.color;}
+      }
+      saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='settings')renderSettingsView();if(activeTab==='hours')renderHoursView();renderBlockChoices();document.getElementById('block-existing').value=selected==='__all__'?'__all__':name;loadBlockForm();showToast('この先生のブロックを保存しました');
     }
 
     function encodeInlineName(value) {return encodeURIComponent(String(value)).replace(/'/g,'%27');}
+
+    function subjectForName(profile,name) {
+      const defs=subjectDefs(profile);return defs.find(def=>def.name===name)||defs.find(def=>def.aliases.includes(name));
+    }
+
+    function isCatalogHidden(profile,kind,name) {
+      return (profile.hiddenBlocks?.[kind]||[]).includes(name);
+    }
+
+    function catalogUsage(profile,kind,name) {
+      const def=kind==='subject'?subjectForName(profile,name):null;let lessons=0,allocations=0;
+      for(const week of Object.values(profile.weeks||{}))for(const slots of Object.values(week.cells||{}))for(const [slot,entry] of Object.entries(slots)){
+        if(kind==='subject'&&/^p\d+$/.test(slot))for(const cell of entry.isSplit?Object.values(entry.sub||{}):[entry.merged])if(cell&&(cell.subjectName===name||cell.countSubjectId===def?.id))lessons++;
+        if(kind==='routine'&&['mod','lunch'].includes(slot))lessons+=(entry.list||[entry.merged?.subjectName]).filter(text=>text===name).length;
+        if(kind==='item'){if(slot==='items')lessons+=(entry.list||[]).filter(text=>text===name).length;else if(/^p\d+$/.test(slot))for(const cell of entry.isSplit?Object.values(entry.sub||{}):[entry.merged])if(splitItemNames(cell?.item).includes(name))lessons++;}
+      }
+      if(def)for(const gradeId of profile.grades||[])for(const term of Object.values(profile.haito?.[gradeId]||{}))allocations+=Math.abs(Number(term?.[def.id])||0);
+      return {lessons,allocations,used:lessons>0||allocations>0};
+    }
+
+    function setCatalogHidden(profile,kind,name,hidden) {
+      profile.hiddenBlocks||={};profile.hiddenBlocks[kind]||=[];profile.hiddenBlocks[kind]=hidden?[...new Set([...profile.hiddenBlocks[kind],name])]:profile.hiddenBlocks[kind].filter(word=>word!==name);
+    }
+
+    function renameCatalogBlock(profile,kind,oldName,newName) {
+      newName=String(newName).trim().slice(0,80);if(!newName)return false;if(newName===oldName)return true;if(blockNames(profile,kind,true).includes(newName))return false;
+      if(kind==='subject'){const def=subjectForName(profile,oldName);if(!def)return false;profile.subjectEdits||={};profile.subjectEdits[def.id]={...profile.subjectEdits[def.id],name:newName,aliases:[...new Set([...(def.aliases||[]),oldName])]};}
+      else{const list=kind==='routine'?profile.routines:profile.items,index=list.indexOf(oldName);if(index<0)return false;list[index]=newName;}
+      if(profile.blockLooks?.[kind]?.[oldName]){profile.blockLooks[kind][newName]=profile.blockLooks[kind][oldName];delete profile.blockLooks[kind][oldName];}
+      if(profile.hiddenBlocks?.[kind])profile.hiddenBlocks[kind]=profile.hiddenBlocks[kind].map(name=>name===oldName?newName:name);
+      const changeSubjects=node=>{if(!node||typeof node!=='object')return;for(const [key,value] of Object.entries(node)){if(key==='subjectName'&&value===oldName)node[key]=newName;else if(value&&typeof value==='object')changeSubjects(value);}};
+      const changeItems=node=>{if(!node||typeof node!=='object')return;for(const [key,value] of Object.entries(node)){if(key==='item'&&typeof value==='string')node[key]=splitItemNames(value).map(name=>name===oldName?newName:name).join('、');else if(value&&typeof value==='object')changeItems(value);}};
+      for(const week of Object.values(profile.weeks||{}))for(const slots of Object.values(week.cells||{}))for(const [slot,entry] of Object.entries(slots)){
+        if(kind==='subject'&&/^p\d+$/.test(slot))changeSubjects(entry);
+        if(kind==='routine'&&['mod','lunch'].includes(slot)||kind==='item'&&slot==='items'){if(entry.list)entry.list=[...new Set(entry.list.map(name=>name===oldName?newName:name))];if(entry.merged?.subjectName===oldName)entry.merged.subjectName=newName;}
+        if(kind==='item'&&/^p\d+$/.test(slot))changeItems(entry);
+      }
+      return true;
+    }
+
+    function openSubjectEditor(encoded='') {
+      openBlockManager('subject');if(encoded){const name=decodeURIComponent(encoded);document.getElementById('block-show-hidden').checked=true;renderBlockChoices();document.getElementById('block-existing').value=name;loadBlockForm();}
+    }
+
+    function requestCatalogDelete() {
+      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value;if(!name||name==='__all__')return;
+      if(isCatalogHidden(p,kind,name)){pushHistory();setCatalogHidden(p,kind,name,false);finishCatalogChange(name);return;}
+      const usage=catalogUsage(p,kind,name);pendingCatalogDelete={profileId:p.id,kind,name};
+      if(!usage.used){confirmCatalogDelete();return;}
+      document.getElementById('catalog-delete-message').textContent=`「${name}」は授業・持ち物など${usage.lessons}件${usage.allocations?'、配当時数 '+usage.allocations+'時間':''}で使われています。一覧から削除しても、保存済みの授業・配当・時数集計は残ります。`;
+      const modal=document.getElementById('catalog-delete-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+    }
+
+    function finishCatalogChange(name) {
+      saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='hours')renderHoursView();if(activeTab==='settings')renderSettingsView();document.getElementById('block-show-hidden').checked=true;renderBlockChoices();document.getElementById('block-existing').value=name;loadBlockForm();
+    }
+
+    function cancelCatalogDelete() {
+      pendingCatalogDelete=null;document.getElementById('catalog-delete-modal').classList.add('hidden');document.getElementById('catalog-delete-modal').classList.remove('flex');
+    }
+
+    function confirmCatalogDelete() {
+      const target=pendingCatalogDelete;if(!target||getActiveProfile().id!==target.profileId)return cancelCatalogDelete();pushHistory();setCatalogHidden(getActiveProfile(),target.kind,target.name,true);cancelCatalogDelete();finishCatalogChange(target.name);showToast('一覧から削除しました。保存済みの授業と集計は保持しています');
+    }
+
+    function kanaNormalized(text) {
+      return String(text).replace(/[ァ-ヶ]/g,char=>String.fromCharCode(char.charCodeAt(0)-0x60));
+    }
+
+    function smartRubyParts(text,reading='',dictionary={}) {
+      text=String(text);const runs=text.match(/[\p{Script=Han}々〆]+|[^\p{Script=Han}々〆]+/gu)||[];
+      const isHan=part=>/[\p{Script=Han}々〆]/u.test(part),escapeRegex=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      let pattern='^',groups=0;
+      for(const run of runs){if(isHan(run)){const known=kanaNormalized(dictionary[run]||'');pattern+=known&&kanaNormalized(reading).includes(known)?'('+escapeRegex(known)+')':'([^\\p{Punctuation}\\p{White_Space}]+?)';groups++;}else pattern+=[...kanaNormalized(run)].map(char=>/[\p{Punctuation}\p{White_Space}]/u.test(char)?escapeRegex(char)+(kanaNormalized(reading).includes(char)?'':'?'):escapeRegex(char)).join('');}
+      pattern+='$';let matched=null;try{if(groups&&reading)matched=kanaNormalized(reading).match(new RegExp(pattern,'u'));}catch{}
+      let index=1;return runs.map(run=>{const han=isHan(run),value=han?(matched?matched[index++]:(dictionary[run]||'')):'';return {text:run,reading:value,enabled:han&&!!value};});
+    }
+
+    function rubyTextHTML(text,reading,dictionary,parts=null) {
+      const segments=Array.isArray(parts)&&parts.map(part=>part.text).join('')===text?parts:smartRubyParts(text,reading,dictionary);
+      return segments.map(part=>part.enabled&&part.reading&&/[\p{Script=Han}々〆]/u.test(part.text)?`<ruby>${escapeHtml(part.text)}<rt>${escapeHtml(part.reading)}</rt></ruby>`:escapeHtml(part.text)).join('');
+    }
+
+    function printTextSpec(design,key,text,fallback={}) {
+      const saved=design.textFormats?.[key]||{};return {...fallback,...saved,reading:saved.base===text?saved.reading||fallback.reading:fallback.reading,rubyParts:saved.base===text?saved.rubyParts:fallback.rubyParts};
+    }
+
+    function printTextField(profile,design,key,label,text,fallback={}) {
+      const spec=printTextSpec(design,key,text,fallback),meta=profile.displayWords?.[text]||Object.values(profile.blockLooks||{}).map(rows=>rows[text]).find(Boolean)||{};
+      const mode=spec.mode&&spec.mode!=='inherit'?spec.mode:meta.mode&&meta.mode!=='inherit'?meta.mode:profile.textMode||'kanji',reading=spec.reading||meta.reading||readingDictionary(profile)[text]||'';
+      return `<span data-print-text="${key}" data-print-base="${encodeInlineName(text)}" data-print-mode="${mode}" data-print-reading="${encodeInlineName(reading)}" data-print-text-label="${escapeHtml(label)}" data-reading-ready="true">${renderStudentText(profile,text,spec)}</span>`;
+    }
+
+    function selectPrintText(element) {
+      selectedPrintText=element.dataset.printText;selectedPrintCell=element.closest('[data-print-key]')?.dataset.printKey||null;selectedDesignImage=null;closeImageContextMenu();document.querySelectorAll('.image-selected').forEach(el=>el.classList.remove('image-selected'));renderPrintSelection();renderPrintTextSelection();renderDesignControls();
+    }
+
+    function renderPrintTextSelection() {
+      document.querySelectorAll('#template-page .print-text-selected').forEach(el=>el.classList.remove('print-text-selected'));if(selectedPrintText)document.querySelector('#template-page [data-print-text="'+selectedPrintText+'"]')?.classList.add('print-text-selected');
+    }
+
+    function updateSelectedPrintTextMode(mode) {
+      if(!templateDraft||!selectedPrintText)return;pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.textFormats||={};d.textFormats[selectedPrintText]={...d.textFormats[selectedPrintText],mode};persistDesignChange();refreshPrintPreview();renderDesignControls();
+    }
+
+    function resetSelectedPrintText() {
+      if(!templateDraft||!selectedPrintText)return;pushDesignHistory();delete getPrintDesign(getDesignProfile()).textFormats?.[selectedPrintText];persistDesignChange();refreshPrintPreview();renderDesignControls();
+    }
+
+    function openPrintReadingEditor() {
+      if(!selectedPrintText)return;const element=document.querySelector('#template-page [data-print-text="'+selectedPrintText+'"]');if(!element)return;
+      const p=getDesignProfile(),d=getPrintDesign(p),text=decodeURIComponent(element.dataset.printBase),saved=d.textFormats?.[selectedPrintText]||{},dict=readingDictionary(p);
+      printReadingDraft={key:selectedPrintText,text,parts:saved.base===text&&saved.rubyParts?cloneData(saved.rubyParts):smartRubyParts(text,saved.base===text?saved.reading||decodeURIComponent(element.dataset.printReading||''):decodeURIComponent(element.dataset.printReading||''),dict)};
+      document.getElementById('print-reading-original').textContent=text;document.getElementById('print-reading-full').value=saved.base===text?saved.reading||decodeURIComponent(element.dataset.printReading||''):decodeURIComponent(element.dataset.printReading||'');document.getElementById('print-reading-mode').value=saved.mode&&saved.mode!=='inherit'?saved.mode:element.dataset.printMode||p.textMode||'kanji';
+      renderPrintReadingParts();const modal=document.getElementById('print-reading-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+    }
+
+    function renderPrintReadingParts() {
+      if(!printReadingDraft)return;document.getElementById('print-reading-parts').innerHTML=printReadingDraft.parts.map((part,index)=>/[\p{Script=Han}々〆]/u.test(part.text)?`<label class="ruby-part-row"><input type="checkbox" id="ruby-use-${index}" ${part.enabled?'checked':''} onchange="previewPrintReading()"><strong>${escapeHtml(part.text)}</strong><input id="ruby-reading-${index}" aria-label="${escapeHtml(part.text)}の読み" value="${escapeHtml(part.reading||'')}" oninput="previewPrintReading()"></label>`:`<span class="ruby-plain-part">${escapeHtml(part.text)}</span>`).join('');previewPrintReading();
+    }
+
+    function readPrintRubyParts() {
+      return printReadingDraft.parts.map((part,index)=>{const input=document.getElementById('ruby-reading-'+index);return input?{...part,reading:input.value.trim(),enabled:document.getElementById('ruby-use-'+index).checked}:part;});
+    }
+
+    function splitPrintReading() {
+      if(!printReadingDraft)return;printReadingDraft.parts=smartRubyParts(printReadingDraft.text,document.getElementById('print-reading-full').value,readingDictionary(getDesignProfile()));renderPrintReadingParts();
+    }
+
+    function previewPrintReading() {
+      if(!printReadingDraft)return;document.getElementById('print-reading-preview').innerHTML=renderStudentText(getDesignProfile(),printReadingDraft.text,{mode:document.getElementById('print-reading-mode').value,reading:document.getElementById('print-reading-full').value,rubyParts:readPrintRubyParts()});
+    }
+
+    function closePrintReadingEditor() {
+      document.getElementById('print-reading-modal').classList.add('hidden');document.getElementById('print-reading-modal').classList.remove('flex');printReadingDraft=null;
+    }
+
+    function savePrintReadingEditor() {
+      if(!printReadingDraft)return;pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.textFormats||={};d.textFormats[printReadingDraft.key]={mode:document.getElementById('print-reading-mode').value,base:printReadingDraft.text,reading:document.getElementById('print-reading-full').value.trim(),rubyParts:readPrintRubyParts()};closePrintReadingEditor();persistDesignChange();refreshPrintPreview();renderDesignControls();
+    }
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
