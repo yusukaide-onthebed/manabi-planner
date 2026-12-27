@@ -10,7 +10,7 @@ const element = id => {
   if (!elements.has(id)) {
     const classes = new Set(id.endsWith('-modal') ? ['hidden'] : []);
     elements.set(id, { value: '', textContent: '', style: {}, dataset: {},
-      classList: { contains: c => classes.has(c), add: (...cs) => cs.forEach(c => classes.add(c)), remove: (...cs) => cs.forEach(c => classes.delete(c)) } });
+      classList: { contains: c => classes.has(c), add: (...cs) => cs.forEach(c => classes.add(c)), toggle: (c,force) => {if(force??!classes.has(c))classes.add(c);else classes.delete(c);}, remove: (...cs) => cs.forEach(c => classes.delete(c)) } });
   }
   return elements.get(id);
 };
@@ -315,4 +315,62 @@ test('青い文字ハンドルはサイズを連続変更し、向きと範囲�
  run(`openTemplateEditor();selectedPrintCell='1:p1:3';updatePrintCellFont(19);`);assert.equal(run(`getDesignProfile().printDesign.cellFonts['1:p1:3']`),19);run(`undoPrintDesign()`);assert.equal(run(`getDesignProfile().printDesign.cellFonts?.['1:p1:3']`),undefined);
 });
 
-console.log('時間割の回帰検証が完了しました（33グループ）。');
+
+
+test('平日の休日名は休日を標準とし、日付ごとの変更を保存・印刷する',()=>{
+ reset();run(`updateDayPattern('2026-12-21','holiday')`);assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-21')`),'休日');
+ run(`setDayHolidayName(getActiveProfile(),'2026-12-21','振替休業日');saveStateToStorage();state=loadState();`);assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-21')`),'振替休業日');
+ assert.ok(run(`buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],getVisibleDates(getActiveProfile(),'2026-12-21')).includes('振替休業日')`));run(`setDayHolidayName(getActiveProfile(),'2026-12-21','')`);assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-21')`),'休日');
+});
+
+test('2026・2027年の祝日と振替休日・国民の休日を公式日付どおり補完する',()=>{
+ reset();assert.equal(run(`Object.keys(buildJapaneseHolidays(2026)).length`),18);assert.equal(run(`Object.keys(buildJapaneseHolidays(2027)).length`),17);
+ for(const [date,name] of [['2026-02-23','天皇誕生日'],['2026-05-06','振替休日'],['2026-09-22','国民の休日'],['2027-01-11','成人の日'],['2027-03-22','振替休日']])assert.equal(run(`buildJapaneseHolidays(${date.slice(0,4)})['${date}']`),name);
+ run(`state.holidays={};saveStateToStorage();state=loadState();`);assert.equal(run(`state.holidays['2027-03-22']`),'振替休日');
+ run(`state.holidays['2027-01-11']='学校独自名';ensureHolidayYears(state,[2027]);`);assert.equal(run(`state.holidays['2027-01-11']`),'学校独自名');
+});
+
+test('意図的に除外した祝日は自動復活せず、年単位の補完で復元できる',()=>{
+ reset();run(`deleteHoliday('2026-02-23');ensureHolidayYears(state,[2026]);`);assert.equal(run(`state.holidays['2026-02-23']`),undefined);
+ element('holiday-year').value='2026';run('importJapaneseHolidays()');assert.equal(run(`state.holidays['2026-02-23']`),'天皇誕生日');
+});
+
+test('独自の教科・日課・持ち物は先生別で、重複せず、教科の時数にも反映する',()=>{
+ reset();run(`registerBlock(getActiveProfile(),'subject','地域探究クラブ');registerBlock(getActiveProfile(),'routine','児童集会');registerBlock(getActiveProfile(),'item','観察ノート');`);
+ assert.equal(run(`registerBlock(getActiveProfile(),'subject','地域探究クラブ')`),false);assert.equal(run(`subjectDefs(state.profiles[1]).some(s=>s.name==='地域探究クラブ')`),false);
+ run(`dragPayload={source:'palette',kind:'subject',name:'地域探究クラブ'};`);drop('2026-12-21','p2','3');
+ assert.equal(run(`computeSubjectStats(getActiveProfile(),3,'year').actual[subjectDefs(getActiveProfile()).find(s=>s.name==='地域探究クラブ').id]`),1);
+ run(`saveStateToStorage();state=loadState();`);assert.ok(run(`getActiveProfile().routines.includes('児童集会')&&getActiveProfile().items.includes('観察ノート')`));
+});
+
+test('一覧の背景・文字サイズ・高さは標準と個別指定を先生ごとに合成する',()=>{
+ reset();run(`getActiveProfile().paletteAppearance={fill:'match',fontSize:18,height:64};getActiveProfile().blockLooks={subject:{'国語':{fontSize:20}}};`);
+ assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').background`),run(`getSubjectColorByName(getActiveProfile(),'国語')+'22'`));assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').fontSize`),20);assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').height`),64);assert.equal(run(`blockAppearance(state.profiles[1],'subject','国語').fontSize`),14);
+});
+
+test('漢字・ひらがな・ふりがなを表示だけ変更し、部分指定と自由入力の読みを優先する',()=>{
+ reset();run(`getActiveProfile().textMode='hiragana';`);assert.equal(run(`renderStudentText(getActiveProfile(),'国語')`),'こくご');assert.equal(run(`renderStudentText(getActiveProfile(),'タブレット')`),'たぶれっと');assert.equal(run(`renderStudentText(getActiveProfile(),'国語',{mode:'kanji'})`),'国語');
+ assert.equal(run(`renderStudentText(getActiveProfile(),'特別活動',{mode:'ruby',reading:'とくべつかつどう'})`),'<ruby>特別活動<rt>とくべつかつどう</rt></ruby>');
+ run(`getActiveProfile().displayWords={'地域探究':{reading:'ちいきたんきゅう',mode:'hiragana'}};`);assert.equal(run(`renderStudentText(getActiveProfile(),'地域探究')`),'ちいきたんきゅう');
+ assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
+ assert.equal(run(`studentHTML(getActiveProfile(),'<div data-name="国語">国語</div>')`),'<div data-name="国語">こくご</div>');
+ assert.ok(!run(`renderStudentText(getActiveProfile(),'<script>',{mode:'ruby',reading:'<img>'})`).includes('<script>'));
+ assert.equal(run(`encodeInlineName("先生's")`),'%E5%85%88%E7%94%9F%27s');
+});
+
+test('タブ切替で確定した履歴へ戻らず、設定・時数タブ内でUndo/Redoが働く',()=>{
+ reset();for(const [id,el] of elements)if(id.endsWith('-modal'))el.classList.add('hidden');
+ run(`pushHistory();getActiveProfile().className='確定する学級';switchMainTab('settings');undoAction();`);assert.equal(run(`getActiveProfile().className`),'確定する学級');assert.equal(run('historyStack.length'),0);
+ run(`updateProfileSetting('shortRatio',0.75);undoAction();`);assert.equal(run(`getActiveProfile().shortRatio`),0.9);run('redoAction()');assert.equal(run(`getActiveProfile().shortRatio`),0.75);
+ run(`switchMainTab('hours');toggleHaitoLock();`);assert.equal(run(`getActiveProfile().haitoLocked`),false);run('undoAction()');assert.equal(run(`getActiveProfile().haitoLocked`),true);
+ run(`switchMainTab('annual');`);assert.equal(run('activeTab'),'editor');assert.ok(!html.includes('data-tab="annual"'));
+});
+
+test('新しい先生は表記モードを選択でき、他の先生の独自ブロックを引き継がない',()=>{
+ reset();run(`registerBlock(getActiveProfile(),'subject','独自教科');modalEditContext={mode:'new'};`);
+ for(const [id,value] of Object.entries({'profile-class-input':'1年ひまわり','profile-teacher-input':'先生','profile-type-select':'single','profile-grades-input':'1','profile-shift-mode':'toggle','profile-default-split':'split','profile-text-mode':'hiragana'}))element(id).value=value;
+ run('saveProfileModal()');assert.equal(run('getActiveProfile().textMode'),'hiragana');assert.equal(run('getActiveProfile().grades[0]'),1);assert.equal(run(`subjectDefs(getActiveProfile()).some(s=>s.name==='独自教科')`),false);
+ run(`saveStateToStorage();state=loadState();`);assert.equal(run('getActiveProfile().textMode'),'hiragana');
+});
+
+console.log('時間割の回帰検証が完了しました（41グループ）。');
