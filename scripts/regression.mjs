@@ -276,4 +276,43 @@ test('枠の文字・休日名・サイズはテンプレートに保存し、�
  assert.ok(markup.includes('width:92px'));assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic`),'詩を楽しもう');
 });
 
-console.log('時間割の回帰検証が完了しました（28グループ）。');
+
+
+test('日課メニューで土日・祝日を授業日にし、平日を休日にしても授業を保持する',()=>{
+ reset();run(`updateDayPattern('2026-12-26','normal6');updateDayPattern('2026-12-21','holiday');`);
+ assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-26')`),'');assert.equal(run(`slotKind(getActiveProfile(),'2026-12-26','p1')`),'subject');
+ assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-21')`),'休日');assert.equal(run(`slotKind(getActiveProfile(),'2026-12-21','p1')`),null);
+ assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName`),'国語');
+ assert.ok(run(`dayPatternOptions(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],'2026-12-21').includes('value="holiday" selected')`));
+ run(`updateDayPattern('2026-12-21','normal6');state.holidays['2026-12-26']='学校休日';`);assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-26')`),'');
+ run(`updateDayPattern('2026-12-26','holiday');saveStateToStorage();state=loadState();`);assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-26')`),'学校休日');
+ run(`undoAction()`);assert.equal(run(`dayOffLabel(getActiveProfile(),'2026-12-26')`),'');
+});
+
+test('休日にした授業は時数集計から除外し、別の週の休日設定も正しく扱う',()=>{
+ reset();const total=()=>run(`computeSubjectStats(getActiveProfile(),3,'year').actual[SUBJECT_DEFS.find(s=>s.name==='国語').id]`),before=total();
+ run(`updateDayPattern('2026-12-21','holiday')`);assert.equal(total(),before-1);
+ run(`ensureWeekData(getActiveProfile(),'2026-12-28').cells['2026-12-28']={p1:{isSplit:false,merged:{subjectName:'国語'},sub:{}}};getActiveProfile().weeks['2026-12-28'].dayTypes={'2026-12-28':'holiday'};`);assert.equal(total(),before-1);
+ run(`getActiveProfile().weeks['2026-12-28'].dayTypes['2026-12-28']='school'`);assert.equal(total(),before);
+});
+
+test('標準の印刷列幅は授業日の土日を平日と等幅にし、休日だけ細くする',()=>{
+ reset();const widths=run(`defaultPrintColumnWidths(1000,92,[{holiday:true,size:22},...Array.from({length:6},()=>({holiday:false}))])`);
+ assert.equal(widths.length,8);assert.ok(Math.abs(widths.reduce((a,b)=>a+b,0)-1000)<.001);for(const width of widths.slice(2))assert.equal(width,widths[2]);assert.ok(widths[1]<widths[2]);
+ const closed=run(`defaultPrintColumnWidths(700,88,Array.from({length:7},()=>({holiday:true,size:22})))`);assert.ok(closed.every(n=>Number.isFinite(n)&&n>0));assert.ok(Math.abs(closed.reduce((a,b)=>a+b,0)-700)<.001);
+ run(`getActiveProfile().weekdayLayout='sun-sat';`);const before=run(`printColumnLayoutKey(getActiveProfile(),getVisibleDates(getActiveProfile(),'2026-12-21'))`);
+ run(`updateDayPattern('2026-12-26','normal6');`);assert.notEqual(run(`printColumnLayoutKey(getActiveProfile(),getVisibleDates(getActiveProfile(),'2026-12-21'))`),before);
+});
+
+test('列境界の調整は隣接列だけを変え、総幅と最小幅を保持する',()=>{
+ reset();const widths=[90,100,100,100],next=Array.from(context.resizePrintColumnPair(widths,1,20));assert.deepEqual(next,[90,120,80,100]);assert.equal(next.reduce((a,b)=>a+b,0),390);
+ const limited=Array.from(context.resizePrintColumnPair(widths,1,1000));assert.equal(limited[2],32);assert.equal(limited[1]+limited[2],200);
+});
+
+test('青い文字ハンドルはサイズを連続変更し、向きと範囲を制御する',()=>{
+ reset();assert.equal(run(`fontSizeFromDrag(12,'e',100,50,150,50,50,50)`),24);assert.equal(run(`fontSizeFromDrag(12,'s',50,100,50,75,50,50)`),9);assert.equal(run(`fontSizeFromDrag(12,'se',100,100,200,200,50,50)`),36);
+ assert.equal(run(`fontSizeFromDrag(22,'s',50,100,50,250,50,50,64)`),64);
+ run(`openTemplateEditor();selectedPrintCell='1:p1:3';updatePrintCellFont(19);`);assert.equal(run(`getDesignProfile().printDesign.cellFonts['1:p1:3']`),19);run(`undoPrintDesign()`);assert.equal(run(`getDesignProfile().printDesign.cellFonts?.['1:p1:3']`),undefined);
+});
+
+console.log('時間割の回帰検証が完了しました（33グループ）。');
