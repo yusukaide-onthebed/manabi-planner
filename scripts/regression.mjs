@@ -9,7 +9,7 @@ const listeners = new Map(), stored = new Map(), elements = new Map();
 const element = id => {
   if (!elements.has(id)) {
     const classes = new Set(id.endsWith('-modal') ? ['hidden'] : []);
-    elements.set(id, { value: '', textContent: '', style: {}, dataset: {},
+    elements.set(id, { value: '', textContent: '', style: {}, dataset: {}, focus() {},
       classList: { contains: c => classes.has(c), add: (...cs) => cs.forEach(c => classes.add(c)), toggle: (c,force) => {if(force??!classes.has(c))classes.add(c);else classes.delete(c);}, remove: (...cs) => cs.forEach(c => classes.delete(c)) } });
   }
   return elements.get(id);
@@ -297,7 +297,7 @@ test('休日にした授業は時数集計から除外し、別の週の休日�
 });
 
 test('標準の印刷列幅は授業日の土日を平日と等幅にし、休日だけ細くする',()=>{
- reset();const widths=run(`defaultPrintColumnWidths(1000,92,[{holiday:true,size:22},...Array.from({length:6},()=>({holiday:false}))])`);
+ reset();const widths=run(`defaultPrintColumnWidths(1000,92,[{holiday:true,weekend:true,size:22},...Array.from({length:6},()=>({holiday:false}))])`);
  assert.equal(widths.length,8);assert.ok(Math.abs(widths.reduce((a,b)=>a+b,0)-1000)<.001);for(const width of widths.slice(2))assert.equal(width,widths[2]);assert.ok(widths[1]<widths[2]);
  const closed=run(`defaultPrintColumnWidths(700,88,Array.from({length:7},()=>({holiday:true,size:22})))`);assert.ok(closed.every(n=>Number.isFinite(n)&&n>0));assert.ok(Math.abs(closed.reduce((a,b)=>a+b,0)-700)<.001);
  run(`getActiveProfile().weekdayLayout='sun-sat';`);const before=run(`printColumnLayoutKey(getActiveProfile(),getVisibleDates(getActiveProfile(),'2026-12-21'))`);
@@ -373,4 +373,52 @@ test('新しい先生は表記モードを選択でき、他の先生の独自�
  run(`saveStateToStorage();state=loadState();`);assert.equal(run('getActiveProfile().textMode'),'hiragana');
 });
 
-console.log('時間割の回帰検証が完了しました（41グループ）。');
+
+test('平日の臨時休業は平日と等幅、土日の休日も標準幅の65%以上を保つ',()=>{
+ reset();const widths=run('defaultPrintColumnWidths(1000,92,[{holiday:true,weekend:true,size:22},{holiday:true,weekend:false,size:22},...Array.from({length:4},()=>({holiday:false})),{holiday:false,weekend:true}])');
+ assert.equal(widths[2],widths[3]);assert.equal(widths[7],widths[3]);assert.ok(Math.abs(widths[1]/widths[3]-.65)<.001);assert.ok(Math.abs(widths.reduce((a,b)=>a+b,0)-1000)<.001);
+});
+
+test('授業と日課の直接入力では一覧追加を毎回オンで開く',()=>{
+ reset();element('cell-register-blocks').checked=false;run("openCellModal('2026-12-21','p1','3')");assert.equal(element('cell-register-blocks').checked,true);
+ element('list-register-blocks').checked=false;run("openListEditor('2026-12-21','mod')");assert.equal(element('list-register-blocks').checked,true);
+});
+
+test('使用中の教科は削除前に警告し、一覧削除でも授業・配当・時数を保持する',()=>{
+ reset();const before=run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'year'))"),cell=run("JSON.stringify(getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1'))");
+ element('block-kind').value='subject';element('block-existing').value='国語';run('requestCatalogDelete()');assert.equal(element('catalog-delete-modal').classList.contains('hidden'),false);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),false);
+ run('confirmCatalogDelete()');assert.equal(run("blockNames(getActiveProfile(),'subject').includes('国語')"),false);assert.equal(run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'year'))"),before);assert.equal(run("JSON.stringify(getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1'))"),cell);
+ assert.equal(run("registerBlock(getActiveProfile(),'subject','国語')"),false);assert.equal(run("blockNames(getActiveProfile(),'subject').includes('国語')"),false);
+ run('saveStateToStorage();state=loadState()');assert.equal(run("blockNames(getActiveProfile(),'subject').includes('国語')"),false);assert.equal(run("blockNames(state.profiles[1],'subject').includes('国語')"),true);
+ run("setCatalogHidden(getActiveProfile(),'subject','国語',false)");assert.equal(run("blockNames(getActiveProfile(),'subject').includes('国語')"),true);
+});
+
+test('未使用の独自項目も削除・復元でき、配当警告は対象学年だけを数える',()=>{
+ reset();run("registerBlock(getActiveProfile(),'item','予備ノート');getActiveProfile().grades=[3];getActiveProfile().haito={3:{1:{kokugo:10}},4:{1:{kokugo:999}}};");
+ const id=run("subjectForName(getActiveProfile(),'国語').id");run('getActiveProfile().haito={3:{1:{['+JSON.stringify(id)+']:10}},4:{1:{['+JSON.stringify(id)+']:999}}}');assert.equal(run("catalogUsage(getActiveProfile(),'subject','国語').allocations"),10);
+ element('block-kind').value='item';element('block-existing').value='予備ノート';run('requestCatalogDelete()');assert.equal(run("blockNames(getActiveProfile(),'item').includes('予備ノート')"),false);run('requestCatalogDelete()');assert.equal(run("blockNames(getActiveProfile(),'item').includes('予備ノート')"),true);
+});
+
+test('教科の名前変更は集計IDと旧名の参照を保ち、日課・持ち物も既存週を更新する',()=>{
+ reset();const id=run("subjectForName(getActiveProfile(),'国語').id"),before=run("computeSubjectStats(getActiveProfile(),3,'year').actual[subjectForName(getActiveProfile(),'国語').id]");
+ assert.equal(run("renameCatalogBlock(getActiveProfile(),'subject','国語','ことば')"),true);assert.equal(run("subjectForName(getActiveProfile(),'ことば').id"),id);assert.equal(run("subjectForName(getActiveProfile(),'国語').id"),id);assert.equal(run("computeSubjectStats(getActiveProfile(),3,'year').actual[subjectForName(getActiveProfile(),'ことば').id]"),before);assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName"),'ことば');assert.equal(run("renameCatalogBlock(getActiveProfile(),'subject','ことば','算数')"),false);
+ run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','mod').list=['朝読書'];renameCatalogBlock(getActiveProfile(),'routine','朝読書','読書の時間')");assert.equal(run("getList(getActiveProfile(),'2026-12-21','mod')[0]"),'読書の時間');
+ run("registerBlock(getActiveProfile(),'item','予備ノート');getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','items').list=['予備ノート'];getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].item='予備ノート';renameCatalogBlock(getActiveProfile(),'item','予備ノート','連絡ノート')");assert.equal(run("getList(getActiveProfile(),'2026-12-21','items')[0]"),'連絡ノート');assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].item"),'連絡ノート');
+});
+
+test('ふりがなは漢字だけに分割し、かな・括弧・句読点には付けない',()=>{
+ reset();const output=(text,reading)=>run('renderStudentText(getActiveProfile(),'+JSON.stringify(text)+',{mode:"ruby",reading:'+JSON.stringify(reading)+'})');
+ assert.equal(output('詩を楽しもう','しをたのしもう'),'<ruby>詩<rt>し</rt></ruby>を<ruby>楽<rt>たの</rt></ruby>しもう');
+ assert.equal(output('書写（毛筆）','しょしゃ（もうひつ）'),'<ruby>書写<rt>しょしゃ</rt></ruby>（<ruby>毛筆<rt>もうひつ</rt></ruby>）');
+ assert.equal(output('思いやり・親切','おもいやり・しんせつ'),'<ruby>思<rt>おも</rt></ruby>いやり・<ruby>親切<rt>しんせつ</rt></ruby>');assert.equal(output('えいご','えいご'),'えいご');
+ run("var chosen=smartRubyParts('分数のたし算','ぶんすうのたしざん');chosen[2].enabled=false;");assert.equal(run("rubyTextHTML('分数のたし算','ぶんすうのたしざん',{},chosen)"),'<ruby>分数<rt>ぶんすう</rt></ruby>のたし算');
+});
+
+test('テンプレートの個別表記と選択した読み範囲を保存し、新しい内容には古い読みを流用しない',()=>{
+ reset();run("openTemplateEditor();selectedPrintText='2:p1:3:topic';updateSelectedPrintTextMode('ruby');getPrintDesign(getDesignProfile()).textFormats[selectedPrintText]={mode:'ruby',base:'分数のたし算',reading:'ぶんすうのたしざん',rubyParts:smartRubyParts('分数のたし算','ぶんすうのたしざん').map(part=>({...part,enabled:part.text==='分数'}))};namePrintTemplate('読みの範囲');savePrintTemplate();closeTemplateEditor();state=loadState()");
+ assert.ok(run("buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],getVisibleDates(getActiveProfile(),'2026-12-21')).includes('<ruby>分数<rt>ぶんすう</rt></ruby>のたし算')"));
+ assert.equal(run("getActiveProfile().printTemplates[0].design.textFormats['2:p1:3:topic'].rubyParts[2].enabled"),false);
+ assert.equal(run("printTextSpec(getPrintDesign(getActiveProfile()),'2:p1:3:topic','詩の世界').mode"),'ruby');assert.equal(run("printTextSpec(getPrintDesign(getActiveProfile()),'2:p1:3:topic','詩の世界').reading"),undefined);assert.equal(run("printTextSpec(getPrintDesign(getActiveProfile()),'2:p1:3:topic','詩の世界').rubyParts"),undefined);
+});
+
+console.log('時間割の回帰検証が完了しました（48グループ）。');
