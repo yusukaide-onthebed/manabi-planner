@@ -151,7 +151,7 @@ test('画像の移動範囲・先生別保存・トリミング・Undo', () => {
 test('画像貼り付けはテンプレート編集画面内だけで受け付ける', () => {
   const original=context.addDesignImages;let received=0,prevented=0;
   context.addDesignImages=files=>{received+=files.length;};
-  const event={clipboardData:{files:[{type:'image/png'}]},preventDefault(){prevented++;}};
+  const event={target:{closest:()=>null},clipboardData:{getData:()=>'',files:[{type:'image/png'}]},preventDefault(){prevented++;}};
   const paste=listeners.get('paste').at(-1);paste(event);assert.equal(received,0);
   element('template-editor-modal').classList.remove('hidden');paste(event);assert.equal(received,1);assert.equal(prevented,1);
   element('template-editor-modal').classList.add('hidden');context.addDesignImages=original;
@@ -239,4 +239,41 @@ test('印刷縮小後も左右の余白が等しく、日課を強制改行し�
  assert.ok(run(`buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21')).includes('routine-label')`));
 });
 
-console.log('時間割の回帰検証が完了しました（23グループ）。');
+
+
+test('ドラッグ開始・終了でヘルプを消し、待機中のタイマーを解除する',()=>{
+ reset();element('smart-hover-tooltip').style.opacity='1';run('hoverTimer=42;hideHoverTooltip()');assert.equal(element('smart-hover-tooltip').style.opacity,'0');assert.equal(run('hoverTimer'),null);
+ element('smart-hover-tooltip').style.opacity='1';listeners.get('dragstart').at(-1)();assert.equal(element('smart-hover-tooltip').style.opacity,'0');
+ element('smart-hover-tooltip').style.opacity='1';listeners.get('dragend').at(-1)();assert.equal(element('smart-hover-tooltip').style.opacity,'0');
+});
+
+test('休日の下校時刻は入力できず、土日授業パターンなら編集できる',()=>{
+ reset();assert.ok(run(`dismissalControls('2026-12-20','15:40').includes('aria-disabled="true"')`));assert.ok(!run(`dismissalControls('2026-12-21','15:40').includes('<button')`));
+ run(`state.holidays['2026-12-21']='学校休日';setDismissalPart('2026-12-21','hour','12');`);assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-21']`),undefined);
+ run(`getActiveProfile().customWeekLayouts=[{id:'school',name:'日曜授業',days:[6],weekendClasses:true}];getActiveProfile().weekdayLayout='school';setDismissalPart('2026-12-27','hour','12');`);assert.equal(run(`ensureWeekData(getActiveProfile(),'2026-12-21').dismissals['2026-12-27']`),'12:40');
+});
+
+test('自由回転の角度・15度スナップ・回転後の四隅をA4内に保つ',()=>{
+ reset();assert.equal(run('Math.round(rotationFromPointer(0,-Math.PI/2,1,0,0,0))'),90);assert.equal(run('rotationFromPointer(0,0,1,.3,0,0,true)'),15);
+ const image={x:290,y:200,width:90,height:45,rotation:37,lockRatio:true};context.rotatedFixture=image;run('constrainDesignImage(rotatedFixture)');
+ const a=image.rotation*Math.PI/180;for(const x of [-image.width/2,image.width/2])for(const y of [-image.height/2,image.height/2]){const px=image.x+image.width/2+x*Math.cos(a)-y*Math.sin(a),py=image.y+image.height/2+x*Math.sin(a)+y*Math.cos(a);assert.ok(px>=-0.001&&px<=297.001&&py>=-0.001&&py<=210.001);}
+ assert.ok(run(`designImageHTML({...rotatedFixture,id:'test',name:'test',src:'fixture',crop:{left:0,right:0,top:0,bottom:0}},true).includes('image-rotation-handle')`));
+});
+
+test('画像の貼り付けは回転と切り取りを複製し、独立して編集・Undoできる',()=>{
+ reset();run(`openTemplateEditor();designImageClipboard={id:'original',name:'fixture',src:'fixture',x:20,y:20,width:30,height:20,rotation:27,aspect:1.5,crop:{left:5,right:10,top:0,bottom:0}};pasteDesignImage();`);
+ assert.equal(run('getDesignProfile().printDesign.images[0].rotation'),27);assert.equal(run('getDesignProfile().printDesign.images[0].x'),25);assert.notEqual(run('getDesignProfile().printDesign.images[0].id'),'original');
+ run('getDesignProfile().printDesign.images[0].crop.left=15');assert.equal(run('designImageClipboard.crop.left'),5);run('undoPrintDesign()');assert.equal(run('getDesignProfile().printDesign.images.length'),0);
+ run(`for(let i=0;i<8;i++)pasteDesignImage();`);assert.equal(run('pasteDesignImage()'),false);assert.equal(run('getDesignProfile().printDesign.images.length'),8);
+});
+
+test('枠の文字・休日名・サイズはテンプレートに保存し、授業と別先生に影響しない',()=>{
+ reset();run(`openTemplateEditor();selectedPrintCell='1:p1:3';updatePrintCellFont(11);updatePrintLabelSetting('showWeekendNames',false);updatePrintLabelSetting('holidayFontSize',42);namePrintTemplate('文字確認');savePrintTemplate();closeTemplateEditor();state=loadState();`);
+ assert.equal(run(`getPrintDesign(getActiveProfile()).cellFonts['1:p1:3']`),11);assert.equal(run('getPrintDesign(getActiveProfile()).showWeekendNames'),false);assert.equal(run('getPrintDesign(state.profiles[1]).cellFonts'),undefined);
+ run(`getActiveProfile().weekdayLayout='sun-sat';state.holidays['2026-12-21']='学校記念日';`);
+ const markup=run(`buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21'))`);
+ assert.ok(!markup.includes('>日曜日<'));assert.ok(!markup.includes('>土曜日<'));assert.ok(markup.includes('font-size:42px'));assert.ok(markup.includes('学校記念日'));
+ assert.ok(markup.includes('width:92px'));assert.equal(run(`getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic`),'詩を楽しもう');
+});
+
+console.log('時間割の回帰検証が完了しました（28グループ）。');
