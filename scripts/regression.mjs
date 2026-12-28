@@ -609,4 +609,33 @@ test('ダークモードの標準教科カードは明るい文字で読みや�
  for(const name of run('subjectDefs(getActiveProfile()).map(s=>s.name)')){const bg=run(`lessonBackground({...getActiveProfile(),theme:'dark'},${JSON.stringify(name)})`),fg=run(`blockAppearance(getActiveProfile(),'subject',${JSON.stringify(name)},'dark').textColor`);assert.ok((luminance(fg)+.05)/(luminance(bg)+.05)>=4.5,name);}
 });
 
-console.log('時間割の回帰検証が完了しました（87グループ）。');
+test('日課と持ち物の一括設定は種類ごとに個別指定を解除し、他の種類を保つ',()=>{
+ reset();run("getActiveProfile().blockLooks={routine:{'朝読書':{lessonColor:'#112233',textColor:'#334455'}},item:{'習字セット':{lessonColor:'#445566'}}};saveThemeBlockSpec(getActiveProfile(),'routine','__all__',{lessonColor:'#d9eee5',textColor:'#164631',fill:'match',fontSize:16,height:48},'light')");
+ assert.equal(run("lessonBackground(getActiveProfile(),'朝読書','routine')"),'#d9eee5');assert.equal(run("lessonBackground(getActiveProfile(),'朝学習','routine')"),'#d9eee5');assert.equal(run("blockAppearance(getActiveProfile(),'routine','朝読書').textColor"),'#164631');assert.equal(run("lessonBackground(getActiveProfile(),'習字セット','item')"),'#445566');
+ run("saveThemeBlockSpec(getActiveProfile(),'item','__all__',{lessonColor:'#eeddff',textColor:'#332244',fill:'match'},'light');saveStateToStorage();state=loadState()");assert.equal(run("blockAppearance(getActiveProfile(),'item','習字セット').background"),'#eeddff');assert.equal(run("lessonBackground(getActiveProfile(),'朝読書','routine')"),'#d9eee5');
+});
+
+test('日課の一括設定はダークだけに保存でき、あとから個別に上書きできる',()=>{
+ reset();run("saveThemeBlockSpec(getActiveProfile(),'routine','__all__',{lessonColor:'#234567',textColor:'#ffffff',fill:'match'},'dark')");assert.equal(run("blockAppearance(getActiveProfile(),'routine','朝読書','dark').background"),'#234567');assert.notEqual(run("blockAppearance(getActiveProfile(),'routine','朝読書','light').background"),'#234567');run("saveThemeBlockSpec(getActiveProfile(),'routine','朝読書',{lessonColor:'#345678'},'dark')");assert.equal(run("blockAppearance(getActiveProfile(),'routine','朝読書','dark').background"),'#345678');assert.equal(run("blockAppearance(getActiveProfile(),'routine','朝学習','dark').background"),'#234567');
+});
+
+test('リストの連続クリックは標準400msを超えると編集を開かない',()=>{
+ reset();const original=context.openPaletteBlock;let opened=0;context.openPaletteBlock=()=>opened++;
+ const source={dataset:{paletteKind:'subject',paletteName:'国語'}},event={clientX:10,clientY:20};run('lastPaletteTap=null');context.consumePaletteTap(source,event,1000);context.consumePaletteTap(source,event,3000);assert.equal(opened,0);context.consumePaletteTap(source,event,3300);assert.equal(opened,1);context.consumePaletteTap(source,event,3400);assert.equal(opened,1);context.openPaletteBlock=original;
+});
+
+test('ダブルクリックは違う項目・遠い位置のクリックを合算しない',()=>{
+ reset();const original=context.openPaletteBlock;let opened=0;context.openPaletteBlock=()=>opened++;
+ const a={dataset:{paletteKind:'item',paletteName:'A'}},b={dataset:{paletteKind:'item',paletteName:'B'}},event={clientX:0,clientY:0};run('lastPaletteTap=null');context.consumePaletteTap(a,event,1000);context.consumePaletteTap(b,event,1100);context.consumePaletteTap(b,{clientX:20,clientY:0},1200);assert.equal(opened,0);context.consumePaletteTap(b,{clientX:21,clientY:0},1300);assert.equal(opened,1);context.openPaletteBlock=original;
+});
+
+test('リスト編集のジェスチャーと間隔は先生ごとに保存し、右クリックモードでは連続クリックを無視する',()=>{
+ reset();run("getActiveProfile().interactionSettings={paletteEditGesture:'right',paletteDoubleClickMs:600};saveStateToStorage();state=loadState()");assert.equal(run('paletteDoubleClickDelay()'),600);assert.equal(run('interactionSettings(state.profiles[1]).paletteEditGesture'),'double');
+ const original=context.openPaletteBlock;let opened=0;context.openPaletteBlock=()=>opened++;const source={dataset:{paletteKind:'routine',paletteName:'朝読書'}},e={clientX:0,clientY:0};context.consumePaletteTap(source,e,1000);context.consumePaletteTap(source,e,1100);assert.equal(opened,0);let prevented=false;context.paletteContextMenu({target:{closest:()=>source},preventDefault(){prevented=true;},stopPropagation(){}});assert.equal(opened,1);assert.equal(prevented,true);context.openPaletteBlock=original;
+});
+
+test('長めの間隔設定では500msの連続クリックを受け付ける',()=>{
+ reset();run("getActiveProfile().interactionSettings={paletteEditGesture:'both',paletteDoubleClickMs:600};lastPaletteTap=null");const original=context.openPaletteBlock;let opened=0;context.openPaletteBlock=()=>opened++;const source={dataset:{paletteKind:'subject',paletteName:'算数'}},e={clientX:0,clientY:0};context.consumePaletteTap(source,e,1000);context.consumePaletteTap(source,e,1500);assert.equal(opened,1);context.openPaletteBlock=original;
+});
+
+console.log('時間割の回帰検証が完了しました（93グループ）。');
