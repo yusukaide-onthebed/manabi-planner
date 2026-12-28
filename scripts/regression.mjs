@@ -647,12 +647,12 @@ test('画像の回転リセットと削除は切り取りを壊さず、専用�
  reset();run("openTemplateEditor();getPrintDesign(getDesignProfile()).images=[{id:'rotate-test',src:'fixture',x:40,y:40,width:30,height:20,aspect:1.5,rotation:32,crop:{left:5,right:0,top:3,bottom:0}}];selectedDesignImage='rotate-test';updateImageRotation(0)");assert.equal(run('getPrintDesign(getDesignProfile()).images[0].rotation'),0);assert.equal(run('getPrintDesign(getDesignProfile()).images[0].crop.left'),5);run('undoPrintDesign()');assert.equal(run('getPrintDesign(getDesignProfile()).images[0].rotation'),32);run("selectedDesignImage='rotate-test';removeDesignImage()");assert.equal(run('getPrintDesign(getDesignProfile()).images.length'),0);run('undoPrintDesign()');assert.equal(run('getPrintDesign(getDesignProfile()).images.length'),1);
 });
 
-test('各学期と年間合計を同時に表示し、年間のサイト外実施は各学期の合計を使う',()=>{
- reset();run("haitoGrade=3;updateExternalHours(3,'term1','kokugo',12.5);updateExternalHours(3,'term2','kokugo',7);renderHoursStats()");const content=element('hours-stats-table').innerHTML;for(const key of ['term1','term2','term3','year'])assert.ok(content.includes('data-stats-scope="'+key+'"'));const annual=content.split('data-stats-scope="year"')[1];assert.ok(annual.includes('19.5'));assert.ok(!annual.includes('type="number"'));assert.ok(content.includes('国語 1学期 サイト外実施時数'));
+test('左の学期だけを切り替え、年間合計は常に右の表として保持する',()=>{
+ reset();run("haitoGrade=3;updateExternalHours(3,'term1','kokugo',12.5);updateExternalHours(3,'term2','kokugo',7);setHoursStatsTerm('term1')");let content=element('hours-stats-table').innerHTML;assert.ok(content.includes('data-stats-scope="term1"'));assert.ok(!content.includes('data-stats-scope="term2"'));assert.equal((content.match(/class="hours-stat-card"/g)||[]).length,2);const annual=content.split('data-stats-scope="year"')[1];assert.ok(annual.includes('19.5'));assert.ok(!annual.includes('type="number"'));run("setHoursStatsTerm('term3')");content=element('hours-stats-table').innerHTML;assert.ok(content.includes('data-stats-scope="term3"'));assert.ok(content.includes('data-stats-scope="year"'));assert.ok(!content.includes('data-stats-scope="term1"'));
 });
 
-test('集計を隠しても時数は保持し、先生別保存・再表示・Undoに対応する',()=>{
- reset();run("haitoGrade=3;updateExternalHours(3,'term1','kokugo',15);toggleHoursStatScope('term1',false);saveStateToStorage();state=loadState();renderHoursStats()");assert.ok(!element('hours-stats-table').innerHTML.includes('data-stats-scope="term1"'));assert.equal(run("externalHoursFor(getActiveProfile(),3,'term1','kokugo')"),15);assert.equal(run('state.profiles[1].hoursStatsVisibility'),undefined);run("toggleHoursStatScope('term1',true)");assert.ok(element('hours-stats-table').innerHTML.includes('data-stats-scope="term1"'));run('undoAction()');assert.equal(run('getActiveProfile().hoursStatsVisibility.term1'),false);
+test('学期の選択を先生別に保存し、切り替えとUndoでも入力時数を維持する',()=>{
+ reset();run("haitoGrade=3;getActiveProfile().hoursStatsVisibility={term1:false,year:false};updateExternalHours(3,'term1','kokugo',15);setHoursStatsTerm('term1');saveStateToStorage();state=loadState();renderHoursStats()");assert.ok(element('hours-stats-table').innerHTML.includes('data-stats-scope="term1"'));assert.ok(element('hours-stats-table').innerHTML.includes('data-stats-scope="year"'));assert.equal(run("externalHoursFor(getActiveProfile(),3,'term1','kokugo')"),15);assert.equal(run('state.profiles[1].hoursStatsTerm'),undefined);run("setHoursStatsTerm('term2');undoAction()");assert.equal(run('getActiveProfile().hoursStatsTerm'),'term1');assert.equal(run("externalHoursFor(getActiveProfile(),3,'term1','kokugo')"),15);
 });
 
 test('編集ボタンは標準表示、追加ボタンは新規入力、個別選択はその項目を開く',()=>{
@@ -671,4 +671,31 @@ test('ヘルプをクリックすると待たずに説明を表示し、通常�
  reset();const help={dataset:{hoverTip:'色の説明'},getAttribute(){return null;},removeAttribute(){},getBoundingClientRect(){return {left:20,bottom:50};}};let prevented=false;context.window.innerWidth=1280;context.window.innerHeight=720;context.clickHelpTooltip({target:{closest:()=>help},preventDefault(){prevented=true;},stopPropagation(){}});assert.equal(element('smart-hover-tooltip').textContent,'色の説明');assert.equal(element('smart-hover-tooltip').style.opacity,'1');assert.equal(prevented,true);run('hideHoverTooltip()');assert.equal(element('smart-hover-tooltip').style.opacity,'0');
 });
 
-console.log('時間割の回帰検証が完了しました（101グループ）。');
+test('削除した教科をひらがなで再入力しても別項目として復活させない',()=>{
+ reset();run("setCatalogHidden(getActiveProfile(),'subject','国語',true)");assert.equal(run("registerBlock(getActiveProfile(),'subject','こくご')"),false);assert.equal(run("blockNames(getActiveProfile(),'subject').includes('こくご')"),false);
+});
+
+test('削除状態は漢字・ひらがな・ふりがなと全配色の切り替えで保持する',()=>{
+ reset();run("setCatalogHidden(getActiveProfile(),'subject','こくご',true);setCatalogHidden(getActiveProfile(),'routine','あさどくしょ',true);setCatalogHidden(getActiveProfile(),'item','しゅうじせっと',true)");
+ for(const mode of ['kanji','hiragana','ruby'])for(const theme of ['light','dark','contrast']){run(`saveClassTextMode('${mode}');setTheme('${theme}');saveStateToStorage();state=loadState()`);assert.equal(run("blockNames(getActiveProfile(),'subject').includes('国語')"),false);assert.equal(run("blockNames(getActiveProfile(),'routine').includes('朝読書')"),false);assert.equal(run("blockNames(getActiveProfile(),'item').includes('習字セット')"),false);assert.equal(run("isCatalogHidden(state.profiles[1],'subject','国語')"),false);}
+ assert.ok(run("getActiveProfile().hiddenSubjectIds.includes('kokugo')"));assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName"),'国語');
+});
+
+test('旧データのひらがな削除名を移行し、別表記の登録済み項目も勝手に復活させない',()=>{
+ reset();run("getActiveProfile().hiddenBlocks={subject:['国語'],item:['しゅうじせっと']};getActiveProfile().customSubjects=[{id:'legacy-kokugo',name:'こくご',color:'#64748b'}];saveStateToStorage();state=loadState()");assert.equal(run("blockNames(getActiveProfile(),'subject').includes('こくご')"),false);assert.equal(run("blockNames(getActiveProfile(),'item').includes('習字セット')"),false);assert.equal(run("getActiveProfile().customSubjects.length"),1);run("setCatalogHidden(getActiveProfile(),'subject','国語',false)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),false);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','こくご')"),false);
+});
+
+test('削除中の教科を改名してもIDで保持し、復元後に古い別表記の削除を残さない',()=>{
+ reset();run("setCatalogHidden(getActiveProfile(),'subject','国語',true);renameCatalogBlock(getActiveProfile(),'subject','国語','ことば');saveStateToStorage();state=loadState()");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','ことば')"),true);assert.equal(run("registerBlock(getActiveProfile(),'subject','国語')"),false);run("setCatalogHidden(getActiveProfile(),'subject','ことば',false)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','ことば')"),false);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),false);
+});
+
+test('日課と持ち物の別表記を再入力しても削除状態を解除したり重複登録したりしない',()=>{
+ reset();run("setCatalogHidden(getActiveProfile(),'routine','朝読書',true);setCatalogHidden(getActiveProfile(),'item','体操服',true)");assert.equal(run("registerBlock(getActiveProfile(),'routine','あさどくしょ')"),false);assert.equal(run("registerBlock(getActiveProfile(),'item','たいそうふく')"),false);assert.equal(run("registerBlock(getActiveProfile(),'item','タイソウフク')"),false);assert.equal(run("isCatalogHidden(getActiveProfile(),'item','体操服')"),true);
+});
+
+test('外部時数の入力では表の要素を置き換えず、年間合計だけをその場で更新する',()=>{
+ reset();run('haitoGrade=3');const originalQuery=context.document.querySelectorAll,originalRender=context.renderHoursView;let redraws=0;context.renderHoursView=()=>redraws++;
+ const makeRow=scope=>({dataset:{subjectId:'shakai'},closest:()=>({dataset:{statsScope:scope}}),cells:Array.from({length:6},()=>({textContent:'',querySelector(){return this;}}))}),term=makeRow('term1'),year=makeRow('year');const cells=term.cells;context.document.querySelectorAll=()=>[term,year];run("updateExternalHours(3,'term1','shakai',12.5)");assert.equal(redraws,0);assert.equal(term.cells,cells);assert.equal(term.cells[4].textContent,12.5);assert.equal(year.cells[3].textContent,12.5);assert.equal(year.cells[4].textContent,12.5);context.document.querySelectorAll=originalQuery;context.renderHoursView=originalRender;
+});
+
+console.log('時間割の回帰検証が完了しました（107グループ）。');

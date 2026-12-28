@@ -454,6 +454,14 @@
     .hours-stats-controls{max-width:1200px;margin:24px auto 12px;display:flex;align-items:center;justify-content:center;gap:20px;}.hours-stats-controls h3{font-size:14px;font-weight:700;}.hours-stats-controls details{font-size:12px;position:relative;}.hours-stats-controls summary{cursor:pointer;border:1px solid var(--walnut-border);border-radius:16px;padding:6px 12px;}.hours-stats-controls details>div{position:absolute;right:0;z-index:20;min-width:150px;background:var(--bg-surface);border:1px solid var(--walnut-border);border-radius:10px;padding:12px;box-shadow:0 6px 20px #0002;}.hours-stats-controls label{display:flex;gap:8px;margin:7px 0;}
     #hours-stats-table{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px;overflow:visible;}.hours-stat-card{min-width:0;border:1px solid var(--walnut-border);border-radius:12px;overflow:hidden;}.hours-stat-card header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg-canvas);font-size:13px;font-weight:600;}.hours-stat-card header button{font-size:16px;color:var(--ink-secondary);padding:0 5px;}.hours-stat-scroll{overflow:auto;}#hours-stats-table table{width:100%;font-size:12px;border-collapse:collapse;}#hours-stats-table th,#hours-stats-table td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--walnut-border);}#hours-stats-table th:first-child,#hours-stats-table td:first-child{text-align:left;min-width:65px;}#hours-stats-table input{width:62px;border:1px solid var(--walnut-border);border-radius:6px;padding:4px;background:var(--bg-surface);text-align:right;}
 
+
+    #hours-stats-table{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+    .hours-stat-card header{height:46px;box-sizing:border-box;}
+    .hours-term-tabs{display:flex;gap:3px;align-items:center;}.hours-term-tabs button{font-size:12px;padding:5px 12px;border-radius:16px;white-space:nowrap;color:var(--ink-secondary);}.hours-term-tabs button[aria-selected=true]{background:#1e3932;color:#fff;}
+    #hours-stats-table th,#hours-stats-table td{height:32px;box-sizing:border-box;padding:3px 8px;line-height:20px;}
+    #hours-stats-table input[type=number]{height:24px;min-height:0;line-height:20px;padding:1px 4px;box-sizing:border-box;margin:0;}
+    @media(max-width:1050px){#hours-stats-table{grid-template-columns:1fr;}}
+
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -994,7 +1002,7 @@
             delete parsed.holidays['2026-12-23'];
             parsed.holidays['2026-02-23'] = '天皇誕生日';
           }
-          for(const p of parsed.profiles||[]){normalizeTemplateNames(p);if(!p.holidayStyleVersion){if(!p.holidayDisplayStyle||p.holidayDisplayStyle==='hatch')p.holidayDisplayStyle='gray';p.holidayStyleVersion=2;}}
+          for(const p of parsed.profiles||[]){normalizeCatalogHidden(p);normalizeTemplateNames(p);if(!p.holidayStyleVersion){if(!p.holidayDisplayStyle||p.holidayDisplayStyle==='hatch')p.holidayDisplayStyle='gray';p.holidayStyleVersion=2;}}
           const years=[new Date().getFullYear(),new Date().getFullYear()+1];for(const p of parsed.profiles||[])for(const monday of Object.keys(p.weeks||{}))years.push(Number(monday.slice(0,4)));ensureHolidayYears(parsed,years);return parsed;
         }
       } catch (e) { console.warn(e); }
@@ -1922,10 +1930,7 @@
       saveStateToStorage();
       renderHoursView();
     }
-    function setStatsScope(scope) {
-      statsScope = scope;
-      renderHoursView();
-    }
+    function setStatsScope(scope) {if(['term1','term2','term3'].includes(scope))setHoursStatsTerm(scope);}
 
     function renderSettingsView() {
       const p = getActiveProfile();applyTheme();document.getElementById('settings-text-mode').value=p.textMode||'kanji';
@@ -3068,7 +3073,7 @@
     }
 
     function registerBlock(profile,kind,name,options={}) {
-      if(!['subject','routine','item'].includes(kind))return false;name=String(name).trim().slice(0,80);if(!name||blockNames(profile,kind,true).includes(name))return false;
+      if(!['subject','routine','item'].includes(kind))return false;name=canonicalCatalogName(profile,kind,String(name).trim().slice(0,80));if(!name||blockNames(profile,kind,true).includes(name))return false;
       if(kind==='subject'){profile.customSubjects||=[];profile.customSubjects.push({id:'custom-'+crypto.randomUUID(),name,color:options.color||'#64748B'});}else(kind==='routine'?profile.routines:profile.items).push(name);return true;
     }
 
@@ -3136,7 +3141,9 @@
     }
 
     function isCatalogHidden(profile,kind,name) {
-      return (profile.hiddenBlocks?.[kind]||[]).includes(name);
+      const canonical=canonicalCatalogName(profile,kind,name),def=kind==='subject'?subjectDefs(profile).find(row=>row.name===canonical):null;
+      if(def&&(profile.hiddenSubjectIds||[]).includes(def.id))return true;
+      return (profile.hiddenBlocks?.[kind]||[]).some(saved=>equivalentCatalogNames(profile,kind,saved,canonical));
     }
 
     function catalogUsage(profile,kind,name) {
@@ -3151,7 +3158,9 @@
     }
 
     function setCatalogHidden(profile,kind,name,hidden) {
-      profile.hiddenBlocks||={};profile.hiddenBlocks[kind]||=[];profile.hiddenBlocks[kind]=hidden?[...new Set([...profile.hiddenBlocks[kind],name])]:profile.hiddenBlocks[kind].filter(word=>word!==name);
+      name=canonicalCatalogName(profile,kind,name);profile.hiddenBlocks||={};const previous=profile.hiddenBlocks[kind]||[];
+      profile.hiddenBlocks[kind]=hidden?[...new Set([...previous,name])]:previous.filter(word=>!equivalentCatalogNames(profile,kind,word,name));
+      if(kind==='subject'){const ids=subjectDefs(profile).filter(row=>equivalentCatalogNames(profile,kind,row.name,name)).map(row=>row.id);if(ids.length)profile.hiddenSubjectIds=hidden?[...new Set([...(profile.hiddenSubjectIds||[]),...ids])]:(profile.hiddenSubjectIds||[]).filter(id=>!ids.includes(id));}
     }
 
     function renameCatalogBlock(profile,kind,oldName,newName) {
@@ -3303,7 +3312,7 @@
 
     function updateExternalHours(grade,term,id,value) {
       if(!['term1','term2','term3'].includes(term)||!getActiveProfile().grades.includes(grade))return;const n=Number(String(value).replace(/[０-９]/g,s=>String.fromCharCode(s.charCodeAt(0)-0xFEE0)));if(!Number.isFinite(n)||n<0||n>10000){showToast('0〜10000の時数を入力してください');renderHoursView();return;}
-      const p=getActiveProfile();pushHistory();p.externalHours||={};p.externalHours[grade]||={};p.externalHours[grade][term]||={};p.externalHours[grade][term][id]=roundHours(n);saveStateToStorage();renderHoursView();renderPalette();renderHoursSidebar();
+      const p=getActiveProfile();pushHistory();p.externalHours||={};p.externalHours[grade]||={};p.externalHours[grade][term]||={};p.externalHours[grade][term][id]=roundHours(n);saveStateToStorage();if(!refreshHoursStatValues())renderHoursView();renderPalette();renderHoursSidebar();
     }
 
     function renderArchivedSubjects() {
@@ -3325,7 +3334,7 @@
       const def=subjectDefs(profile).find(s=>s.id===id);if(!def)return false;const names=new Set([def.name,...def.aliases]);
       const visit=node=>{if(!node||typeof node!=='object')return;if(names.has(node.subjectName)){for(const k of Object.keys(node))delete node[k];return;}if(node.countSubjectId===id)delete node.countSubjectId;for(const v of Object.values(node))if(v&&typeof v==='object')visit(v);};visit(profile.weeks);
       for(const groups of [profile.haito,profile.externalHours])for(const grade of Object.values(groups||{}))for(const term of Object.values(grade||{}))delete term[id];
-      profile.purgedSubjects=[...new Set([...(profile.purgedSubjects||[]),id])];profile.customSubjects=(profile.customSubjects||[]).filter(s=>s.id!==id);delete profile.subjectEdits?.[id];delete profile.subjectColors?.[id];for(const name of names){delete profile.blockLooks?.subject?.[name];delete profile.displayWords?.[name];for(const bucket of Object.values(profile.blockThemes||{}))delete bucket.blockLooks?.subject?.[name];}profile.hiddenBlocks||={};profile.hiddenBlocks.subject=(profile.hiddenBlocks.subject||[]).filter(n=>!names.has(n));return true;
+      profile.hiddenSubjectIds=(profile.hiddenSubjectIds||[]).filter(key=>key!==id);profile.purgedSubjects=[...new Set([...(profile.purgedSubjects||[]),id])];profile.customSubjects=(profile.customSubjects||[]).filter(s=>s.id!==id);delete profile.subjectEdits?.[id];delete profile.subjectColors?.[id];for(const name of names){delete profile.blockLooks?.subject?.[name];delete profile.displayWords?.[name];for(const bucket of Object.values(profile.blockThemes||{}))delete bucket.blockLooks?.subject?.[name];}profile.hiddenBlocks||={};profile.hiddenBlocks.subject=(profile.hiddenBlocks.subject||[]).filter(n=>!names.has(n));return true;
     }
 
     function confirmPurgeSubject() {if(!pendingPurgeSubject)return;pushHistory();purgeSubject(getActiveProfile(),pendingPurgeSubject);closePurgeSubject();saveStateToStorage();renderAll();showToast('教科と関連データを完全削除しました（元に戻すで復元できます）');}
@@ -3578,21 +3587,46 @@
       const bucket=theme==='light'?profile:profile.blockThemes[theme];if(kind==='subject'){bucket.paletteAppearance.lessonColor=color;for(const rows of Object.values(bucket.blockLooks||{}))for(const look of Object.values(rows))delete look.lessonColor;for(const defaults of Object.values(bucket.paletteKindAppearance||{}))delete defaults.lessonColor;}
       else{bucket.paletteKindAppearance[kind].lessonColor=color;for(const look of Object.values(bucket.blockLooks?.[kind]||{}))delete look.lessonColor;}
     }
-    function hoursStatScopes() {return [['term1','1学期'],['term2','2学期'],['term3','3学期'],['year','年間合計']];}
-    function toggleHoursStatScope(scope,visible) {if(!hoursStatScopes().some(([key])=>key===scope))return;pushHistory();getActiveProfile().hoursStatsVisibility={...getActiveProfile().hoursStatsVisibility,[scope]:!!visible};saveStateToStorage();renderHoursStats();}
+    function hoursStatScopes(profile=getActiveProfile()) {const term=['term1','term2','term3'].includes(profile.hoursStatsTerm)?profile.hoursStatsTerm:currentTerm(profile);return [[term,term.replace('term','')+'学期'],['year','年間合計']];}
+
+    function setHoursStatsTerm(term) {if(!['term1','term2','term3'].includes(term))return;pushHistory();getActiveProfile().hoursStatsTerm=term;statsScope=term;saveStateToStorage();renderHoursStats();}
+
     function renderHoursStats() {
-      const p=getActiveProfile(),scopes=hoursStatScopes();document.getElementById('hours-stats-controls').innerHTML='<h3>実施・残り時数集計</h3><details><summary>表示する集計</summary><div>'+scopes.map(([key,label])=>'<label><input type="checkbox" '+(p.hoursStatsVisibility?.[key]!==false?'checked':'')+' onchange="toggleHoursStatScope(\''+key+'\',this.checked)">'+label+'</label>').join('')+'</div></details>';
-      document.getElementById('hours-stats-table').innerHTML=scopes.filter(([key])=>p.hoursStatsVisibility?.[key]!==false).map(([scope,label])=>{
-        const stats=computeSubjectStats(p,haitoGrade,scope);return '<section class="hours-stat-card" data-stats-scope="'+scope+'"><header><h4>'+label+'</h4><button aria-label="'+label+'の集計を非表示" onclick="toggleHoursStatScope(\''+scope+'\',false)">×</button></header><div class="hours-stat-scroll"><table><thead><tr><th>教科</th><th>予定</th><th>サイト内</th><th>サイト外</th><th>実施合計</th><th>残り</th></tr></thead><tbody>'+activeSubjectDefs(p).map(s=>{
+      const p=getActiveProfile(),scopes=hoursStatScopes(p),selected=scopes[0][0];document.getElementById('hours-stats-controls').innerHTML='<h3>実施・残り時数集計</h3>';
+      document.getElementById('hours-stats-table').innerHTML=scopes.map(([scope,label])=>{
+        const stats=computeSubjectStats(p,haitoGrade,scope),tabs=scope==='year'?'<h4>年間合計</h4>':'<div class="hours-term-tabs" role="tablist" aria-label="集計する学期">'+['term1','term2','term3'].map(term=>'<button role="tab" aria-selected="'+(selected===term)+'" onclick="setHoursStatsTerm(\''+term+'\')">'+term.replace('term','')+'学期</button>').join('')+'</div>';
+        return '<section class="hours-stat-card" data-stats-scope="'+scope+'"><header>'+tabs+'</header><div class="hours-stat-scroll"><table><thead><tr><th>教科</th><th>予定</th><th>サイト内</th><th>サイト外</th><th>実施合計</th><th>残り</th></tr></thead><tbody>'+activeSubjectDefs(p).map(s=>{
           const external=scope==='year'?roundHours(stats.external[s.id]):'<input type="number" min="0" max="10000" step="0.1" aria-label="'+escapeHtml(s.name)+' '+scope.replace('term','')+'学期 サイト外実施時数" value="'+(p.externalHours?.[haitoGrade]?.[scope]?.[s.id]||0)+'" onchange="updateExternalHours('+haitoGrade+',\''+scope+'\',\''+s.id+'\',this.value)">';
-          return '<tr><td><button class="subject-edit-link" onclick="openSubjectEditor(\''+encodeInlineName(s.name)+'\')">'+escapeHtml(s.name)+'</button></td><td>'+roundHours(stats.planned[s.id])+'</td><td>'+roundHours(stats.inApp[s.id])+'</td><td>'+external+'</td><td>'+roundHours(stats.actual[s.id])+'</td><td><strong>'+roundHours(Math.max(0,(stats.planned[s.id]||0)-(stats.actual[s.id]||0)))+'</strong></td></tr>';
+          return '<tr data-subject-id="'+escapeHtml(s.id)+'"><td><button class="subject-edit-link" onclick="openSubjectEditor(\''+encodeInlineName(s.name)+'\')">'+escapeHtml(s.name)+'</button></td><td>'+roundHours(stats.planned[s.id])+'</td><td>'+roundHours(stats.inApp[s.id])+'</td><td>'+external+'</td><td>'+roundHours(stats.actual[s.id])+'</td><td><strong>'+roundHours(Math.max(0,(stats.planned[s.id]||0)-(stats.actual[s.id]||0)))+'</strong></td></tr>';
         }).join('')+'</tbody></table></div></section>';
       }).join('');
     }
+
+    function refreshHoursStatValues() {
+      const rows=[...document.querySelectorAll('#hours-stats-table tr[data-subject-id]')];if(!rows.length)return false;const p=getActiveProfile(),statsByScope={};
+      for(const row of rows){const scope=row.closest('[data-stats-scope]').dataset.statsScope,id=row.dataset.subjectId,stats=statsByScope[scope]||=(computeSubjectStats(p,haitoGrade,scope));row.cells[1].textContent=roundHours(stats.planned[id]);row.cells[2].textContent=roundHours(stats.inApp[id]);if(scope==='year')row.cells[3].textContent=roundHours(stats.external[id]);row.cells[4].textContent=roundHours(stats.actual[id]);row.cells[5].querySelector('strong').textContent=roundHours(Math.max(0,(stats.planned[id]||0)-(stats.actual[id]||0)));}return true;
+    }
+
     function clickHelpTooltip(e) {
       const el=e.target.closest('.workspace-help-icon,[data-help]');if(!el)return;const message=el.dataset.hoverTip||el.getAttribute('title');if(!message)return;e.preventDefault();e.stopPropagation();hideHoverTooltip();hoverElement=el;el.dataset.hoverTip=message;el.removeAttribute('title');const rect=el.getBoundingClientRect(),tip=document.getElementById('smart-hover-tooltip');tip.textContent=message;tip.style.left=Math.max(8,Math.min(window.innerWidth-300,rect.left))+'px';tip.style.top=Math.max(8,Math.min(window.innerHeight-100,rect.bottom+8))+'px';tip.style.opacity='1';
     }
     document.addEventListener('click',clickHelpTooltip);
+
+
+    function catalogNameVariants(profile,kind,name) {
+      const def=kind==='subject'?subjectDefs(profile).find(row=>row.name===name):null,dict=readingDictionary(profile),words=[name,...(def?.aliases||[])];
+      return [...new Set(words.flatMap(word=>[word,dict[word],profile.blockLooks?.[kind]?.[word]?.reading,profile.displayWords?.[word]?.reading]).filter(Boolean).map(word=>kanaNormalized(String(word).trim())))];
+    }
+    function canonicalCatalogName(profile,kind,value) {
+      const name=String(value??'').trim(),defs=kind==='subject'?subjectDefs(profile):[],names=kind==='subject'?defs.map(row=>row.name):kind==='routine'?profile.routines||[]:profile.items||[];
+      if(names.includes(name))return name;const byId=defs.find(row=>row.id===name);if(byId)return byId.name;const normalized=kanaNormalized(name),matches=names.filter(word=>catalogNameVariants(profile,kind,word).includes(normalized));return matches.length===1?matches[0]:name;
+    }
+    function normalizeCatalogHidden(profile) {
+      for(const kind of ['subject','routine','item']){const old=profile.hiddenBlocks?.[kind];if(!old)continue;profile.hiddenBlocks[kind]=[...new Set(old.map(name=>canonicalCatalogName(profile,kind,name)))];}
+      const defs=subjectDefs(profile),ids=new Set(profile.hiddenSubjectIds||[]);for(const name of profile.hiddenBlocks?.subject||[])for(const row of defs.filter(def=>equivalentCatalogNames(profile,'subject',def.name,name)))ids.add(row.id);if(ids.size)profile.hiddenSubjectIds=[...ids];
+    }
+
+    function equivalentCatalogNames(profile,kind,a,b) {return canonicalCatalogName(profile,kind,a)===canonicalCatalogName(profile,kind,b)||catalogNameVariants(profile,kind,a).includes(kanaNormalized(String(b).trim()))||catalogNameVariants(profile,kind,b).includes(kanaNormalized(String(a).trim()));}
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
