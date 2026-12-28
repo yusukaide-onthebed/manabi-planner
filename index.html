@@ -507,7 +507,7 @@
           <button onclick="shiftWeek(-1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">◀</button>
           <span id="week-label" title="未選択時：A / ← で前週、D / → で翌週。Escで選択解除" class="text-xs font-bold px-2 text-[#1E3932]"></span>
           <button onclick="shiftWeek(1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">▶</button>
-          <button onclick="copyPreviousWeek()" class="ml-1 px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">前週コピー</button>
+          <button onclick="copyCurrentWeek()" class="config-secondary">この週をコピー</button><button id="paste-week-button" onclick="pasteCopiedWeek()" class="config-secondary disabled:opacity-40 disabled:cursor-default" disabled>ペースト</button>
           <button onclick="openHolidayModal()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">休日設定</button>
         </div>
 
@@ -531,7 +531,7 @@
             <option value="left">左揃え</option>
             <option value="right">右揃え</option>
           </select>
-          <button onclick="goCurrentWeek()" class="hidden config-secondary" title="現在の週へ（S）">今週</button><button id="hours-sidebar-toggle" class="config-secondary" onclick="toggleHoursSidebar()">時数</button><details class="editor-options"><summary>表示・操作</summary><div><span id="shortcut-hints"></span><button class="config-secondary" onclick="openInteractionSettings()">操作設定</button><label>教科ブロックの形 <select id="lesson-shape-select" onchange="setLessonShape(this.value)"><option value="fill">枠いっぱい</option><option value="rounded">余白と丸み</option></select></label><label>持ち物の表示 <select id="item-display-select" onchange="setItemDisplay(this.value)"><option value="lesson">授業内</option><option value="daily">曜日ごと</option><option value="both">両方</option></select></label></div></details>
+          <button onclick="goCurrentWeek()" class="hidden config-secondary" title="現在の週へ（S）">今週</button><button id="hours-sidebar-toggle" class="config-secondary" onclick="toggleHoursSidebar()">時数</button><details class="editor-options" id="display-settings"><summary>表示設定</summary><div><label>画面の配色<select id="display-theme-choice" onchange="setTheme(this.value)"><option value="light">ライト</option><option value="dark">ダーク</option><option value="contrast">ハイコントラスト</option></select></label><label>教科ブロックの形 <select id="lesson-shape-select" onchange="setLessonShape(this.value)"><option value="fill">枠いっぱい</option><option value="rounded">余白と丸み</option></select></label><label>持ち物の表示 <select id="item-display-select" onchange="setItemDisplay(this.value)"><option value="lesson">授業内</option><option value="daily">曜日ごと</option><option value="both">両方</option></select></label></div></details><button class="config-secondary" onclick="openInteractionSettings()">操作・キー設定</button>
           <button id="btn-undo" onclick="undoAction()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↶</button>
           <button id="btn-redo" onclick="redoAction()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↷</button>
 
@@ -633,7 +633,7 @@
 
     <!-- 4. 設定 -->
     <section id="view-settings" class="hidden bg-white rounded-2xl border border-[#EFECE6] p-5 space-y-5">
-      <h2 class="text-base font-bold text-[#1E3932]">学校・先生カスタマイズ設定</h2><label class="text-sm">画面の配色 <select id="theme-choice" class="config-input" onchange="setTheme(this.value)"><option value="light">ライト</option><option value="dark">ダーク</option><option value="contrast">ハイコントラスト</option></select></label>
+      <h2 class="text-base font-bold text-[#1E3932]">学校・先生カスタマイズ設定</h2><button class="config-secondary" onclick="openDisplaySettings()">表示設定を開く</button>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <label class="space-y-1">
           <span class="font-semibold text-[#6E6E73]">配布プリントの向き</span>
@@ -773,7 +773,7 @@
 
 <div id="interaction-modal" role="dialog" aria-modal="true" aria-labelledby="interaction-owner" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closeInteractionSettings()">
  <section class="bg-white rounded-2xl p-5 w-full max-w-3xl max-h-[90vh] overflow-y-auto space-y-4">
-  <header class="flex justify-between items-center"><h2 id="interaction-owner" class="font-bold text-[#1E3932]">操作設定</h2><button onclick="closeInteractionSettings()">閉じる</button></header>
+  <header class="flex justify-between items-center"><h2 id="interaction-owner" class="font-bold text-[#1E3932]">操作設定</h2><button onclick="closeInteractionSettings()">閉じる</button></header><p id="shortcut-hints" class="text-xs text-gray-500"></p>
   <button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="割り当て欄を選んで、使いたいキーを押してください。空欄は無効です。文字入力中・詳細画面では時間割のショートカットは働きません。Ctrlと⌘は共通の割り当てです。">ⓘ</button>
   <table class="binding-table"><thead><tr><th>操作</th><th>割り当て1</th><th>割り当て2</th></tr></thead><tbody id="binding-table-body"></tbody></table>
   <div class="operation-grid">
@@ -782,6 +782,7 @@
    <label>ブロックを右クリック<select id="operation-rightOccupied"><option value="delete">削除</option><option value="edit">詳細を編集</option><option value="select">選択</option><option value="none">ブラウザのメニュー</option></select></label>
    <label>空欄を右クリック<select id="operation-rightEmpty"><option value="clear">選択解除</option><option value="none">ブラウザのメニュー</option></select></label>
    <label>時間割の外へドロップ<select id="operation-outsideDrop"><option value="delete">削除</option><option value="cancel">移動を取り消す</option></select></label>
+<label>保存確認：左クリック<select id="operation-confirmLeft"><option value="save" selected>保存</option><option value="cancel" >編集に戻る</option><option value="discard" >破棄して閉じる</option><option value="none" >何もしない</option></select></label><label>保存確認：右クリック<select id="operation-confirmRight"><option value="save" >保存</option><option value="cancel" selected>編集に戻る</option><option value="discard" >破棄して閉じる</option><option value="none" >何もしない</option></select></label><label>保存確認：外側クリック<select id="operation-confirmOutside"><option value="save" >保存</option><option value="cancel" >編集に戻る</option><option value="discard" selected>破棄して閉じる</option><option value="none" >何もしない</option></select></label>
    <label>一覧の編集操作<select id="operation-paletteEditGesture"><option value="double">ダブルクリック（標準）</option><option value="right">右クリック</option><option value="both">ダブルクリック・右クリック</option><option value="none">編集ボタンのみ</option></select></label><label>ダブルクリックの間隔<select id="operation-paletteDoubleClickMs"><option value="250">短め（250ms）</option><option value="400">標準（400ms）</option><option value="600">長め（600ms）</option><option value="800">ゆっくり（800ms）</option></select></label><label>下校時刻のホイール<select id="operation-dialWheelModifier"><option value="mod">Ctrl / ⌘を押しながら（標準）</option><option value="none">キーなし</option><option value="shift">Shiftを押しながら</option><option value="alt">Altを押しながら</option><option value="disabled">ホイールを使わない</option></select></label><label>ダイヤルの上方向<select id="operation-dialDirection"><option value="up-decrease">小さい値へ（標準）</option><option value="up-increase">大きい値へ</option></select></label>
   </div>
   <p id="binding-error" role="status" class="text-sm text-red-700"></p>
@@ -815,10 +816,10 @@
   <div id="print-area-host" class="hidden"></div>
 
   <!-- 未保存確認モーダル -->
-  <div id="confirm-modal" onclick="if(event.target===this)resolveConfirm('cancel')" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4">
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" onclick="confirmMouseAction(event,'left')" oncontextmenu="confirmMouseAction(event,'right')" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl text-xs">
-      <div class="font-bold text-sm text-[#1E3932]">変更が保存されていません</div>
-      <p class="text-[#6E6E73]">編集内容を保存しますか？（Enterで保存）</p>
+      <div id="confirm-title" class="font-bold text-sm text-[#1E3932]">変更が保存されていません</div>
+      <p class="text-[#6E6E73]">編集内容を保存しますか？（Enterで保存） <button type="button" class="workspace-help-icon" aria-label="保存確認の操作説明" data-hover-tip="保存確認の左クリック・右クリック・外側クリックは、操作・キー設定から変更できます。ボタンとEnter・Escも使えます。">？</button></p>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="resolveConfirm('cancel')" class="px-3 py-1.5 rounded-full border border-[#E5E5EA]">戻る</button>
         <button onclick="resolveConfirm('discard')" class="px-3 py-1.5 rounded-full border border-red-200 text-red-600">破棄</button>
@@ -1171,26 +1172,16 @@
       renderEditorView();
     }
 
-    function copyPreviousWeek() {
-      const p = getActiveProfile();
-      const prevMonday = addDays(p.currentWeekMonday, -7);
-      const prev = p.weeks[prevMonday];
-      if (!prev) return showToast('前週のデータがありません');
-      pushHistory();
-      const cur = ensureWeekData(p, p.currentWeekMonday);
-      const prevDates = getVisibleDates(p, prevMonday);
-      const curDates = getVisibleDates(p, p.currentWeekMonday);
-      prevDates.forEach((d, i) => {
-        const target = curDates[i];
-        if (!target) return;
-        if (prev.patterns[d]) cur.patterns[target] = prev.patterns[d];
-        if (prev.dismissals[d]) cur.dismissals[target] = prev.dismissals[d];
-        if (prev.cells[d]) cur.cells[target] = JSON.parse(JSON.stringify(prev.cells[d]));
-      });
-      cur.notice = prev.notice;
-      saveStateToStorage();
-      renderEditorView();
-      showToast('前週の内容をコピーしました');
+    function copyCurrentWeek() {
+      const p=getActiveProfile();p.weekClipboard={monday:p.currentWeekMonday,week:cloneData(ensureWeekData(p,p.currentWeekMonday))};saveStateToStorage();updateWeekPasteButton();showToast('この週をコピーしました');
+    }
+    function updateWeekPasteButton() {const clip=getActiveProfile().weekClipboard,button=document.getElementById('paste-week-button');button.disabled=!clip?.week;button.dataset.hoverTip=clip?.week?displayDate(clip.monday)+'の週を貼り付けます（元に戻すで取り消せます）':'先にコピーする週を開いてください';}
+    function remapCopiedWeek(clipboard,monday) {
+      const week=cloneData(clipboard.week),stamp=iso=>{const [y,m,d]=iso.split('-').map(Number);return Date.UTC(y,m-1,d);};
+      for(const key of ['patterns','dismissals','cells','dayTypes','holidayNames'])if(week[key])week[key]=Object.fromEntries(Object.entries(week[key]).map(([date,value])=>[/^\d{4}-\d{2}-\d{2}$/.test(date)?addDays(monday,Math.round((stamp(date)-stamp(clipboard.monday))/86400000)):date,value]));return week;
+    }
+    function pasteCopiedWeek() {
+      const p=getActiveProfile(),clipboard=p.weekClipboard;if(!clipboard?.week)return showToast('先にコピーする週を開いてください');const copied=remapCopiedWeek(clipboard,p.currentWeekMonday);pushHistory();p.weeks[p.currentWeekMonday]=copied;clearCellSelection();saveStateToStorage();renderEditorView();renderPalette();showToast('週の内容を貼り付けました（元に戻すで取り消せます）');
     }
 
     function setWeekdayLayout(id) {
@@ -1310,7 +1301,7 @@
     }
 
     function renderEditorView() {
-      const p = getActiveProfile();renderHoursSidebar();
+      const p = getActiveProfile();renderHoursSidebar();updateWeekPasteButton();
       const week = ensureWeekData(p, p.currentWeekMonday);
       const dates = getVisibleDates(p, p.currentWeekMonday);
       if(ensureHolidayYears(state,dates.map(d=>Number(d.slice(0,4)))))saveStateToStorage();
@@ -1572,6 +1563,7 @@
     }
 
     function requestCloseCellModal() {
+      if(!document.getElementById('confirm-modal').classList.contains('hidden'))return;
       if (getModalCurrentSnapshot() !== modalInitialSnapshot) {
         openConfirmModal().then(choice => {
           if (choice === 'save') saveCellModal();
@@ -2519,7 +2511,7 @@
 
     function workspaceFocusTrap(e) {
       if(e.key!=='Tab')return;
-      const modal=['item-remove-modal','purge-subject-modal','template-action-modal','catalog-delete-modal','print-reading-modal','day-name-modal','block-manager-modal','word-modal','interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
+      const modal=['confirm-modal','item-remove-modal','purge-subject-modal','template-action-modal','catalog-delete-modal','print-reading-modal','day-name-modal','block-manager-modal','word-modal','interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
       const focusable=[...modal.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.matches(':disabled')&&el.tabIndex>=0&&el.getClientRects().length);
       if(!focusable.length)return;
       const first=focusable[0],last=focusable.at(-1),active=document.activeElement;
@@ -2628,7 +2620,7 @@
     }
 
     function defaultInteractionSettings() {
-      return {bindings:Object.fromEntries(bindingActions().map(a=>[a.id,[...a.keys]])),copyModifier:'mod',shapeModifier:'shift',rightOccupied:'delete',rightEmpty:'clear',outsideDrop:'delete',dialDirection:'up-decrease',dialWheelModifier:'mod',paletteEditGesture:'double',paletteDoubleClickMs:400};
+      return {bindings:Object.fromEntries(bindingActions().map(a=>[a.id,[...a.keys]])),copyModifier:'mod',shapeModifier:'shift',rightOccupied:'delete',rightEmpty:'clear',outsideDrop:'delete',dialDirection:'up-decrease',dialWheelModifier:'mod',paletteEditGesture:'double',paletteDoubleClickMs:400,confirmLeft:'save',confirmRight:'cancel',confirmOutside:'discard'};
     }
 
     function interactionSettings(profile=getActiveProfile()) {
@@ -2673,7 +2665,7 @@
       if(!interactionDraft)return;
       document.getElementById('interaction-owner').textContent=`${getActiveProfile().teacher}先生の操作設定`;
       document.getElementById('binding-table-body').innerHTML=bindingActions().map(a=>`<tr><th>${a.label}<small>${a.scope==='template'?'テンプレート':a.scope==='main'?'時間割':'共通'}</small></th>${[0,1].map(i=>`<td><div class="binding-field"><input id="binding-${a.id}-${i}" readonly aria-label="${a.label} 割り当て${i+1}" value="${escapeHtml((interactionDraft.bindings[a.id]||[])[i]?displayBinding(interactionDraft.bindings[a.id][i]):'')}" placeholder="選択してキーを押す" onkeydown="captureBinding(event,'${a.id}',${i})"><button type="button" aria-label="${a.label} 割り当て${i+1}を消す" onclick="clearBinding('${a.id}',${i})">×</button></div></td>`).join('')}</tr>`).join('');
-      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs'])document.getElementById('operation-'+key).value=interactionDraft[key];
+      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs','confirmLeft','confirmRight','confirmOutside'])document.getElementById('operation-'+key).value=interactionDraft[key];
       document.getElementById('binding-error').textContent='';
     }
 
@@ -2702,7 +2694,7 @@
 
     function saveInteractionSettings() {
       if(!interactionDraft)return;
-      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs'])interactionDraft[key]=document.getElementById('operation-'+key).value;
+      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs','confirmLeft','confirmRight','confirmOutside'])interactionDraft[key]=document.getElementById('operation-'+key).value;
       const error=validateInteractionSettings(interactionDraft);if(error){document.getElementById('binding-error').textContent=error;return;}
       pushHistory();getActiveProfile().interactionSettings=cloneData(interactionDraft);saveStateToStorage();closeInteractionSettings();renderAll();showToast('この先生の操作設定を保存しました');
     }
@@ -3339,7 +3331,7 @@
 
     function confirmPurgeSubject() {if(!pendingPurgeSubject)return;pushHistory();purgeSubject(getActiveProfile(),pendingPurgeSubject);closePurgeSubject();saveStateToStorage();renderAll();showToast('教科と関連データを完全削除しました（元に戻すで復元できます）');}
 
-    function applyTheme() {const p=getActiveProfile();document.documentElement.dataset.theme=p.theme||'light';const sel=document.getElementById('theme-choice');if(sel)sel.value=p.theme||'light';}
+    function applyTheme() {const p=getActiveProfile();document.documentElement.dataset.theme=p.theme||'light';const select=document.getElementById('display-theme-choice');if(select)select.value=p.theme||'light';}
 
     function setTheme(value) {if(!['light','dark','contrast'].includes(value))return;pushHistory();getActiveProfile().theme=value;saveStateToStorage();applyTheme();renderPalette();renderEditorView();}
 
@@ -3627,6 +3619,13 @@
     }
 
     function equivalentCatalogNames(profile,kind,a,b) {return canonicalCatalogName(profile,kind,a)===canonicalCatalogName(profile,kind,b)||catalogNameVariants(profile,kind,a).includes(kanaNormalized(String(b).trim()))||catalogNameVariants(profile,kind,b).includes(kanaNormalized(String(a).trim()));}
+
+
+    function confirmMouseAction(e,kind) {
+      if(e.target.closest('button,input,select,textarea,a,[contenteditable]'))return;
+      const key=kind==='right'?'confirmRight':e.target===e.currentTarget?'confirmOutside':'confirmLeft',action=interactionSettings()[key];if(!['save','cancel','discard'].includes(action))return;e.preventDefault();e.stopPropagation();resolveConfirm(action);
+    }
+    function openDisplaySettings() {switchMainTab('editor');document.getElementById('display-settings').open=true;}
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));

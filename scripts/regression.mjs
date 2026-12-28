@@ -698,4 +698,38 @@ test('外部時数の入力では表の要素を置き換えず、年間合計�
  const makeRow=scope=>({dataset:{subjectId:'shakai'},closest:()=>({dataset:{statsScope:scope}}),cells:Array.from({length:6},()=>({textContent:'',querySelector(){return this;}}))}),term=makeRow('term1'),year=makeRow('year');const cells=term.cells;context.document.querySelectorAll=()=>[term,year];run("updateExternalHours(3,'term1','shakai',12.5)");assert.equal(redraws,0);assert.equal(term.cells,cells);assert.equal(term.cells[4].textContent,12.5);assert.equal(year.cells[3].textContent,12.5);assert.equal(year.cells[4].textContent,12.5);context.document.querySelectorAll=originalQuery;context.renderHoursView=originalRender;
 });
 
-console.log('時間割の回帰検証が完了しました（107グループ）。');
+test('週コピーは授業・日課・持ち物・書式と休日のスナップショットを保持する',()=>{
+ reset();run(`var copiedProfile=getActiveProfile(),copiedSource=ensureWeekData(copiedProfile,copiedProfile.currentWeekMonday);getList(copiedProfile,'2026-12-21','mod').push('特別日課');copiedSource.title='コピー元';copiedSource.notice='お知らせ';copiedSource.format={font:'maru',size:15};copiedSource.dayTypes={'2026-12-24':'holiday'};copiedSource.holidayNames={'2026-12-24':'学校休業日'};copyCurrentWeek();copiedSource.notice='変更後';copiedSource.cells['2026-12-21'].p1.sub['3'].topic='変更後'`);
+ assert.equal(run('getActiveProfile().weekClipboard.week.notice'),'お知らせ');assert.equal(run("getActiveProfile().weekClipboard.week.cells['2026-12-21'].p1.sub['3'].topic"),'詩を楽しもう');
+ run("shiftWeek(3);pasteCopiedWeek()");const pasted=JSON.parse(run('JSON.stringify(ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday))'));
+ assert.equal(pasted.title,'コピー元');assert.equal(pasted.notice,'お知らせ');assert.equal(pasted.format.font,'maru');assert.equal(pasted.dayTypes['2027-01-14'],'holiday');assert.equal(pasted.holidayNames['2027-01-14'],'学校休業日');assert.equal(pasted.cells['2027-01-11'].p1.sub['3'].topic,'詩を楽しもう');assert.ok(!pasted.cells['2026-12-21']);assert.ok(JSON.stringify(pasted).includes('習字セット'));assert.ok(JSON.stringify(pasted).includes('朝読書'));
+});
+
+test('週コピーは非表示の曜日も曜日の位置で移し、年越し・うるう日にも対応する',()=>{
+ reset();run(`var edgeClip={monday:'2028-02-28',week:{cells:{'2028-02-27':{name:'前日曜'},'2028-02-29':{name:'火曜'},'2028-03-05':{name:'翌日曜'}},patterns:{'2028-03-04':'short'},dismissals:{'2028-02-29':'14:30'}}};var edgePaste=remapCopiedWeek(edgeClip,'2026-12-28')`);
+ assert.equal(run("edgePaste.cells['2026-12-27'].name"),'前日曜');assert.equal(run("edgePaste.cells['2026-12-29'].name"),'火曜');assert.equal(run("edgePaste.cells['2027-01-03'].name"),'翌日曜');assert.equal(run("edgePaste.patterns['2027-01-02']"),'short');assert.equal(run("edgePaste.dismissals['2026-12-29']"),'14:30');assert.equal(run("edgeClip.week.cells['2028-02-29'].name"),'火曜');
+});
+
+test('週の貼り付けは1回のUndo・Redoで戻せ、コピー元は変更しない',()=>{
+ reset();run("copyCurrentWeek();var sourceBeforePaste=JSON.stringify(getActiveProfile().weeks['2026-12-21']);shiftWeek(1);ensureWeekData(getActiveProfile(),'2026-12-28').notice='移動先の元データ';var destinationBeforePaste=JSON.stringify(getActiveProfile().weeks['2026-12-28']);pasteCopiedWeek()");assert.equal(run('historyStack.length'),1);assert.equal(run("JSON.stringify(getActiveProfile().weeks['2026-12-21'])"),run('sourceBeforePaste'));
+ const after=run("JSON.stringify(getActiveProfile().weeks['2026-12-28'])");run('undoAction()');assert.equal(run("JSON.stringify(getActiveProfile().weeks['2026-12-28'])"),run('destinationBeforePaste'));run('redoAction()');assert.equal(run("JSON.stringify(getActiveProfile().weeks['2026-12-28'])"),after);
+});
+
+test('週のコピー内容は再読み込みしても残り、先生ごとに独立する',()=>{
+ reset();run('copyCurrentWeek();state=loadState();updateWeekPasteButton()');assert.equal(element('paste-week-button').disabled,false);assert.equal(run('getActiveProfile().weekClipboard.monday'),'2026-12-21');run('state.activeProfileId=state.profiles[1].id;updateWeekPasteButton()');assert.equal(element('paste-week-button').disabled,true);const before=run('JSON.stringify(state)');run('pasteCopiedWeek()');assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('historyStack.length'),0);
+});
+
+test('保存確認は標準で左クリック保存・右クリックで戻る・外側クリック破棄',()=>{
+ reset();const inner={closest:()=>null},outer={closest:()=>null};for(const [kind,target,expected] of [['left',inner,'save'],['right',inner,'cancel'],['left',outer,'discard'],['right',outer,'cancel']]){let result=null,prevented=false;context.fixtureResolver=v=>result=v;run('confirmResolver=fixtureResolver');context.confirmMouseAction({target,currentTarget:outer,preventDefault(){prevented=true;},stopPropagation(){}},kind);assert.equal(result,expected);assert.equal(prevented,true);}
+});
+
+test('保存確認のマウス操作は無効化・再割当でき、ボタンやヘルプの操作を横取りしない',()=>{
+ reset();run("getActiveProfile().interactionSettings={confirmLeft:'none',confirmRight:'discard',confirmOutside:'cancel'}");const inner={closest:()=>null},outer={closest:()=>null};let result=null;context.fixtureResolver=v=>result=v;run('confirmResolver=fixtureResolver');context.confirmMouseAction({target:inner,currentTarget:outer,preventDefault(){throw Error('無効操作');},stopPropagation(){}},'left');assert.equal(result,null);context.confirmMouseAction({target:{closest:()=>({})},currentTarget:outer,preventDefault(){throw Error('ボタン操作');}},'right');assert.equal(result,null);
+ for(const [kind,target,expected] of [['right',inner,'discard'],['left',outer,'cancel']]){context.fixtureResolver=v=>result=v;run('confirmResolver=fixtureResolver');context.confirmMouseAction({target,currentTarget:outer,preventDefault(){},stopPropagation(){}},kind);assert.equal(result,expected);}
+});
+
+test('保存確認の操作設定は先生別に保存され、既存設定は標準動作へ補完する',()=>{
+ reset();run('openInteractionSettings()');element('operation-confirmLeft').value='none';element('operation-confirmRight').value='save';element('operation-confirmOutside').value='cancel';run('saveInteractionSettings();state=loadState()');assert.equal(run('interactionSettings().confirmLeft'),'none');assert.equal(run('interactionSettings().confirmRight'),'save');assert.equal(run('interactionSettings().confirmOutside'),'cancel');run('state.activeProfileId=state.profiles[1].id');assert.equal(run('interactionSettings().confirmLeft'),'save');assert.equal(run('interactionSettings().confirmRight'),'cancel');assert.equal(run('interactionSettings().confirmOutside'),'discard');
+});
+
+console.log('時間割の回帰検証が完了しました（114グループ）。');
