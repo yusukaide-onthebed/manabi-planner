@@ -485,4 +485,49 @@ test('Sで現在の週へ移動でき、テーマと時数サイドバーは先�
  reset();run('goCurrentWeek()');const today=new Date(),iso=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');assert.equal(run('getActiveProfile().currentWeekMonday'),context.addDays(iso,-((today.getDay()+6)%7)));assert.equal(run("interactionSettings().bindings.currentWeek[0]"),'s');run("setTheme('dark');toggleHoursSidebar();saveStateToStorage();state=loadState()");assert.equal(run('getActiveProfile().theme'),'dark');assert.equal(run('getActiveProfile().showHoursSidebar'),false);assert.equal(run('state.profiles[1].theme'),undefined);
 });
 
-console.log('時間割の回帰検証が完了しました（62グループ）。');
+
+test('テンプレート名の番号を重ねず、連続した複製は番号を増やす',()=>{
+ reset();assert.equal(context.uniqueTemplateName('マイテンプレート (2) (2) (2)',[{id:'a',name:'マイテンプレート'},{id:'b',name:'マイテンプレート (2)'}]),'マイテンプレート (3)');assert.equal(context.uniqueTemplateName('試案（2）（2）',[{id:'a',name:'試案'}]),'試案 (2)');
+ run("openTemplateEditor();namePrintTemplate('配布用');savePrintTemplate();savePrintTemplate(true);savePrintTemplate(true)");assert.equal(run("getActiveProfile().printTemplates.map(t=>t.name).join('|')"),'配布用|配布用 (2)|配布用 (3)');run('savePrintTemplate()');assert.equal(run('getActiveProfile().printTemplates.length'),3);run('newPrintTemplate()');assert.match(run('templateDraft.name'),/^テンプレート \d{4}\/\d{2}\/\d{2}/);
+});
+
+test('直接入力はテンプレートだけへ保存し、元文章が変わった週では古い上書きを使わない',()=>{
+ reset();const original=run("JSON.stringify(getActiveProfile().weeks)");run("openTemplateEditor();pushDesignHistory();storePrintTextOverride(getPrintDesign(getDesignProfile()),'2:p1:3:topic','分数のたし算','分数の復習');namePrintTemplate('直接入力');savePrintTemplate();closeTemplateEditor();state=loadState()");
+ assert.equal(run("printTextValue(getPrintDesign(getActiveProfile()),'2:p1:3:topic','分数のたし算')"),'分数の復習');assert.equal(run("printTextValue(getPrintDesign(getActiveProfile()),'2:p1:3:topic','小数のかけ算')"),'小数のかけ算');assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),original);assert.ok(run("buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],getVisibleDates(getActiveProfile(),'2026-12-21')).includes('分数の復習')"));
+});
+
+test('直接入力のHTMLを文字として扱い、変更前の文章の読みを引き継がない',()=>{
+ reset();run("var directDesign=getPrintDesign(getActiveProfile());storePrintTextOverride(directDesign,'custom:test','元の文章','<img src=x onerror=alert(1)>')");const out=run("printTextField(getActiveProfile(),directDesign,'custom:test','見出し','元の文章')");assert.ok(!out.includes('<img src'));assert.ok(out.includes('&lt;img'));
+ run("storePrintTextOverride(directDesign,'custom:reading','分数','国語')");const ruby=run("printTextField(getActiveProfile(),directDesign,'custom:reading','教科','分数',{mode:'ruby',reading:'ぶんすう'})");assert.ok(ruby.includes('<ruby>国語<rt>こくご</rt></ruby>'));assert.ok(!ruby.includes('<rt>ぶんすう</rt>'));
+});
+
+test('B5縦横とA4の寸法・印刷設定・列幅を分けて保存する',()=>{
+ reset();run("openTemplateEditor();updatePrintDesign('orientation','b5-portrait')");assert.deepEqual({...run('printPageSize(getDesignProfile())')},{width:182,height:257});const b5key=run("printColumnLayoutKey(getDesignProfile(),getVisibleDates(getDesignProfile(),'2026-12-21'))");assert.ok(b5key.startsWith('B5:portrait:'));run("namePrintTemplate('B5用');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run('getActiveProfile().printDesign.paperSize'),'B5');run("openTemplateEditor();updatePrintDesign('orientation','b5-landscape')");assert.deepEqual({...run('printPageSize(getDesignProfile())')},{width:257,height:182});run("updatePrintDesign('orientation','landscape')");assert.deepEqual({...run('printPageSize(getDesignProfile())')},{width:297,height:210});assert.ok(!run("printColumnLayoutKey(getDesignProfile(),getVisibleDates(getDesignProfile(),'2026-12-21'))").startsWith('B5:'));run('undoPrintDesign()');assert.equal(run('paperLabel(getDesignProfile())'),'B5');
+});
+
+test('ホイールの小さい変化で滑らかに拡大縮小し、20〜200%に制限する',()=>{
+ reset();assert.ok(context.zoomFromWheel(1,-10)>1);assert.ok(context.zoomFromWheel(1,10)<1);assert.ok(context.zoomFromWheel(1,-1)<context.zoomFromWheel(1,-10));assert.equal(context.zoomFromWheel(2,-1000),2);assert.equal(context.zoomFromWheel(.2,1000),.2);
+});
+
+test('複式の学年見出しを学年ごとの同じ幅の列に分ける',()=>{
+ reset();const out=run("buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],getVisibleDates(getActiveProfile(),'2026-12-21'))");assert.ok(out.includes('print-grades print-grade-columns'));assert.ok(out.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));assert.ok(out.includes('data-print-text="heading:grade:1:3"'));assert.ok(out.includes('data-print-text="heading:grade:1:4"'));assert.ok(!out.includes('>3・4年</span>'));
+});
+
+test('全体の背景設定は個別背景を解除し、アイコンと時間割の色は保つ',()=>{
+ reset();run("getActiveProfile().blockLooks={subject:{'国語':{fill:'custom',background:'#ffaaaa',color:'#ff0000',lessonColor:'#123456'}},item:{'習字セット':{fill:'custom',background:'#aaeeff'}}};openBlockManager('subject')");element('block-existing').value='__all__';run('loadBlockForm()');element('block-fill').value='custom';element('block-background').value='#aabbcc';run('saveBlockForm()');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語').background"),'#aabbcc');assert.equal(run("blockAppearance(getActiveProfile(),'item','習字セット').background"),'#aabbcc');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語').color"),'#ff0000');assert.equal(run("lessonBackground(getActiveProfile(),'国語')"),'#123456');
+});
+
+test('短文フィットは常にオンとし、読み設定の保存で直接入力と個別書式を失わない',()=>{
+ reset();run("getActiveProfile().printDesign={version:2,autoFitText:false,headerMm:0,footerMm:0,fontSize:13,fontFamily:'gothic',images:[]};openTemplateEditor();getPrintDesign(getDesignProfile()).textFormats={'notice:caption':{textSource:'元の見出し',textValue:'学習の予定',bold:true,fontSize:16}};printReadingDraft={key:'notice:caption',text:'学習の予定',parts:smartRubyParts('学習の予定','がくしゅうのよてい')}");element('print-reading-mode').value='ruby';element('print-reading-full').value='がくしゅうのよてい';run('savePrintReadingEditor()');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['notice:caption'].textValue"),'学習の予定');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['notice:caption'].fontSize"),16);assert.equal(run('getPrintDesign(getDesignProfile()).autoFitText'),true);
+});
+
+test('Enterキーでトリミングを終え、通常の文字入力中のEnterと分離する',()=>{
+ reset();for(const [id,el]of elements)if(id.endsWith('-modal'))el.classList.add('hidden');run("openTemplateEditor();cropImageId='crop-fixture'");listeners.get('keydown')[0]({key:'Enter',target:{isContentEditable:false,closest(){return null;}},preventDefault(){},stopPropagation(){}});assert.equal(run('cropImageId'),null);
+});
+
+
+test('既存の重複した番号名を連番へ整理し、保存済みID・デザイン・手動の下書き名は保つ',()=>{
+ reset();run("getActiveProfile().printTemplates=[{id:'n1',name:'マイテンプレート',design:{fontSize:13}},{id:'n2',name:'マイテンプレート (2)',design:{fontSize:14}},{id:'n3',name:'マイテンプレート (2) (2)',design:{fontSize:15}},{id:'n4',name:'マイテンプレート (2) (2) (2)',design:{fontSize:16}}];getActiveProfile().printTemplateDraft={templateId:'n3',name:'マイテンプレート (2) (2)'};saveStateToStorage();state=loadState()");assert.equal(run("getActiveProfile().printTemplates.map(t=>t.name).join('|')"),'マイテンプレート|マイテンプレート (2)|マイテンプレート (3)|マイテンプレート (4)');assert.equal(run("getActiveProfile().printTemplates.find(t=>t.id==='n3').design.fontSize"),15);assert.equal(run('getActiveProfile().printTemplateDraft.name'),'マイテンプレート (3)');run("getActiveProfile().printTemplateDraft.name='自分で決めた下書き';normalizeTemplateNames(getActiveProfile())");assert.equal(run('getActiveProfile().printTemplateDraft.name'),'自分で決めた下書き');
+});
+
+console.log('時間割の回帰検証が完了しました（72グループ）。');
