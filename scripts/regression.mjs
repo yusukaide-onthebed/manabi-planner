@@ -9,7 +9,7 @@ const listeners = new Map(), stored = new Map(), elements = new Map();
 const element = id => {
   if (!elements.has(id)) {
     const classes = new Set(id.endsWith('-modal') ? ['hidden'] : []);
-    elements.set(id, { value: '', textContent: '', style: {}, dataset: {}, focus() {},setAttribute(k,v){this[k]=v;},closest(){return {classList:{toggle(){}}};},
+    elements.set(id, { value: '', textContent: '', style: {}, dataset: {}, focus() {},setAttribute(k,v){this[k]=v;},closest(){return {classList:{toggle(){},add(){},remove(){}}};},
       classList: { contains: c => classes.has(c), add: (...cs) => cs.forEach(c => classes.add(c)), toggle: (c,force) => {if(force??!classes.has(c))classes.add(c);else classes.delete(c);}, remove: (...cs) => cs.forEach(c => classes.delete(c)) } });
   }
   return elements.get(id);
@@ -638,4 +638,37 @@ test('長めの間隔設定では500msの連続クリックを受け付ける',(
  reset();run("getActiveProfile().interactionSettings={paletteEditGesture:'both',paletteDoubleClickMs:600};lastPaletteTap=null");const original=context.openPaletteBlock;let opened=0;context.openPaletteBlock=()=>opened++;const source={dataset:{paletteKind:'subject',paletteName:'算数'}},e={clientX:0,clientY:0};context.consumePaletteTap(source,e,1000);context.consumePaletteTap(source,e,1500);assert.equal(opened,1);context.openPaletteBlock=original;
 });
 
-console.log('時間割の回帰検証が完了しました（93グループ）。');
+test('発行日と曜日横の日付は独立して表示し、旧テンプレートでも曜日の日付を保持する',()=>{
+ reset();run("getActiveProfile().printOptions.date=false");const build=()=>run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");
+ let sheet=build();assert.ok(!sheet.includes('data-print-text="heading:issue"'));assert.ok(sheet.includes('class="print-date"'));run("getActiveProfile().printOptions.dayDates=false;getActiveProfile().printOptions.date=true");sheet=build();assert.ok(sheet.includes('data-print-text="heading:issue"'));assert.ok(!sheet.includes('class="print-date"'));assert.ok(sheet.includes('class="print-weekday"'));
+});
+
+test('画像の回転リセットと削除は切り取りを壊さず、専用履歴で復元できる',()=>{
+ reset();run("openTemplateEditor();getPrintDesign(getDesignProfile()).images=[{id:'rotate-test',src:'fixture',x:40,y:40,width:30,height:20,aspect:1.5,rotation:32,crop:{left:5,right:0,top:3,bottom:0}}];selectedDesignImage='rotate-test';updateImageRotation(0)");assert.equal(run('getPrintDesign(getDesignProfile()).images[0].rotation'),0);assert.equal(run('getPrintDesign(getDesignProfile()).images[0].crop.left'),5);run('undoPrintDesign()');assert.equal(run('getPrintDesign(getDesignProfile()).images[0].rotation'),32);run("selectedDesignImage='rotate-test';removeDesignImage()");assert.equal(run('getPrintDesign(getDesignProfile()).images.length'),0);run('undoPrintDesign()');assert.equal(run('getPrintDesign(getDesignProfile()).images.length'),1);
+});
+
+test('各学期と年間合計を同時に表示し、年間のサイト外実施は各学期の合計を使う',()=>{
+ reset();run("haitoGrade=3;updateExternalHours(3,'term1','kokugo',12.5);updateExternalHours(3,'term2','kokugo',7);renderHoursStats()");const content=element('hours-stats-table').innerHTML;for(const key of ['term1','term2','term3','year'])assert.ok(content.includes('data-stats-scope="'+key+'"'));const annual=content.split('data-stats-scope="year"')[1];assert.ok(annual.includes('19.5'));assert.ok(!annual.includes('type="number"'));assert.ok(content.includes('国語 1学期 サイト外実施時数'));
+});
+
+test('集計を隠しても時数は保持し、先生別保存・再表示・Undoに対応する',()=>{
+ reset();run("haitoGrade=3;updateExternalHours(3,'term1','kokugo',15);toggleHoursStatScope('term1',false);saveStateToStorage();state=loadState();renderHoursStats()");assert.ok(!element('hours-stats-table').innerHTML.includes('data-stats-scope="term1"'));assert.equal(run("externalHoursFor(getActiveProfile(),3,'term1','kokugo')"),15);assert.equal(run('state.profiles[1].hoursStatsVisibility'),undefined);run("toggleHoursStatScope('term1',true)");assert.ok(element('hours-stats-table').innerHTML.includes('data-stats-scope="term1"'));run('undoAction()');assert.equal(run('getActiveProfile().hoursStatsVisibility.term1'),false);
+});
+
+test('編集ボタンは標準表示、追加ボタンは新規入力、個別選択はその項目を開く',()=>{
+ reset();run("openBlockManager('routine')");assert.equal(element('block-existing').value,'__all__');run("openBlockCreator('item')");assert.equal(element('block-existing').value,'');assert.equal(element('block-name').value,'');element('block-name').value='観察ケース';run('saveBlockForm()');assert.equal(run("blockNames(getActiveProfile(),'item').includes('観察ケース')"),true);run("openPaletteBlock('item',encodeInlineName('観察ケース'))");assert.equal(element('block-existing').value,'観察ケース');
+});
+
+test('時間割と一覧の文字色は別々に保存でき、一致チェックで再び連動する',()=>{
+ reset();run("openBlockManager('subject')");element('block-existing').value='算数';run('loadBlockForm()');element('block-match-text').checked=false;element('block-list-text').value='#993322';element('block-text-color').value='#123456';element('block-fill').value='match';run('saveBlockForm();saveStateToStorage();state=loadState()');assert.equal(run("blockAppearance(getActiveProfile(),'subject','算数').textColor"),'#123456');assert.equal(run("blockAppearance(getActiveProfile(),'subject','算数').listTextColor"),'#993322');run("openPaletteBlock('subject',encodeInlineName('算数'))");element('block-match-text').checked=true;run('saveBlockForm()');assert.equal(run("blockAppearance(getActiveProfile(),'subject','算数').listTextColor"),'#123456');
+});
+
+test('標準の時間割背景を直接変更した場合だけ個別背景もまとめて更新する',()=>{
+ reset();run("getActiveProfile().blockLooks={subject:{'国語':{lessonColor:'#ffeeee'}}};openBlockManager('subject')");element('block-lesson-color').value='#ddeeff';element('block-lesson-color').dataset.changed='true';run('saveBlockForm()');assert.equal(run("lessonBackground(getActiveProfile(),'国語')"),'#ddeeff');assert.equal(run("lessonBackground(getActiveProfile(),'算数')"),'#ddeeff');assert.notEqual(run("lessonBackground(state.profiles[1],'国語')"),'#ddeeff');
+});
+
+test('ヘルプをクリックすると待たずに説明を表示し、通常のヘルプ消去も機能する',()=>{
+ reset();const help={dataset:{hoverTip:'色の説明'},getAttribute(){return null;},removeAttribute(){},getBoundingClientRect(){return {left:20,bottom:50};}};let prevented=false;context.window.innerWidth=1280;context.window.innerHeight=720;context.clickHelpTooltip({target:{closest:()=>help},preventDefault(){prevented=true;},stopPropagation(){}});assert.equal(element('smart-hover-tooltip').textContent,'色の説明');assert.equal(element('smart-hover-tooltip').style.opacity,'1');assert.equal(prevented,true);run('hideHoverTooltip()');assert.equal(element('smart-hover-tooltip').style.opacity,'0');
+});
+
+console.log('時間割の回帰検証が完了しました（101グループ）。');
