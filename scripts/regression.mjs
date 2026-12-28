@@ -9,7 +9,7 @@ const listeners = new Map(), stored = new Map(), elements = new Map();
 const element = id => {
   if (!elements.has(id)) {
     const classes = new Set(id.endsWith('-modal') ? ['hidden'] : []);
-    elements.set(id, { value: '', textContent: '', style: {}, dataset: {}, focus() {},
+    elements.set(id, { value: '', textContent: '', style: {}, dataset: {}, focus() {},setAttribute(k,v){this[k]=v;},closest(){return {classList:{toggle(){}}};},
       classList: { contains: c => classes.has(c), add: (...cs) => cs.forEach(c => classes.add(c)), toggle: (c,force) => {if(force??!classes.has(c))classes.add(c);else classes.delete(c);}, remove: (...cs) => cs.forEach(c => classes.delete(c)) } });
   }
   return elements.get(id);
@@ -17,7 +17,7 @@ const element = id => {
 let nextId=0;
 const context = vm.createContext({ console, setTimeout: () => 1, clearTimeout() {},crypto:{randomUUID:()=>`fixture-${++nextId}`},
   localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k,v) => stored.set(k,v) },
-  document: { addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelectorAll: () => [] },
+  document: { documentElement:{dataset:{}},addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelectorAll: () => [] },
   window: { addEventListener() {} },
 });
 vm.runInContext(code.replace(/    switchMainTab\('editor'\);\s*renderAll\(\);\s*$/, ''), context);
@@ -421,4 +421,68 @@ test('テンプレートの個別表記と選択した読み範囲を保存し�
  assert.equal(run("printTextSpec(getPrintDesign(getActiveProfile()),'2:p1:3:topic','詩の世界').mode"),'ruby');assert.equal(run("printTextSpec(getPrintDesign(getActiveProfile()),'2:p1:3:topic','詩の世界').reading"),undefined);assert.equal(run("printTextSpec(getPrintDesign(getActiveProfile()),'2:p1:3:topic','詩の世界').rubyParts"),undefined);
 });
 
-console.log('時間割の回帰検証が完了しました（48グループ）。');
+
+test('サイト外実施時数を学年・学期別に加算し、年間と残時数へ反映・保存・Undoする',()=>{
+ reset();const id=run("subjectForName(getActiveProfile(),'国語').id"),base=run("computeSubjectStats(getActiveProfile(),3,'term2').actual[subjectForName(getActiveProfile(),'国語').id]");
+ run('updateExternalHours(3,"term2",'+JSON.stringify(id)+',12.5)');assert.equal(run('computeSubjectStats(getActiveProfile(),3,"term2").actual['+JSON.stringify(id)+']'),base+12.5);assert.equal(run('computeSubjectStats(getActiveProfile(),3,"term1").external['+JSON.stringify(id)+']'),0);assert.equal(run('computeSubjectStats(getActiveProfile(),4,"year").external['+JSON.stringify(id)+']'),0);
+ run('updateExternalHours(3,"term1",'+JSON.stringify(id)+',20);saveStateToStorage();state=loadState()');assert.equal(run('computeSubjectStats(getActiveProfile(),3,"year").external['+JSON.stringify(id)+']'),32.5);run('undoAction()');assert.equal(run('externalHoursFor(getActiveProfile(),3,"year",'+JSON.stringify(id)+')'),12.5);
+ run('updateExternalHours(3,"term2",'+JSON.stringify(id)+',-1)');assert.equal(run('externalHoursFor(getActiveProfile(),3,"year",'+JSON.stringify(id)+')'),12.5);
+});
+
+test('削除済みの教科は配当・集計から外れ、削除済みタブで復元できる',()=>{
+ reset();run("hoursTab='active';setCatalogHidden(getActiveProfile(),'subject','国語',true);renderHoursView()");assert.equal(element('haito-table').innerHTML.includes("openSubjectEditor('%E5%9B%BD%E8%AA%9E')"),false);assert.equal(element('hours-stats-table').innerHTML.includes("openSubjectEditor('%E5%9B%BD%E8%AA%9E')"),false);
+ run("setHoursTab('archive')");assert.ok(element('hours-archive').innerHTML.includes('国語'));assert.equal(element('hours-active-content').classList.contains('hidden'),true);run("restoreArchivedSubject(subjectForName(getActiveProfile(),'国語').id);setHoursTab('active')");assert.ok(element('haito-table').innerHTML.includes("openSubjectEditor('%E5%9B%BD%E8%AA%9E')"));
+});
+
+test('教科の完全削除は関連授業・退避データ・配当・サイト外時数を消し、別の教科と先生は保持する',()=>{
+ reset();const other=run('JSON.stringify(state.profiles[1])');run("var purgeId=subjectForName(getActiveProfile(),'国語').id;setCatalogHidden(getActiveProfile(),'subject','国語',true);updateExternalHours(3,'term2',purgeId,12);getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').splitBackup={3:{subjectName:'国語'}};pushHistory();purgeSubject(getActiveProfile(),purgeId);saveStateToStorage();state=loadState()");
+ assert.equal(run("subjectForName(getActiveProfile(),'国語')"),undefined);assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3']?.subjectName"),undefined);assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').splitBackup?.['3']?.subjectName"),undefined);assert.equal(run('externalHoursFor(getActiveProfile(),3,"year",purgeId)'),0);assert.equal(run('JSON.stringify(state.profiles[1])'),other);assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-22','p1').sub['3'].subjectName"),'算数');run('undoAction()');assert.equal(run("subjectForName(getActiveProfile(),'国語').id"),run('purgeId'));
+});
+
+test('サイト外実施だけがある独自教科も、削除前の警告対象になる',()=>{
+ reset();run("registerBlock(getActiveProfile(),'subject','校外学習');var outsideId=subjectForName(getActiveProfile(),'校外学習').id;updateExternalHours(3,'term2',outsideId,4)");assert.equal(run("catalogUsage(getActiveProfile(),'subject','校外学習').external"),4);assert.equal(run("catalogUsage(getActiveProfile(),'subject','校外学習').used"),true);
+});
+
+test('持ち物の詳細欄へドロップしたものは重複せず、教科は受け付けない',()=>{
+ reset();element('cell-item-input').value='習字セット';run("dragPayload={source:'palette',kind:'item',name:'絵の具セット'};acceptCellItemDrop({preventDefault(){},stopPropagation(){}})");assert.equal(element('cell-item-input').value,'習字セット、絵の具セット');run("appendCellItem(encodeInlineName('絵の具セット'))");assert.equal(element('cell-item-input').value,'習字セット、絵の具セット');run("dragPayload={kind:'subject',name:'国語'}");assert.equal(run('acceptCellItemDrop({})'),false);
+});
+
+test('学年別持ち物を年のみの注記で集約し、合同・共通の持ち物は注記しない',()=>{
+ reset();run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['4'].item='彫刻刀';getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['4'].itemGrades=[4]");assert.equal(run("dailyItemSummary(getActiveProfile(),'2026-12-21').find(i=>i.name==='彫刻刀').label"),'彫刻刀（4年のみ）');run("var commonEntry=getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2');commonEntry.isSplit=false;commonEntry.merged={subjectName:'図工',item:'彫刻刀'}");assert.equal(run("dailyItemSummary(getActiveProfile(),'2026-12-21').find(i=>i.name==='彫刻刀').label"),'彫刻刀');
+});
+
+test('画像の前後を一段ずつ繰り返して移動し、端では変更せずUndoできる',()=>{
+ reset();run("openTemplateEditor();getPrintDesign(getDesignProfile()).images=[{id:'a'},{id:'b'},{id:'c'}];selectedDesignImage='a';arrangeDesignImage('forward');arrangeDesignImage('forward')");assert.equal(run("getPrintDesign(getDesignProfile()).images.map(i=>i.id).join('')"),'bca');const before=run('designHistory.length');run("arrangeDesignImage('forward')");assert.equal(run('designHistory.length'),before);run('undoPrintDesign()');assert.equal(run("getPrintDesign(getDesignProfile()).images.map(i=>i.id).join('')"),'bac');
+});
+
+test('トリミングは表示枠と画像の縮尺を保ち、回転後にもマウス方向で切り取れる',()=>{
+ reset();const fixture={x:20,y:20,width:40,height:20,rotation:0,crop:{left:0,right:0,top:0,bottom:0}},cut=context.cropImageFromDrag(fixture,'e',-10,0);assert.equal(cut.crop.right,25);assert.equal(cut.width,30);assert.equal(cut.height,20);assert.equal(cut.x,20);assert.equal(cut.width/(1-cut.crop.right/100),40);
+ const left=context.cropImageFromDrag(fixture,'w',10,0);assert.equal(left.x,30);assert.equal(left.width,30);assert.equal(left.crop.left,25);const rotated=context.cropImageFromDrag({...fixture,rotation:90},'e',0,-10);assert.ok(Math.abs(rotated.crop.right-25)<.0001);const limited=context.cropImageFromDrag(fixture,'e',-1000,0);assert.equal(limited.crop.right,94);assert.ok(limited.width>0);assert.equal(fixture.crop.right,0);
+});
+
+test('テンプレートの文字サイズ・下線・太字と表記を独立して保存し他の文字へ影響させない',()=>{
+ reset();run("openTemplateEditor();getPrintDesign(getDesignProfile()).textFormats={'2:p1:3:topic':{mode:'kanji',fontSize:18,bold:true,underline:true}};namePrintTemplate('文字の書式');savePrintTemplate();closeTemplateEditor();state=loadState()");const output=run("buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],getVisibleDates(getActiveProfile(),'2026-12-21'))");assert.ok(output.includes('font-size:18px;font-weight:700;text-decoration:underline'));assert.ok(output.includes('>分数のたし算</span>'));assert.equal(run("getActiveProfile().printDesign.textFormats['2:p1:4:topic']"),undefined);
+});
+
+test('テンプレートの削除は他のテンプレートを保持し、初期化は保存前の下書きだけ変更する',()=>{
+ reset();run("openTemplateEditor();namePrintTemplate('一つ目');savePrintTemplate();newPrintTemplate();namePrintTemplate('二つ目');savePrintTemplate();pendingTemplateAction='delete';confirmTemplateAction()");assert.equal(run('getActiveProfile().printTemplates.length'),1);assert.equal(run('getActiveProfile().printTemplates[0].name'),'一つ目');assert.equal(run('templateDraft.templateId'),null);
+ run("getPrintDesign(getDesignProfile()).fontSize=22;getPrintDesign(getDesignProfile()).images=[{id:'dummy'}];pendingTemplateAction='reset';confirmTemplateAction()");assert.equal(run('getPrintDesign(getDesignProfile()).images.length'),0);assert.equal(run('getPrintDesign(getDesignProfile()).fontSize'),13);assert.equal(run('getActiveProfile().printTemplates.length'),1);
+});
+
+test('休日列のヘッダーと下校時刻を標準で同色にし、活動欄のみ・背景なしも選べる',()=>{
+ reset();run("getActiveProfile().weekdayLayout='sun-sat'");const output=()=>run("buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],getVisibleDates(getActiveProfile(),'2026-12-21'))");assert.ok(output().includes('class="print-day-off-heading holiday-gray"'));assert.ok(output().includes('class="holiday-gray" data-print-key="0:dismissal:merged"'));run("getPrintDesign(getActiveProfile()).holidayFill='body'");assert.ok(!output().includes('class="print-day-off-heading holiday-gray"'));assert.ok(output().includes('class="" data-print-key="0:dismissal:merged"'));run("getPrintDesign(getActiveProfile()).holidayFill='none'");assert.ok(output().includes('class="holiday-none"'));
+});
+
+test('配布表示項目はテンプレート別に保存され、元の学級設定へ漏れない',()=>{
+ reset();run("openTemplateEditor();togglePrintOption('topic',false);namePrintTemplate('単元なし');savePrintTemplate();closeTemplateEditor()");assert.equal(run('getActiveProfile().printOptions.topic'),true);assert.equal(run('getPrintDesign(getActiveProfile()).printOptions.topic'),false);assert.ok(!run("buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],getVisibleDates(getActiveProfile(),'2026-12-21')).includes('詩を楽しもう')"));
+});
+
+test('全ブロックのサイズ指定は個別の古いサイズを解除し、アイコン色と授業背景は別に保持する',()=>{
+ reset();run("getActiveProfile().blockLooks={subject:{'国語':{fontSize:22,height:80,color:'#ff0000',lessonColor:'#123456'}}};openBlockManager('subject')");element('block-existing').value='__all__';run('loadBlockForm()');element('block-font').value='16';element('block-height').value='54';run('saveBlockForm()');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語').fontSize"),16);assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語').height"),54);assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語').color"),'#ff0000');assert.equal(run("lessonBackground(getActiveProfile(),'国語')"),'#123456');
+});
+
+test('Sで現在の週へ移動でき、テーマと時数サイドバーは先生別に保存する',()=>{
+ reset();run('goCurrentWeek()');const today=new Date(),iso=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');assert.equal(run('getActiveProfile().currentWeekMonday'),context.addDays(iso,-((today.getDay()+6)%7)));assert.equal(run("interactionSettings().bindings.currentWeek[0]"),'s');run("setTheme('dark');toggleHoursSidebar();saveStateToStorage();state=loadState()");assert.equal(run('getActiveProfile().theme'),'dark');assert.equal(run('getActiveProfile().showHoursSidebar'),false);assert.equal(run('state.profiles[1].theme'),undefined);
+});
+
+console.log('時間割の回帰検証が完了しました（62グループ）。');
