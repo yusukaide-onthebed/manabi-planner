@@ -447,6 +447,13 @@
       html[data-theme=dark] .ptab-btn.bg-white{background:#3b514c!important;}
       html[data-theme=dark] #timetable-table .list-add{color:#a8ccc0;}
     }
+
+    .palette-edit-actions{display:flex;gap:6px;flex:none;margin-top:8px;}.palette-edit-actions button{flex:1;border:1px solid var(--walnut-border);border-radius:18px;padding:7px;font-size:12px;}
+    .block-design-toolbar{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid var(--walnut-border);}.block-design-toolbar label{display:flex;align-items:center;gap:8px;font-size:12px;}.block-design-toolbar select,.block-choice-label select{border:1px solid var(--walnut-border);border-radius:8px;padding:7px;background:var(--bg-surface);}.block-choice-label{display:flex;flex-direction:column;gap:6px;font-size:12px;}
+    .block-design-colors,.block-preview-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.block-design-colors fieldset{border:1px solid var(--walnut-border);border-radius:12px;padding:10px 14px;min-width:0;}.block-design-colors legend{font-size:12px;padding:0 6px;font-weight:600;}.block-design-colors label{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px;margin:6px 0;}.block-design-colors input[type=color]{width:62px;height:30px;border:1px solid var(--walnut-border);border-radius:6px;background:transparent;padding:2px;}.block-design-colors input:disabled{opacity:.4;}.block-design-colors .color-match{justify-content:flex-start;color:var(--ink-secondary);font-size:11px;}.block-preview-pair small{color:var(--ink-secondary);font-size:11px;}.block-preview-sample{display:flex;align-items:center;padding:8px 12px;border-radius:10px;margin-top:5px;overflow-wrap:anywhere;}.block-management-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 0;font-size:12px;}#block-management summary{cursor:pointer;font-size:12px;color:var(--ink-secondary);}
+    .hours-stats-controls{max-width:1200px;margin:24px auto 12px;display:flex;align-items:center;justify-content:center;gap:20px;}.hours-stats-controls h3{font-size:14px;font-weight:700;}.hours-stats-controls details{font-size:12px;position:relative;}.hours-stats-controls summary{cursor:pointer;border:1px solid var(--walnut-border);border-radius:16px;padding:6px 12px;}.hours-stats-controls details>div{position:absolute;right:0;z-index:20;min-width:150px;background:var(--bg-surface);border:1px solid var(--walnut-border);border-radius:10px;padding:12px;box-shadow:0 6px 20px #0002;}.hours-stats-controls label{display:flex;gap:8px;margin:7px 0;}
+    #hours-stats-table{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px;overflow:visible;}.hours-stat-card{min-width:0;border:1px solid var(--walnut-border);border-radius:12px;overflow:hidden;}.hours-stat-card header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg-canvas);font-size:13px;font-weight:600;}.hours-stat-card header button{font-size:16px;color:var(--ink-secondary);padding:0 5px;}.hours-stat-scroll{overflow:auto;}#hours-stats-table table{width:100%;font-size:12px;border-collapse:collapse;}#hours-stats-table th,#hours-stats-table td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--walnut-border);}#hours-stats-table th:first-child,#hours-stats-table td:first-child{text-align:left;min-width:65px;}#hours-stats-table input{width:62px;border:1px solid var(--walnut-border);border-radius:6px;padding:4px;background:var(--bg-surface);text-align:right;}
+
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -540,7 +547,7 @@
             </div>
             <div id="prio-grade-buttons" class="flex gap-1"></div>
           </div>
-          <div id="palette-list" class="space-y-1.5 max-h-[620px] overflow-y-auto pr-0.5"></div><button onclick="openBlockManager()" class="w-full text-xs border rounded-full py-2">＋ ブロック・表示を編集</button>
+          <div id="palette-list" class="space-y-1.5 max-h-[620px] overflow-y-auto pr-0.5"></div><div class="palette-edit-actions"><button onclick="openBlockCreator()">＋ 追加</button><button onclick="openBlockManager()">編集</button></div>
         </aside>
 
         <!-- 右シート -->
@@ -612,13 +619,7 @@
       <div class="overflow-x-auto">
         <table id="haito-table" class="w-full border-collapse text-xs border border-[#D1D5DB]"></table>
       </div>
-      <div class="flex items-center gap-2 pt-2">
-        <span class="text-xs font-bold text-[#1E3932]">実施・残り時数集計：</span>
-        <button data-scope="term1" onclick="setStatsScope('term1')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">1学期</button>
-        <button data-scope="term2" onclick="setStatsScope('term2')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">2学期</button>
-        <button data-scope="term3" onclick="setStatsScope('term3')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">3学期</button>
-        <button data-scope="year" onclick="setStatsScope('year')" class="stats-scope-btn px-3 py-1 rounded-full text-xs border">年間合計</button>
-      </div>
+      <div id="hours-stats-controls" class="hours-stats-controls"></div>
       <div id="hours-stats-table" class="overflow-x-auto"></div></div><div id="hours-archive" class="hidden"></div>
     </section>
 
@@ -642,7 +643,7 @@
           <input id="setting-module-ratio" type="number" step="0.05" onchange="updateProfileSetting('moduleRatio', Number(this.value))" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white" />
         </label>
       </div>
-      <div class="flex flex-wrap items-center gap-3 text-sm"><label>教科・配布用の標準表記 <select id="settings-text-mode" class="config-input" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-secondary" onclick="openWordSettings()">部分ごとの表記・読み</button><button class="config-secondary" onclick="openBlockManager()">ブロック追加・一覧表示</button></div>
+      <div class="flex flex-wrap items-center gap-3 text-sm"><label>教科・配布用の標準表記 <select id="settings-text-mode" class="config-input" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-secondary" onclick="openWordSettings()">部分ごとの表記・読み</button><button class="config-secondary" onclick="openBlockCreator()">ブロックを追加</button><button class="config-secondary" onclick="openBlockManager()">ブロックを編集</button></div>
       <div class="space-y-2">
         <div class="text-xs font-bold text-[#1E3932]">教科カラー設定（クリックで変更）</div>
         <div id="settings-subject-colors" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
@@ -820,7 +821,22 @@
 
   <!-- 3秒静止ツールチップ＆トースト -->
 <div id="day-name-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="day-name-heading" onclick="if(event.target===this)closeDayNameEditor()"><section class="bg-white rounded-2xl p-5 w-full max-w-md space-y-4"><h2 id="day-name-heading" class="font-bold">休日名</h2><label class="block text-sm">表示する名前<input id="day-name-value" maxlength="60" class="config-input w-full" placeholder="休日・振替休業日など"></label><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="この先生の、この日だけの名前です。空欄にすると元の名前へ戻ります。">ⓘ</button><div class="flex justify-end gap-3"><button onclick="closeDayNameEditor()">キャンセル</button><button class="config-primary" onclick="saveDayNameEditor()">保存</button></div></section></div>
-<div id="block-manager-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="block-manager-title" onclick="if(event.target===this)closeBlockManager()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="block-manager-title" class="font-bold">この先生のブロック・一覧表示</h2><button onclick="closeBlockManager()">閉じる</button></header><label class="text-xs flex items-center gap-2"><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();newBlockForm()"> 削除した項目も表示</label><div class="config-grid"><label>種類<select id="block-kind" onchange="renderBlockChoices();newBlockForm()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select></label><label>編集するブロック<select id="block-existing" onchange="loadBlockForm()"></select></label></div><label class="block-theme-label">編集する配色<select id="block-theme" onchange="loadBlockForm()"><option value="light">ライト</option><option value="dark">ダーク</option><option value="contrast">ハイコントラスト</option></select></label><div class="config-grid" oninput="previewBlockForm()"><label>名前<input id="block-name" maxlength="80"></label><label>読み<input id="block-reading" placeholder="独自の名前はここで読みを指定"></label><label>表記<select id="block-text-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>アイコンの色<input id="block-color" type="color" value="#64748b"></label><label>文字の色<input id="block-text-color" type="color" value="#1e3932"></label><label>時間割の背景色<input id="block-lesson-color" type="color" value="#f8ecec"></label><label>背景<select id="block-fill"><option value="white">標準</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select></label><label>指定する背景色<input id="block-background" type="color" value="#eef3f0"></label><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div><div id="block-preview" class="border rounded-xl p-3 flex items-center">プレビュー</div><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="名称の変更は保存済みの授業にも反映します。一覧から削除しても過去の授業・配当・集計は残り、削除済み項目から戻せます。設定は先生ごとに保存します。">ⓘ</button><footer class="flex justify-between gap-2 flex-wrap"><button id="block-add" class="config-secondary" onclick="newBlockForm()">＋ 新しく追加</button><button id="block-delete" class="config-secondary text-red-700" onclick="requestCatalogDelete()">一覧から削除</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer></section></div>
+<div id="block-manager-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="block-manager-title" onclick="if(event.target===this)closeBlockManager()">
+<section class="block-design-window bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4">
+ <header class="flex justify-between items-center"><h2 id="block-manager-title" class="font-bold">ブロックを編集</h2><button onclick="closeBlockManager()">閉じる</button></header>
+ <div class="block-design-toolbar"><label>種類<select id="block-kind" onchange="changeBlockKind()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select></label><label>配色<select id="block-theme" onchange="loadBlockForm()"><option value="light">ライト</option><option value="dark">ダーク</option><option value="contrast">ハイコントラスト</option></select></label></div>
+ <label class="block-choice-label">編集するブロック<select id="block-existing" onchange="loadBlockForm()"></select></label>
+ <div class="config-grid" oninput="previewBlockForm()"><label>名前<input id="block-name" maxlength="80"></label><label>読み<input id="block-reading" placeholder="必要な場合のみ"></label><label>表記<select id="block-text-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label class="hidden">アイコンの色<input id="block-color" type="color"></label></div>
+ <div class="block-design-colors" oninput="previewBlockForm()">
+  <fieldset><legend>時間割</legend><label>文字の色<input id="block-text-color" type="color"></label><label>背景色<input id="block-lesson-color" type="color" oninput="this.dataset.changed='true'"></label></fieldset>
+  <fieldset><legend>リスト</legend><label>文字の色<input id="block-list-text" type="color"></label><label class="color-match"><input id="block-match-text" type="checkbox" onchange="previewBlockForm()">時間割と合わせる</label><label>背景色<input id="block-background" type="color" oninput="document.getElementById('block-fill').value='custom';document.getElementById('block-match-background').checked=false"></label><label class="color-match"><input id="block-match-background" type="checkbox" onchange="document.getElementById('block-fill').value=this.checked?'match':'custom';previewBlockForm()">時間割と合わせる</label></fieldset>
+ </div>
+ <select id="block-fill" hidden><option value="white">標準</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select>
+ <div class="config-grid" oninput="previewBlockForm()"><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div>
+ <div class="block-preview-pair"><div><small>時間割</small><div id="block-lesson-preview" class="block-preview-sample"></div></div><div><small>リスト</small><div id="block-preview" class="block-preview-sample"></div></div></div>
+ <details id="block-management"><summary>名称・読み・一覧管理</summary><div class="block-management-actions"><button type="button" class="config-secondary" onclick="editBlockIdentity()">名前・読みを変更</button><label><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();selectStandardBlockForm()">削除した項目も表示</label><button id="block-delete" class="config-secondary" onclick="requestCatalogDelete()">一覧から削除</button></div></details>
+ <footer class="flex justify-between items-center"><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="時間割とリストの色を別々に調整できます。チェックすると時間割と同じ色になります。標準表示の保存は個別指定を解除して一括反映します。設定は先生・配色ごとに保存します。">？</button><button id="block-add" class="hidden" onclick="newBlockForm()">追加</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer>
+</section></div>
 <div id="word-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="word-title" onclick="if(event.target===this)closeWordSettings()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="word-title" class="font-bold">この学級の表記・読み</h2><button onclick="closeWordSettings()">閉じる</button></header><label class="block text-sm">学級全体の標準<select id="word-profile-mode" class="config-input ml-3" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="時間割・一覧・配布プリントの表記を変更します。元の教科名や時数集計は変わりません。標準語には読みを用意しています。自由入力の文章・人名・独自名称は、正しい読みをここか授業詳細で指定してください。">ⓘ</button><div class="config-grid"><label>元の文字・文章<input id="word-original" placeholder="例：開校記念日"></label><label>読み<input id="word-reading" placeholder="例：かいこうきねんび"></label><label>この部分の表記<select id="word-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-primary self-end" onclick="saveWord()">個別指定を保存</button></div><div id="word-list"></div></section></div>
 
 <div id="catalog-delete-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="catalog-delete-title" onclick="if(event.target===this)cancelCatalogDelete()"><section class="bg-white rounded-2xl p-5 max-w-lg space-y-4"><h2 id="catalog-delete-title" class="font-bold">使用中の項目を一覧から削除しますか？</h2><p id="catalog-delete-message" class="text-sm leading-relaxed"></p><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="削除済みの項目から戻すか、元に戻す操作で復元できます。">ⓘ</button><footer class="flex justify-end gap-3"><button onclick="cancelCatalogDelete()">キャンセル</button><button class="config-primary" onclick="confirmCatalogDelete()">一覧から削除</button></footer></section></div>
@@ -1724,7 +1740,7 @@
     function renderPrintOptionsGrid() {
       const p = getDesignProfile(),opts=getPrintDesign(p).printOptions||p.printOptions||{};
       const labels = {
-        teacher: '担任名', date: '発行日', period: '対象期間', times: '校時時刻',
+        teacher: '担任名', date: '発行日', dayDates:'曜日の日付', period: '対象期間', times: '校時時刻',
         topic: '単元名', item: '持ち物メモ', routines: '朝・昼活動', dismissal: '下校時刻', notice: 'お知らせ欄'
       };
       document.getElementById('print-options-grid').innerHTML = Object.entries(labels).map(([k, lbl]) => `
@@ -1850,19 +1866,9 @@
       html += '</tbody>';
       document.getElementById('haito-table').innerHTML = html;
 
-      document.querySelectorAll('.stats-scope-btn').forEach(b => {
-        const active = b.dataset.scope === statsScope;
-        b.className = `stats-scope-btn px-3 py-1 rounded-full text-xs border ${active ? 'bg-[#1E3932] text-white border-[#1E3932]' : 'border-[#E5E5EA]'}`;
-      });
-      const stats = computeSubjectStats(p, haitoGrade, statsScope);
-      document.getElementById('hours-stats-table').innerHTML = `<table class="w-full border-collapse text-xs border border-[#E5E5EA]">
-        <thead><tr class="bg-[#F5F5F7]"><th class="p-2 text-left">教科</th><th class="p-2 text-right">予定</th><th class="p-2 text-right">サイト内</th><th class="p-2 text-right">サイト外で実施</th><th class="p-2 text-right">実施合計</th><th class="p-2 text-right">残り</th></tr></thead>
-        <tbody>${activeSubjectDefs(p).map(s => {
-          const pl = stats.planned[s.id] || 0;
-          const ac = Math.round((stats.actual[s.id] || 0) * 10) / 10;
-          return `<tr><td class="p-2 border-t"><button class="subject-edit-link" onclick="openSubjectEditor('${encodeInlineName(s.name)}')">${escapeHtml(s.name)}</button>${isCatalogHidden(p,'subject',s.name)?'<small class="catalog-inactive">一覧削除済</small>':''}</td><td class="p-2 border-t text-right">${pl}</td><td class="p-2 border-t text-right">${roundHours(stats.inApp[s.id])}</td><td class="p-2 border-t text-right">${(statsScope==='year'?['term1','term2','term3']:[statsScope]).map(t=>`<label class="external-hours-field">${statsScope==='year'?t.replace('term','')+'学期 ':''}<input type="number" min="0" max="10000" step="0.1" aria-label="${escapeHtml(s.name)} ${t.replace('term','')}学期 サイト外実施時数" value="${p.externalHours?.[haitoGrade]?.[t]?.[s.id]||0}" onchange="updateExternalHours(${haitoGrade},'${t}','${s.id}',this.value)"></label>`).join('')}</td><td class="p-2 border-t text-right">${ac}</td><td class="p-2 border-t text-right font-bold">${Math.max(0, pl - ac)}</td></tr>`;
-        }).join('')}</tbody></table>`;
+      renderHoursStats();
     }
+
 
     function toggleHaitoLock() {
       const p = getActiveProfile();
@@ -1955,7 +1961,7 @@
         if(opts.item!==false&&(p.itemDisplay||'both')!=='daily'&&cell.subjectName){const names=[...new Set([...splitItemNames(cell.item),...getList(p,date,'items')])];if(names.length)html+=`<div class="lesson-items">${text(cellKey+':itemCaption','持ち物の記号','持',{mode:'kanji'})}：${text(cellKey+':item','持ち物',names.join('、'),cell.textStyles?.item)}</div>`;}return html;};
       let html=`<div class="print-heading"><div><h1 ${printCellAttributes(design,'title','表題')}>${text('title:text','表題',week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${text('heading:period','期間',dates[0].slice(0,4)+'/'+displayDate(dates[0])+' 〜 '+displayDate(dates.at(-1)))}</div>`:''}</div><div>${opts.date!==false?`<div>${text('heading:issue','発行日','発行：'+toISO(new Date()).replaceAll('-','/'))}</div>`:''}${opts.teacher!==false?`<div>${text('heading:teacher','担任','担任：'+p.teacher)}</div>`:''}</div></div>`;
       const labelWidth=p.printOrientation==='portrait'?88:92,layoutKey=printColumnLayoutKey(p,dates);
-      html+=`<table class="print-clean-table" data-column-layout="${layoutKey}" data-label-width="${labelWidth}"><colgroup><col style="width:${labelWidth}px">${dates.map(()=>'<col>').join('')}</colgroup><thead><tr><th>${text('heading:clock','校時の見出し','校時')}</th>${dates.map(date=>{const day=parseISO(date).getDay(),holiday=dayOffLabel(p,date),weekend=isWeekendHoliday(p,date),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+day]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);return `<th data-weekday="${day}" data-holiday="${!!holiday}" data-holiday-size="${show?size:0}" class="${holiday?'print-day-off-heading '+(design.holidayFill==='body'||design.holidayFill==='none'?'':'holiday-'+(p.holidayDisplayStyle||'gray')):''}">${opts.date!==false?`<span class="print-date">${text('heading:date:'+day,'日付',displayDate(date))}</span> `:''}<span class="print-weekday">${text('heading:day:'+day,'曜日','('+dayNames[day]+')')}</span>${p.type==='multi'&&!holiday?`<div class="print-grades print-grade-columns" style="grid-template-columns:repeat(${p.grades.length},minmax(0,1fr))">${p.grades.map(g=>text('heading:grade:'+day+':'+g,'学年',g+'年')).join('')}</div>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
+      html+=`<table class="print-clean-table" data-column-layout="${layoutKey}" data-label-width="${labelWidth}"><colgroup><col style="width:${labelWidth}px">${dates.map(()=>'<col>').join('')}</colgroup><thead><tr><th>${text('heading:clock','校時の見出し','校時')}</th>${dates.map(date=>{const day=parseISO(date).getDay(),holiday=dayOffLabel(p,date),weekend=isWeekendHoliday(p,date),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+day]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);return `<th data-weekday="${day}" data-holiday="${!!holiday}" data-holiday-size="${show?size:0}" class="${holiday?'print-day-off-heading '+(design.holidayFill==='body'||design.holidayFill==='none'?'':'holiday-'+(p.holidayDisplayStyle||'gray')):''}">${opts.dayDates!==false?`<span class="print-date">${text('heading:date:'+day,'日付',displayDate(date))}</span> `:''}<span class="print-weekday">${text('heading:day:'+day,'曜日','('+dayNames[day]+')')}</span>${p.type==='multi'&&!holiday?`<div class="print-grades print-grade-columns" style="grid-template-columns:repeat(${p.grades.length},minmax(0,1fr))">${p.grades.map(g=>text('heading:grade:'+day+':'+g,'学年',g+'年')).join('')}</div>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
       const slots=SCHEDULE_PATTERNS.normal6.slots.filter(slot=>slot.isClass||opts.routines!==false);if(opts.item!==false&&(p.itemDisplay||'both')!=='lesson')slots.push({id:'items',label:'持ち物',isClass:false});
       slots.forEach((base,row)=>{
         html+=`<tr ${base.isClass?'data-print-class="true"':''}><th ${printCellAttributes(design,'row:'+base.id,base.label)}>${text('row:'+base.id+':label',base.label,base.label)}${base.time&&opts.times!==false?`<div class="print-time">${text('row:'+base.id+':time','校時時刻',base.time)}</div>`:''}</th>`;
@@ -2792,7 +2798,7 @@
     function openImageContextMenu(e,id) {
       if(!templateDraft)return;e.preventDefault();e.stopPropagation();closeTextContextMenu();cropImageId=null;selectedDesignImage=id;selectedPrintText=null;selectedPrintTexts=[];renderPrintTextSelection();selectedPrintCell=null;renderDesignControls();refreshPrintPreview();
       const menu=document.getElementById('image-context-menu'),image=getPrintDesign(getDesignProfile()).images.find(row=>row.id===id);if(!image)return;
-      menu.innerHTML=`<button role="menuitem" onclick="beginImageCrop()">トリミング</button><button role="menuitem" onclick="copyDesignImage();closeImageContextMenu()">コピー <small>Ctrl / ⌘ + C</small></button><hr>${[['front','最前面へ移動'],['forward','一つ前面に移動'],['backward','一つ背面に移動'],['back','最背面に移動']].map(([dir,label])=>`<button role="menuitem" data-order="${dir}" onclick="arrangeDesignImage('${dir}')">${label}</button>`).join('')}<hr><button role="menuitem" onclick="beginImageRotate()">回転（丸いハンドルをドラッグ）</button>`;
+      menu.innerHTML=`<button role="menuitem" onclick="beginImageCrop()">トリミング</button><button role="menuitem" onclick="copyDesignImage();closeImageContextMenu()">コピー <small>Ctrl / ⌘ + C</small></button><hr>${[['front','最前面へ移動'],['forward','一つ前面に移動'],['backward','一つ背面に移動'],['back','最背面に移動']].map(([dir,label])=>`<button role="menuitem" data-order="${dir}" onclick="arrangeDesignImage('${dir}')">${label}</button>`).join('')}<hr><button role="menuitem" onclick="updateImageRotation(0);closeImageContextMenu()">回転をリセット</button><hr><button role="menuitem" onclick="removeDesignImage();closeImageContextMenu()">削除</button>`;
       menu.classList.remove('hidden');positionFloatingMenu(menu,e.clientX,e.clientY);updateImageOrderButtons();
     }
 
@@ -3070,17 +3076,17 @@
       const base=theme==='dark'?{fill:'white',background:'#2b3941',textColor:'#edf4f2'}:theme==='contrast'?{fill:'white',background:'#ffffff',textColor:'#000000'}:{fill:'white',background:'#eef3f0',textColor:'#243e36'};
       const spec={fontSize:14,height:48,...base,...themeAppearance(profile,theme,kind),...themeBlockLook(profile,kind,name,theme)};
       const color=spec.color||(kind==='subject'?getSubjectColorByName(profile,name):kind==='routine'?'#71998d':'#658b9e');
-      return {...spec,color,background:spec.fill==='match'?lessonBackground(profile,name,kind,theme):spec.fill==='white'?(theme==='dark'?'#293740':'#ffffff'):validBlockColor(spec.background,base.background)};
+      return {...spec,color,listTextColor:spec.matchText!==false?spec.textColor:spec.listTextColor||spec.textColor,background:spec.fill==='match'?lessonBackground(profile,name,kind,theme):spec.fill==='white'?(theme==='dark'?'#293740':'#ffffff'):validBlockColor(spec.background,base.background)};
     }
 
 
     function applyPaletteAppearance() {
-      const p=getActiveProfile();document.querySelectorAll('#palette-list [data-palette-name]').forEach(el=>{const kind=el.dataset.paletteKind,name=decodeURIComponent(el.dataset.paletteName),spec=blockAppearance(p,kind,name);el.style.background=spec.background;el.style.setProperty('--block-text',spec.textColor);el.style.color=spec.textColor;el.style.fontSize=spec.fontSize+'px';el.style.minHeight=spec.height+'px';el.style.paddingBlock='5px';el.ondblclick=null;el.tabIndex=0;el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openPaletteBlock(kind,encodeInlineName(name));}};});if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
+      const p=getActiveProfile();document.querySelectorAll('#palette-list [data-palette-name]').forEach(el=>{const kind=el.dataset.paletteKind,name=decodeURIComponent(el.dataset.paletteName),spec=blockAppearance(p,kind,name);el.style.background=spec.background;el.style.setProperty('--block-text',spec.listTextColor);el.style.color=spec.listTextColor;el.style.fontSize=spec.fontSize+'px';el.style.minHeight=spec.height+'px';el.style.paddingBlock='5px';el.ondblclick=null;el.tabIndex=0;el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openPaletteBlock(kind,encodeInlineName(name));}};});if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
     }
 
 
     function openBlockManager(kind=paletteTab==='subjects'?'subject':paletteTab==='routines'?'routine':'item') {
-      document.getElementById('block-theme').value=getActiveProfile().theme||'light';document.getElementById('block-show-hidden').checked=false;document.getElementById('block-kind').value=kind;renderBlockChoices();newBlockForm();const modal=document.getElementById('block-manager-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      document.getElementById('block-theme').value=getActiveProfile().theme||'light';document.getElementById('block-show-hidden').checked=false;document.getElementById('block-kind').value=kind;renderBlockChoices();selectStandardBlockForm();const modal=document.getElementById('block-manager-modal');modal.classList.remove('hidden');modal.classList.add('flex');
     }
 
     function closeBlockManager() {
@@ -3089,7 +3095,7 @@
 
     function renderBlockChoices() {
       const kind=document.getElementById('block-kind').value,p=getActiveProfile(),includeHidden=document.getElementById('block-show-hidden').checked;
-      document.getElementById('block-existing').innerHTML='<option value="">新しく追加</option><option value="__all__">全ブロックの標準表示</option>'+blockNames(p,kind,includeHidden).map(name=>`<option value="${escapeHtml(name)}">${isCatalogHidden(p,kind,name)?'［削除済み］ ':''}${escapeHtml(name)}</option>`).join('');
+      document.getElementById('block-existing').innerHTML='<option value="__all__">全ブロックの標準表示</option>'+blockNames(p,kind,includeHidden).map(name=>`<option value="${escapeHtml(name)}">${isCatalogHidden(p,kind,name)?'［削除済み］ ':''}${escapeHtml(name)}</option>`).join('');
     }
 
     function newBlockForm() {
@@ -3100,24 +3106,25 @@
       const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,theme=document.getElementById('block-theme').value||p.theme||'light',all=name==='__all__',spec=all?themeAppearance(p,theme,kind):{...themeAppearance(p,theme,kind),...themeBlockLook(p,kind,name,theme)},resolved=blockAppearance(p,kind,name,theme);
       document.getElementById('block-name').value=all?'全ブロック':name;document.getElementById('block-name').readOnly=all;document.getElementById('block-delete').disabled=!name||all;document.getElementById('block-delete').textContent=isCatalogHidden(p,kind,name)?'一覧へ戻す':'一覧から削除';
       for(const [id,value]of Object.entries({'block-reading':spec.reading||'','block-text-mode':spec.mode||'inherit','block-fill':spec.fill||'white','block-background':spec.background||(theme==='dark'?'#2b3941':'#eef3f0'),'block-font':spec.fontSize||14,'block-height':spec.height||48,'block-color':resolved.color,'block-text-color':resolved.textColor,'block-lesson-color':lessonBackground(p,name,kind,theme)}))document.getElementById(id).value=value;
-      for(const id of ['block-name','block-reading','block-color','block-lesson-color'])document.getElementById(id).closest('label').classList.toggle('hidden',all&&(id!=='block-lesson-color'||kind==='subject'));
-      for(const id of ['block-font','block-height'])document.getElementById(id).closest('label').classList.toggle('hidden',kind!=='subject'&&!all);
-      document.getElementById('block-add').classList.toggle('hidden',all);document.getElementById('block-delete').classList.toggle('hidden',all);previewBlockForm();
+      for(const id of ['block-name','block-reading'])document.getElementById(id).closest('label').classList.toggle('hidden',!!name);document.getElementById('block-color').closest('label').classList.add('hidden');
+      for(const id of ['block-font','block-height'])document.getElementById(id).closest('label').classList.remove('hidden');
+      document.getElementById('block-add').classList.add('hidden');document.getElementById('block-lesson-color').dataset.changed='false';document.getElementById('block-match-text').checked=spec.matchText!==false;document.getElementById('block-list-text').value=resolved.listTextColor||resolved.textColor;document.getElementById('block-match-background').checked=spec.fill==='match';document.getElementById('block-management').classList.toggle('hidden',!name||all);document.getElementById('block-manager-title').textContent=name?'ブロックを編集':'ブロックを追加';document.getElementById('block-existing').closest('label').classList.toggle('hidden',!name);document.getElementById('block-delete').classList.toggle('hidden',all);previewBlockForm();
     }
 
 
     function previewBlockForm() {
-      const p=getActiveProfile(),name=document.getElementById('block-name').value||'プレビュー',reading=document.getElementById('block-reading').value,mode=document.getElementById('block-text-mode').value,fill=document.getElementById('block-fill').value,theme=document.getElementById('block-theme').value;
-      const el=document.getElementById('block-preview');el.innerHTML=renderStudentText(p,name,{mode,reading});el.style.fontSize=document.getElementById('block-font').value+'px';el.style.minHeight=document.getElementById('block-height').value+'px';el.style.color=document.getElementById('block-text-color').value;el.style.background=fill==='match'?document.getElementById('block-lesson-color').value:fill==='white'?(theme==='dark'?'#293740':'#ffffff'):document.getElementById('block-background').value;
+      const p=getActiveProfile(),name=document.getElementById('block-name').value||'プレビュー',reading=document.getElementById('block-reading').value,mode=document.getElementById('block-text-mode').value,fill=document.getElementById('block-fill').value,theme=document.getElementById('block-theme').value,match=document.getElementById('block-match-text').checked;
+      document.getElementById('block-list-text').disabled=match;document.getElementById('block-background').disabled=document.getElementById('block-match-background').checked;
+      const text=renderStudentText(p,name,{mode,reading}),list=document.getElementById('block-preview'),lesson=document.getElementById('block-lesson-preview');for(const el of [list,lesson]){el.innerHTML=text;el.style.fontSize=document.getElementById('block-font').value+'px';el.style.minHeight=document.getElementById('block-height').value+'px';}
+      lesson.style.color=document.getElementById('block-text-color').value;lesson.style.background=document.getElementById('block-lesson-color').value;list.style.color=document.getElementById(match?'block-text-color':'block-list-text').value;list.style.background=fill==='match'?lesson.style.background:fill==='white'?(theme==='dark'?'#293740':'#ffffff'):document.getElementById('block-background').value;
     }
-
 
     function saveBlockForm() {
       const p=getActiveProfile(),kind=document.getElementById('block-kind').value,selected=document.getElementById('block-existing').value,name=document.getElementById('block-name').value.trim(),theme=document.getElementById('block-theme').value||p.theme||'light';if(!name)return showToast('名前を入力してください');
       if(selected!=='__all__'&&name!==selected&&blockNames(p,kind,true).includes(name))return showToast('同じ名前があります。削除済みの場合は一覧へ戻してください');
-      const spec={lessonColor:document.getElementById('block-lesson-color').value,color:document.getElementById('block-color').value,textColor:document.getElementById('block-text-color').value,reading:document.getElementById('block-reading').value.trim(),mode:document.getElementById('block-text-mode').value,fill:document.getElementById('block-fill').value,background:document.getElementById('block-background').value,fontSize:Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14)),height:Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))};
+      const spec={listTextColor:document.getElementById('block-list-text').value,matchText:document.getElementById('block-match-text').checked,lessonColor:document.getElementById('block-lesson-color').value,color:document.getElementById('block-color').value,textColor:document.getElementById('block-text-color').value,reading:document.getElementById('block-reading').value.trim(),mode:document.getElementById('block-text-mode').value,fill:document.getElementById('block-fill').value,background:document.getElementById('block-background').value,fontSize:Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14)),height:Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))};
       pushHistory();if(selected!=='__all__'&&selected&&selected!==name&&!renameCatalogBlock(p,kind,selected,name)){historyStack.pop();return showToast('名前を変更できませんでした');}
-      saveThemeBlockSpec(p,kind,selected==='__all__'?'__all__':name,spec,theme);if(!selected)registerBlock(p,kind,name,{color:spec.color});
+      saveThemeBlockSpec(p,kind,selected==='__all__'?'__all__':name,spec,theme);if(selected==='__all__'&&document.getElementById('block-lesson-color').dataset.changed==='true')applyBulkLessonBackground(p,kind,spec.lessonColor,theme);if(!selected)registerBlock(p,kind,name,{color:spec.color});
       saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='settings')renderSettingsView();if(activeTab==='hours')renderHoursView();renderBlockChoices();document.getElementById('block-existing').value=selected==='__all__'?'__all__':name;loadBlockForm();showToast('この先生のブロックを保存しました');
     }
 
@@ -3328,7 +3335,7 @@
     function setTheme(value) {if(!['light','dark','contrast'].includes(value))return;pushHistory();getActiveProfile().theme=value;saveStateToStorage();applyTheme();renderPalette();renderEditorView();}
 
     function lessonBackground(profile,name,kind='subject',theme=profile.theme||'light') {
-      const spec=themeBlockLook(profile,kind,name,theme),all=themeAppearance(profile,theme,kind);if(validBlockColor(spec.lessonColor,''))return spec.lessonColor;if(kind!=='subject'&&validBlockColor(all.lessonColor,''))return all.lessonColor;if(kind!=='subject'&&spec.fill==='custom')return validBlockColor(spec.background,'#eef3f0');if(kind!=='subject'&&all.fill==='custom')return validBlockColor(all.background,'#eef3f0');
+      const spec=themeBlockLook(profile,kind,name,theme),all=themeAppearance(profile,theme,kind);if(validBlockColor(spec.lessonColor,''))return spec.lessonColor;if(validBlockColor(all.lessonColor,''))return all.lessonColor;if(kind!=='subject'&&spec.fill==='custom')return validBlockColor(spec.background,'#eef3f0');if(kind!=='subject'&&all.fill==='custom')return validBlockColor(all.background,'#eef3f0');
       const hex=kind==='subject'?getSubjectColorByName(profile,name):kind==='routine'?'#639784':'#6a8fa9';return blendBlockColor(hex,theme==='dark'?'#26343d':'#ffffff',theme==='contrast'?.08:theme==='dark'?.26:.14);
     }
 
@@ -3390,7 +3397,7 @@
       closeTemplateAction();persistDesignChange();renderDesignControls();refreshPrintPreview();renderPrintOptionsGrid();
     }
 
-    function defaultPrintOptions() {return {teacher:true,date:true,period:true,times:true,topic:true,item:true,routines:true,dismissal:true,notice:true};}
+    function defaultPrintOptions() {return {teacher:true,date:true,dayDates:true,period:true,times:true,topic:true,item:true,routines:true,dismissal:true,notice:true};}
 
     function solidLessonColor(profile,name,kind='subject') {return lessonBackground(profile,name,kind);}
 
@@ -3535,11 +3542,11 @@
         const copy={...spec};for(const key of ['color','reading'])delete copy[key];
         if(kind==='subject'){
           delete copy.lessonColor;if(theme!=='light')delete copy.mode;bucket.paletteAppearance=copy;profile.paletteAppearance={...profile.paletteAppearance,mode:spec.mode};
-          for(const rows of Object.values(bucket.blockLooks||{}))for(const look of Object.values(rows))for(const key of ['fontSize','height','fill','background','textColor'])delete look[key];
-          for(const defaults of Object.values(bucket.paletteKindAppearance||{}))for(const key of ['fontSize','height','fill','background','textColor'])delete defaults[key];
+          for(const rows of Object.values(bucket.blockLooks||{}))for(const look of Object.values(rows))for(const key of ['fontSize','height','fill','background','textColor','listTextColor','matchText'])delete look[key];
+          for(const defaults of Object.values(bucket.paletteKindAppearance||{}))for(const key of ['fontSize','height','fill','background','textColor','listTextColor','matchText'])delete defaults[key];
         }else{
           bucket.paletteKindAppearance||={};bucket.paletteKindAppearance[kind]=copy;
-          for(const look of Object.values(bucket.blockLooks?.[kind]||{}))for(const key of ['fontSize','height','fill','background','textColor','lessonColor'])delete look[key];
+          for(const look of Object.values(bucket.blockLooks?.[kind]||{}))for(const key of ['fontSize','height','fill','background','textColor','listTextColor','matchText','lessonColor'])delete look[key];
         }
       }
       else{bucket.blockLooks||={};bucket.blockLooks[kind]||={};bucket.blockLooks[kind][name]={...spec};if(theme!=='light'){delete bucket.blockLooks[kind][name].reading;delete bucket.blockLooks[kind][name].mode;profile.blockLooks||={};profile.blockLooks[kind]||={};profile.blockLooks[kind][name]={...profile.blockLooks[kind][name],reading:spec.reading,mode:spec.mode};}}
@@ -3561,6 +3568,31 @@
       document.querySelectorAll('details[open]').forEach(el=>{if(!el.contains(e.target))el.removeAttribute('open');});
     }
     document.addEventListener('pointerdown',dismissWorkspacePopovers);
+
+
+    function openBlockCreator(kind=paletteTab==='subjects'?'subject':paletteTab==='routines'?'routine':'item') {openBlockManager(kind);newBlockForm();}
+    function selectStandardBlockForm() {document.getElementById('block-existing').value='__all__';loadBlockForm();}
+    function changeBlockKind() {const creating=!document.getElementById('block-existing').value;renderBlockChoices();creating?newBlockForm():selectStandardBlockForm();}
+    function editBlockIdentity() {for(const id of ['block-name','block-reading'])document.getElementById(id).closest('label').classList.remove('hidden');document.getElementById('block-name').focus();}
+    function applyBulkLessonBackground(profile,kind,color,theme) {
+      const bucket=theme==='light'?profile:profile.blockThemes[theme];if(kind==='subject'){bucket.paletteAppearance.lessonColor=color;for(const rows of Object.values(bucket.blockLooks||{}))for(const look of Object.values(rows))delete look.lessonColor;for(const defaults of Object.values(bucket.paletteKindAppearance||{}))delete defaults.lessonColor;}
+      else{bucket.paletteKindAppearance[kind].lessonColor=color;for(const look of Object.values(bucket.blockLooks?.[kind]||{}))delete look.lessonColor;}
+    }
+    function hoursStatScopes() {return [['term1','1学期'],['term2','2学期'],['term3','3学期'],['year','年間合計']];}
+    function toggleHoursStatScope(scope,visible) {if(!hoursStatScopes().some(([key])=>key===scope))return;pushHistory();getActiveProfile().hoursStatsVisibility={...getActiveProfile().hoursStatsVisibility,[scope]:!!visible};saveStateToStorage();renderHoursStats();}
+    function renderHoursStats() {
+      const p=getActiveProfile(),scopes=hoursStatScopes();document.getElementById('hours-stats-controls').innerHTML='<h3>実施・残り時数集計</h3><details><summary>表示する集計</summary><div>'+scopes.map(([key,label])=>'<label><input type="checkbox" '+(p.hoursStatsVisibility?.[key]!==false?'checked':'')+' onchange="toggleHoursStatScope(\''+key+'\',this.checked)">'+label+'</label>').join('')+'</div></details>';
+      document.getElementById('hours-stats-table').innerHTML=scopes.filter(([key])=>p.hoursStatsVisibility?.[key]!==false).map(([scope,label])=>{
+        const stats=computeSubjectStats(p,haitoGrade,scope);return '<section class="hours-stat-card" data-stats-scope="'+scope+'"><header><h4>'+label+'</h4><button aria-label="'+label+'の集計を非表示" onclick="toggleHoursStatScope(\''+scope+'\',false)">×</button></header><div class="hours-stat-scroll"><table><thead><tr><th>教科</th><th>予定</th><th>サイト内</th><th>サイト外</th><th>実施合計</th><th>残り</th></tr></thead><tbody>'+activeSubjectDefs(p).map(s=>{
+          const external=scope==='year'?roundHours(stats.external[s.id]):'<input type="number" min="0" max="10000" step="0.1" aria-label="'+escapeHtml(s.name)+' '+scope.replace('term','')+'学期 サイト外実施時数" value="'+(p.externalHours?.[haitoGrade]?.[scope]?.[s.id]||0)+'" onchange="updateExternalHours('+haitoGrade+',\''+scope+'\',\''+s.id+'\',this.value)">';
+          return '<tr><td><button class="subject-edit-link" onclick="openSubjectEditor(\''+encodeInlineName(s.name)+'\')">'+escapeHtml(s.name)+'</button></td><td>'+roundHours(stats.planned[s.id])+'</td><td>'+roundHours(stats.inApp[s.id])+'</td><td>'+external+'</td><td>'+roundHours(stats.actual[s.id])+'</td><td><strong>'+roundHours(Math.max(0,(stats.planned[s.id]||0)-(stats.actual[s.id]||0)))+'</strong></td></tr>';
+        }).join('')+'</tbody></table></div></section>';
+      }).join('');
+    }
+    function clickHelpTooltip(e) {
+      const el=e.target.closest('.workspace-help-icon,[data-help]');if(!el)return;const message=el.dataset.hoverTip||el.getAttribute('title');if(!message)return;e.preventDefault();e.stopPropagation();hideHoverTooltip();hoverElement=el;el.dataset.hoverTip=message;el.removeAttribute('title');const rect=el.getBoundingClientRect(),tip=document.getElementById('smart-hover-tooltip');tip.textContent=message;tip.style.left=Math.max(8,Math.min(window.innerWidth-300,rect.left))+'px';tip.style.top=Math.max(8,Math.min(window.innerHeight-100,rect.bottom+8))+'px';tip.style.opacity='1';
+    }
+    document.addEventListener('click',clickHelpTooltip);
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
