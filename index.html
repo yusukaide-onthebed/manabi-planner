@@ -423,7 +423,7 @@
     @media print{.print-multi-selected{outline:none!important;background:transparent!important;}}
 
     #palette-list .palette-block{transition:box-shadow .15s,filter .15s,transform .15s;border-color:var(--walnut-border);}
-    #palette-list .palette-block:hover,#palette-list .palette-block:focus-visible{box-shadow:0 0 0 2px #6f9d8b66;filter:brightness(.97);transform:translateY(-1px);}
+    #palette-list .palette-block:hover,#palette-list .palette-block:focus-visible{box-shadow:inset 0 0 0 2px #6f9d8b88;filter:brightness(.97);}
     #palette-list .palette-block span.font-medium{color:var(--block-text)!important;}
     #timetable-table .lesson-card,#timetable-table .lesson-card :is(div,span){color:var(--lesson-text,var(--ink-primary))!important;}
     #timetable-table .quiet-list-entry{color:var(--entry-text,var(--ink-primary))!important;background:var(--entry-bg,transparent)!important;border-radius:5px;padding:2px 13px 2px 5px!important;}
@@ -443,7 +443,7 @@
       html[data-theme=dark] .time-dial:hover{background:#3a514c;}
       html[data-theme=dark] .dismissal-disabled{background:#2d3c43;color:#78928b;}
       html[data-theme=dark] #palette-list .palette-block{border-color:#42565f;box-shadow:0 2px 6px #0001;}
-      html[data-theme=dark] #palette-list .palette-block:hover{filter:brightness(1.13);box-shadow:0 0 0 2px #92bfac66;}
+      html[data-theme=dark] #palette-list .palette-block:hover{filter:brightness(1.13);box-shadow:inset 0 0 0 2px #92bfac88;}
       html[data-theme=dark] .ptab-btn.bg-white{background:#3b514c!important;}
       html[data-theme=dark] #timetable-table .list-add{color:#a8ccc0;}
     }
@@ -773,7 +773,7 @@
    <label>ブロックを右クリック<select id="operation-rightOccupied"><option value="delete">削除</option><option value="edit">詳細を編集</option><option value="select">選択</option><option value="none">ブラウザのメニュー</option></select></label>
    <label>空欄を右クリック<select id="operation-rightEmpty"><option value="clear">選択解除</option><option value="none">ブラウザのメニュー</option></select></label>
    <label>時間割の外へドロップ<select id="operation-outsideDrop"><option value="delete">削除</option><option value="cancel">移動を取り消す</option></select></label>
-   <label>下校時刻のホイール<select id="operation-dialWheelModifier"><option value="mod">Ctrl / ⌘を押しながら（標準）</option><option value="none">キーなし</option><option value="shift">Shiftを押しながら</option><option value="alt">Altを押しながら</option><option value="disabled">ホイールを使わない</option></select></label><label>ダイヤルの上方向<select id="operation-dialDirection"><option value="up-decrease">小さい値へ（標準）</option><option value="up-increase">大きい値へ</option></select></label>
+   <label>一覧の編集操作<select id="operation-paletteEditGesture"><option value="double">ダブルクリック（標準）</option><option value="right">右クリック</option><option value="both">ダブルクリック・右クリック</option><option value="none">編集ボタンのみ</option></select></label><label>ダブルクリックの間隔<select id="operation-paletteDoubleClickMs"><option value="250">短め（250ms）</option><option value="400">標準（400ms）</option><option value="600">長め（600ms）</option><option value="800">ゆっくり（800ms）</option></select></label><label>下校時刻のホイール<select id="operation-dialWheelModifier"><option value="mod">Ctrl / ⌘を押しながら（標準）</option><option value="none">キーなし</option><option value="shift">Shiftを押しながら</option><option value="alt">Altを押しながら</option><option value="disabled">ホイールを使わない</option></select></label><label>ダイヤルの上方向<select id="operation-dialDirection"><option value="up-decrease">小さい値へ（標準）</option><option value="up-increase">大きい値へ</option></select></label>
   </div>
   <p id="binding-error" role="status" class="text-sm text-red-700"></p>
   <footer class="flex justify-between"><button onclick="resetInteractionSettings()" class="border rounded-full px-3 py-2 text-sm">標準に戻す</button><button onclick="saveInteractionSettings()" class="bg-[#1E3932] text-white rounded-full px-4 py-2 text-sm">この先生の設定を保存</button></footer>
@@ -911,7 +911,7 @@
     let designHistory = [];
     let designRedo = [];
     let blockPointer = null;
-    let suppressBlockClick = false;
+    let suppressBlockClick = false,lastPaletteTap=null;
 
     function createInitialState() {
       const makeProfile = (id, className, teacher, type, grades) => ({
@@ -1282,7 +1282,7 @@
             class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-white text-sm cursor-grab">🎒 ${escapeHtml(name)}</div>
         `).join('');
       }
-      list.innerHTML=studentHTML({...p,textMode:p.paletteAppearance?.mode&&p.paletteAppearance.mode!=='inherit'?p.paletteAppearance.mode:p.textMode},list.innerHTML);applyPaletteAppearance();bindHoverTooltips();
+      const paletteDefaults=themeAppearance(p,p.theme||'light',paletteTab==='subjects'?'subject':paletteTab==='routines'?'routine':'item');list.innerHTML=studentHTML({...p,textMode:paletteDefaults.mode&&paletteDefaults.mode!=='inherit'?paletteDefaults.mode:p.textMode},list.innerHTML);applyPaletteAppearance();bindHoverTooltips();
     }
 
     function renderEditorView() {
@@ -2054,11 +2054,11 @@
 
     function startBlockPointer(e) {
       hideHoverTooltip();
-      if(e.button!==0||e.target.closest('button,input,select,textarea'))return;
+      if(e.button!==0||e.target.closest('button,input,select,textarea')){lastPaletteTap=null;return;}
       const source=e.target.closest('.palette-block,.list-chip,[data-sub][draggable="true"]');
-      if(!source||source.dataset.derived==='true')return;
+      if(!source||source.dataset.derived==='true'){lastPaletteTap=null;return;}
       e.preventDefault();source.setPointerCapture(e.pointerId);
-      blockPointer={source,pointer:e.pointerId,x:e.clientX,y:e.clientY,clientY:e.clientY,active:false,copy:e.ctrlKey||e.metaKey,target:null};
+      blockPointer={source,pointer:e.pointerId,x:e.clientX,y:e.clientY,clientY:e.clientY,downAt:Date.now(),active:false,copy:e.ctrlKey||e.metaKey,target:null};
     }
 
     function moveBlockPointer(e) {
@@ -2070,7 +2070,7 @@
         else if(g.source.dataset.listIndex!==undefined){const cell=g.source.closest('[data-date]');handleListDragStart(fake,cell.dataset.date,cell.dataset.slot,Number(g.source.dataset.listIndex));}
         else handleCellDragStart(fake,g.source.dataset.date,g.source.dataset.slot,g.source.dataset.sub);
         if(!dragPayload)return;
-        g.active=true;g.ghost=document.createElement('div');g.ghost.className='block-drag-ghost';document.body.appendChild(g.ghost);
+        lastPaletteTap=null;g.active=true;g.ghost=document.createElement('div');g.ghost.className='block-drag-ghost';document.body.appendChild(g.ghost);
         const autoScroll=()=>{if(blockPointer!==g||!g.active)return;if(g.clientY<65)window.scrollBy(0,-14);else if(g.clientY>window.innerHeight-55)window.scrollBy(0,14);requestAnimationFrame(autoScroll);};requestAnimationFrame(autoScroll);
       }
       e.preventDefault();g.ghost.style.left=e.clientX+12+'px';g.ghost.style.top=e.clientY+12+'px';
@@ -2085,7 +2085,7 @@
       hideHoverTooltip();
       const g=blockPointer;if(!g||e.pointerId!==g.pointer)return;blockPointer=null;
       if(g.source.hasPointerCapture(e.pointerId))g.source.releasePointerCapture(e.pointerId);
-      if(!g.active)return;e.preventDefault();g.ghost?.remove();suppressBlockClick=true;
+      if(!g.active){if(!cancel&&g.source.closest('#palette-list')&&Date.now()-g.downAt<paletteDoubleClickDelay())consumePaletteTap(g.source,e);else lastPaletteTap=null;return;}e.preventDefault();g.ghost?.remove();suppressBlockClick=true;
       const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       g.target?.classList.remove('drag-over-cell','drag-over-shift');
       if(!cancel&&hit?.closest('#cell-item-drop')&&dragPayload?.kind==='item')acceptCellItemDrop(e);
@@ -2617,7 +2617,7 @@
     }
 
     function defaultInteractionSettings() {
-      return {bindings:Object.fromEntries(bindingActions().map(a=>[a.id,[...a.keys]])),copyModifier:'mod',shapeModifier:'shift',rightOccupied:'delete',rightEmpty:'clear',outsideDrop:'delete',dialDirection:'up-decrease',dialWheelModifier:'mod'};
+      return {bindings:Object.fromEntries(bindingActions().map(a=>[a.id,[...a.keys]])),copyModifier:'mod',shapeModifier:'shift',rightOccupied:'delete',rightEmpty:'clear',outsideDrop:'delete',dialDirection:'up-decrease',dialWheelModifier:'mod',paletteEditGesture:'double',paletteDoubleClickMs:400};
     }
 
     function interactionSettings(profile=getActiveProfile()) {
@@ -2662,7 +2662,7 @@
       if(!interactionDraft)return;
       document.getElementById('interaction-owner').textContent=`${getActiveProfile().teacher}先生の操作設定`;
       document.getElementById('binding-table-body').innerHTML=bindingActions().map(a=>`<tr><th>${a.label}<small>${a.scope==='template'?'テンプレート':a.scope==='main'?'時間割':'共通'}</small></th>${[0,1].map(i=>`<td><div class="binding-field"><input id="binding-${a.id}-${i}" readonly aria-label="${a.label} 割り当て${i+1}" value="${escapeHtml((interactionDraft.bindings[a.id]||[])[i]?displayBinding(interactionDraft.bindings[a.id][i]):'')}" placeholder="選択してキーを押す" onkeydown="captureBinding(event,'${a.id}',${i})"><button type="button" aria-label="${a.label} 割り当て${i+1}を消す" onclick="clearBinding('${a.id}',${i})">×</button></div></td>`).join('')}</tr>`).join('');
-      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier'])document.getElementById('operation-'+key).value=interactionDraft[key];
+      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs'])document.getElementById('operation-'+key).value=interactionDraft[key];
       document.getElementById('binding-error').textContent='';
     }
 
@@ -2691,7 +2691,7 @@
 
     function saveInteractionSettings() {
       if(!interactionDraft)return;
-      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier'])interactionDraft[key]=document.getElementById('operation-'+key).value;
+      for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs'])interactionDraft[key]=document.getElementById('operation-'+key).value;
       const error=validateInteractionSettings(interactionDraft);if(error){document.getElementById('binding-error').textContent=error;return;}
       pushHistory();getActiveProfile().interactionSettings=cloneData(interactionDraft);saveStateToStorage();closeInteractionSettings();renderAll();showToast('この先生の操作設定を保存しました');
     }
@@ -3068,14 +3068,14 @@
 
     function blockAppearance(profile,kind,name,theme=profile.theme||'light') {
       const base=theme==='dark'?{fill:'white',background:'#2b3941',textColor:'#edf4f2'}:theme==='contrast'?{fill:'white',background:'#ffffff',textColor:'#000000'}:{fill:'white',background:'#eef3f0',textColor:'#243e36'};
-      const spec={fontSize:14,height:48,...base,...themeAppearance(profile,theme),...themeBlockLook(profile,kind,name,theme)};
+      const spec={fontSize:14,height:48,...base,...themeAppearance(profile,theme,kind),...themeBlockLook(profile,kind,name,theme)};
       const color=spec.color||(kind==='subject'?getSubjectColorByName(profile,name):kind==='routine'?'#71998d':'#658b9e');
       return {...spec,color,background:spec.fill==='match'?lessonBackground(profile,name,kind,theme):spec.fill==='white'?(theme==='dark'?'#293740':'#ffffff'):validBlockColor(spec.background,base.background)};
     }
 
 
     function applyPaletteAppearance() {
-      const p=getActiveProfile();document.querySelectorAll('#palette-list [data-palette-name]').forEach(el=>{const kind=el.dataset.paletteKind,name=decodeURIComponent(el.dataset.paletteName),spec=blockAppearance(p,kind,name);el.style.background=spec.background;el.style.setProperty('--block-text',spec.textColor);el.style.color=spec.textColor;el.style.fontSize=spec.fontSize+'px';el.style.minHeight=spec.height+'px';el.style.paddingBlock='5px';el.ondblclick=()=>openPaletteBlock(kind,encodeInlineName(name));});if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
+      const p=getActiveProfile();document.querySelectorAll('#palette-list [data-palette-name]').forEach(el=>{const kind=el.dataset.paletteKind,name=decodeURIComponent(el.dataset.paletteName),spec=blockAppearance(p,kind,name);el.style.background=spec.background;el.style.setProperty('--block-text',spec.textColor);el.style.color=spec.textColor;el.style.fontSize=spec.fontSize+'px';el.style.minHeight=spec.height+'px';el.style.paddingBlock='5px';el.ondblclick=null;el.tabIndex=0;el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openPaletteBlock(kind,encodeInlineName(name));}};});if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
     }
 
 
@@ -3097,10 +3097,10 @@
     }
 
     function loadBlockForm() {
-      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,theme=document.getElementById('block-theme').value||p.theme||'light',all=name==='__all__',spec=all?themeAppearance(p,theme):{...themeAppearance(p,theme),...themeBlockLook(p,kind,name,theme)},resolved=blockAppearance(p,kind,name,theme);
+      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,theme=document.getElementById('block-theme').value||p.theme||'light',all=name==='__all__',spec=all?themeAppearance(p,theme,kind):{...themeAppearance(p,theme,kind),...themeBlockLook(p,kind,name,theme)},resolved=blockAppearance(p,kind,name,theme);
       document.getElementById('block-name').value=all?'全ブロック':name;document.getElementById('block-name').readOnly=all;document.getElementById('block-delete').disabled=!name||all;document.getElementById('block-delete').textContent=isCatalogHidden(p,kind,name)?'一覧へ戻す':'一覧から削除';
       for(const [id,value]of Object.entries({'block-reading':spec.reading||'','block-text-mode':spec.mode||'inherit','block-fill':spec.fill||'white','block-background':spec.background||(theme==='dark'?'#2b3941':'#eef3f0'),'block-font':spec.fontSize||14,'block-height':spec.height||48,'block-color':resolved.color,'block-text-color':resolved.textColor,'block-lesson-color':lessonBackground(p,name,kind,theme)}))document.getElementById(id).value=value;
-      for(const id of ['block-name','block-reading','block-color','block-lesson-color'])document.getElementById(id).closest('label').classList.toggle('hidden',all);
+      for(const id of ['block-name','block-reading','block-color','block-lesson-color'])document.getElementById(id).closest('label').classList.toggle('hidden',all&&(id!=='block-lesson-color'||kind==='subject'));
       for(const id of ['block-font','block-height'])document.getElementById(id).closest('label').classList.toggle('hidden',kind!=='subject'&&!all);
       document.getElementById('block-add').classList.toggle('hidden',all);document.getElementById('block-delete').classList.toggle('hidden',all);previewBlockForm();
     }
@@ -3328,7 +3328,7 @@
     function setTheme(value) {if(!['light','dark','contrast'].includes(value))return;pushHistory();getActiveProfile().theme=value;saveStateToStorage();applyTheme();renderPalette();renderEditorView();}
 
     function lessonBackground(profile,name,kind='subject',theme=profile.theme||'light') {
-      const spec=themeBlockLook(profile,kind,name,theme),all=themeAppearance(profile,theme);if(validBlockColor(spec.lessonColor,''))return spec.lessonColor;if(kind!=='subject'&&spec.fill==='custom')return validBlockColor(spec.background,'#eef3f0');if(kind!=='subject'&&all.fill==='custom')return validBlockColor(all.background,'#eef3f0');
+      const spec=themeBlockLook(profile,kind,name,theme),all=themeAppearance(profile,theme,kind);if(validBlockColor(spec.lessonColor,''))return spec.lessonColor;if(kind!=='subject'&&validBlockColor(all.lessonColor,''))return all.lessonColor;if(kind!=='subject'&&spec.fill==='custom')return validBlockColor(spec.background,'#eef3f0');if(kind!=='subject'&&all.fill==='custom')return validBlockColor(all.background,'#eef3f0');
       const hex=kind==='subject'?getSubjectColorByName(profile,name):kind==='routine'?'#639784':'#6a8fa9';return blendBlockColor(hex,theme==='dark'?'#26343d':'#ffffff',theme==='contrast'?.08:theme==='dark'?.26:.14);
     }
 
@@ -3448,7 +3448,7 @@
       if(window.innerWidth<1000){panel.style.height='';list.style.height='';list.style.maxHeight='';return;}
       const height=Math.max(420,sheet.getBoundingClientRect().bottom-panel.getBoundingClientRect().top);panel.style.height=Math.round(height)+'px';list.style.maxHeight='none';list.style.height='0px';
       const p=getActiveProfile(),rows=[...list.querySelectorAll('[data-palette-name]')],available=list.clientHeight-Math.max(0,rows.length-1)*6,auto=Math.max(36,Math.min(60,Math.floor(available/Math.max(1,rows.length))));
-      rows.forEach(el=>{const spec=themeBlockLook(p,el.dataset.paletteKind,decodeURIComponent(el.dataset.paletteName)),all=themeAppearance(p);if(!spec.height&&!all.height)el.style.minHeight=auto+'px';el.style.paddingBlock='5px';});
+      rows.forEach(el=>{const spec=themeBlockLook(p,el.dataset.paletteKind,decodeURIComponent(el.dataset.paletteName)),all=themeAppearance(p,p.theme||'light',el.dataset.paletteKind);if(!spec.height&&!all.height)el.style.minHeight=auto+'px';el.style.paddingBlock='5px';});
     }
 
 
@@ -3527,13 +3527,35 @@
 
     function validBlockColor(value,fallback) {return /^#[\da-f]{6}$/i.test(value||'')?value:fallback;}
     function blendBlockColor(color,base,ratio) {return '#'+[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*ratio+parseInt(base.slice(i,i+2),16)*(1-ratio)).toString(16).padStart(2,'0')).join('');}
-    function themeAppearance(profile,theme=profile.theme||'light') {const shared=profile.paletteAppearance||{};return theme==='light'?shared:{mode:shared.mode,...profile.blockThemes?.[theme]?.paletteAppearance};}
+    function themeAppearance(profile,theme=profile.theme||'light',kind='') {const shared=profile.paletteAppearance||{},base=theme==='light'?shared:{mode:shared.mode,...profile.blockThemes?.[theme]?.paletteAppearance},bucket=theme==='light'?profile:profile.blockThemes?.[theme];return {...base,...bucket?.paletteKindAppearance?.[kind]};}
     function themeBlockLook(profile,kind,name,theme=profile.theme||'light') {const shared=profile.blockLooks?.[kind]?.[name]||{};return theme==='light'?shared:{reading:shared.reading,mode:shared.mode,...profile.blockThemes?.[theme]?.blockLooks?.[kind]?.[name]};}
     function saveThemeBlockSpec(profile,kind,name,spec,theme) {
       let bucket=profile;if(theme!=='light'){profile.blockThemes||={};bucket=profile.blockThemes[theme]||={};}
-      if(name==='__all__'){const copy={...spec};for(const key of ['color','lessonColor','reading'])delete copy[key];if(theme!=='light')delete copy.mode;bucket.paletteAppearance=copy;profile.paletteAppearance={...profile.paletteAppearance,mode:spec.mode};for(const rows of Object.values(bucket.blockLooks||{}))for(const look of Object.values(rows))for(const key of ['fontSize','height','fill','background','textColor'])delete look[key];}
+      if(name==='__all__'){
+        const copy={...spec};for(const key of ['color','reading'])delete copy[key];
+        if(kind==='subject'){
+          delete copy.lessonColor;if(theme!=='light')delete copy.mode;bucket.paletteAppearance=copy;profile.paletteAppearance={...profile.paletteAppearance,mode:spec.mode};
+          for(const rows of Object.values(bucket.blockLooks||{}))for(const look of Object.values(rows))for(const key of ['fontSize','height','fill','background','textColor'])delete look[key];
+          for(const defaults of Object.values(bucket.paletteKindAppearance||{}))for(const key of ['fontSize','height','fill','background','textColor'])delete defaults[key];
+        }else{
+          bucket.paletteKindAppearance||={};bucket.paletteKindAppearance[kind]=copy;
+          for(const look of Object.values(bucket.blockLooks?.[kind]||{}))for(const key of ['fontSize','height','fill','background','textColor','lessonColor'])delete look[key];
+        }
+      }
       else{bucket.blockLooks||={};bucket.blockLooks[kind]||={};bucket.blockLooks[kind][name]={...spec};if(theme!=='light'){delete bucket.blockLooks[kind][name].reading;delete bucket.blockLooks[kind][name].mode;profile.blockLooks||={};profile.blockLooks[kind]||={};profile.blockLooks[kind][name]={...profile.blockLooks[kind][name],reading:spec.reading,mode:spec.mode};}}
     }
+    function paletteDoubleClickDelay() {return Math.max(150,Math.min(800,Number(interactionSettings().paletteDoubleClickMs)||400));}
+    function consumePaletteTap(source,e,now=Date.now()) {
+      const prefs=interactionSettings(),key=getActiveProfile().id+':'+source.dataset.paletteKind+':'+source.dataset.paletteName;
+      if(!['double','both'].includes(prefs.paletteEditGesture)){lastPaletteTap=null;return;}
+      const prior=lastPaletteTap;lastPaletteTap={key,time:now,x:e.clientX,y:e.clientY};
+      if(prior&&prior.key===key&&now-prior.time>=0&&now-prior.time<=paletteDoubleClickDelay()&&Math.hypot(e.clientX-prior.x,e.clientY-prior.y)<=6){lastPaletteTap=null;openPaletteBlock(source.dataset.paletteKind,source.dataset.paletteName);}
+    }
+    function paletteContextMenu(e) {
+      const source=e.target.closest('#palette-list [data-palette-name]');lastPaletteTap=null;if(!source||!['right','both'].includes(interactionSettings().paletteEditGesture))return;
+      e.preventDefault();e.stopPropagation();hideHoverTooltip();openPaletteBlock(source.dataset.paletteKind,source.dataset.paletteName);
+    }
+    document.addEventListener('contextmenu',paletteContextMenu);
     function openPaletteBlock(kind,encoded) {openBlockManager(kind);document.getElementById('block-existing').value=decodeURIComponent(encoded);loadBlockForm();}
     function dismissWorkspacePopovers(e) {
       document.querySelectorAll('details[open]').forEach(el=>{if(!el.contains(e.target))el.removeAttribute('open');});
