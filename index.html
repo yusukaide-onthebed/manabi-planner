@@ -462,6 +462,16 @@
     #hours-stats-table input[type=number]{height:24px;min-height:0;line-height:20px;padding:1px 4px;box-sizing:border-box;margin:0;}
     @media(max-width:1050px){#hours-stats-table{grid-template-columns:1fr;}}
 
+    .interaction-window{width:min(980px,100%);height:min(720px,90dvh);display:flex;flex-direction:column;background:var(--bg-surface);color:var(--ink-primary);border:1px solid var(--walnut-border);border-radius:24px;box-shadow:0 24px 90px #0003;overflow:hidden;}
+    .interaction-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;border-bottom:1px solid var(--walnut-border);}.interaction-header h2{font-size:17px;font-weight:700;}.interaction-eyebrow{display:block;font-size:11px;color:var(--ink-secondary);margin-bottom:4px;}.interaction-header>div:last-child{display:flex;align-items:center;gap:14px;}.interaction-close{font-size:22px;width:32px;height:32px;border-radius:50%;color:var(--ink-secondary);}.interaction-close:hover{background:var(--bg-canvas);}
+    .interaction-layout{display:flex;flex:1;min-height:0;}.interaction-nav{width:166px;flex-shrink:0;padding:18px 12px;background:var(--bg-canvas);border-right:1px solid var(--walnut-border);}.interaction-nav button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;text-align:left;border-radius:13px;font-size:12px;font-weight:600;margin-bottom:6px;white-space:nowrap;color:var(--ink-secondary);}.interaction-nav button>span{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--walnut-border);border-radius:8px;font-size:13px;background:var(--bg-surface);}.interaction-nav button:hover{background:color-mix(in srgb,var(--ink-primary) 5%,transparent);}.interaction-nav button.active{color:var(--ink-primary);background:var(--bg-surface);box-shadow:0 2px 6px #00000008;}.interaction-nav button.active>span{color:#fff;background:#355d50;border-color:#355d50;}
+    .interaction-body{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 26px;}.interaction-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;}.interaction-section-heading h3{font-size:14px;font-weight:700;}.interaction-section-heading>span{font-size:11px;color:var(--ink-secondary);}
+    #interaction-modal .binding-table{table-layout:fixed;border-collapse:separate;border-spacing:0 7px;}#interaction-modal .binding-table th,#interaction-modal .binding-table td{padding:7px 8px;}#interaction-modal .binding-table thead th{font-size:10px;font-weight:500;color:var(--ink-secondary);padding-top:0;}#interaction-modal .binding-table th:first-child{width:38%;}#interaction-modal .binding-table tbody th{font-size:12px;font-weight:500;border-radius:12px 0 0 12px;padding-left:14px;}#interaction-modal .binding-table tbody tr{background:var(--bg-canvas);}#interaction-modal .binding-table td:last-child{border-radius:0 12px 12px 0;}
+    #interaction-modal .binding-field{align-items:center;gap:3px;}#interaction-modal .binding-field input{height:34px;text-align:center;font:500 12px/1.2 'Inter','Noto Sans JP',sans-serif;background:var(--bg-surface);color:var(--ink-primary);border:1px solid var(--walnut-border);border-radius:9px;box-shadow:0 2px 0 color-mix(in srgb,var(--ink-primary) 7%,transparent);cursor:pointer;}#interaction-modal .binding-field input::placeholder{font-size:10px;font-weight:400;color:var(--ink-secondary);}#interaction-modal .binding-field input:focus{outline:2px solid #79a591;outline-offset:1px;background:color-mix(in srgb,#79a591 10%,var(--bg-surface));}#interaction-modal .binding-field button{border:0;background:transparent;color:var(--ink-secondary);padding:3px;width:20px;border-radius:7px;}#interaction-modal .binding-field button:hover{background:color-mix(in srgb,var(--ink-primary) 10%,transparent);color:var(--ink-primary);}
+    .operation-card{border:1px solid var(--walnut-border);border-radius:16px;padding:16px;margin-bottom:14px;}.operation-card h3{font-size:12px;font-weight:700;margin-bottom:10px;}#interaction-modal .operation-grid{gap:12px 18px;}#interaction-modal .operation-grid label{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:11px;color:var(--ink-secondary);}#interaction-modal .operation-grid select{max-width:100%;width:100%;border:1px solid var(--walnut-border);border-radius:10px;padding:9px;background:var(--bg-canvas);color:var(--ink-primary);font-size:12px;}
+    .interaction-footer{display:flex;align-items:center;gap:14px;padding:16px 24px;border-top:1px solid var(--walnut-border);}.interaction-footer #binding-error{flex:1;font-size:11px;color:#bd4141;}.interaction-footer>.config-primary{min-width:90px;}.interaction-footer>button{flex-shrink:0;}
+    .settings-color-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;}.settings-color-heading h3{font-size:13px;font-weight:700;}.settings-color-heading>div{display:flex;gap:6px;align-items:center;}.settings-color-heading button:disabled{opacity:.35;cursor:default;}.subject-color-card{border:1px solid var(--walnut-border);border-radius:14px;padding:10px 12px;min-width:0;}.subject-color-current{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;}.subject-color-current input{width:40px;height:28px;padding:2px;border:1px solid var(--walnut-border);border-radius:7px;background:var(--bg-surface);cursor:pointer;}.subject-color-recent{display:flex;align-items:center;gap:5px;min-height:24px;margin-top:6px;flex-wrap:wrap;}.color-history-swatch{width:16px;height:16px;border-radius:50%;border:1px solid #8884;box-shadow:inset 0 0 0 2px var(--bg-surface);flex-shrink:0;}.color-history-swatch:hover{outline:2px solid #79a591;outline-offset:1px;}.color-default-reset{font-size:10px;color:var(--ink-secondary);margin-left:auto;}
+    @media(max-width:700px){.interaction-window{height:92dvh;border-radius:18px;}.interaction-header{padding:16px;}.interaction-layout{flex-direction:column;}.interaction-nav{width:100%;display:flex;padding:8px;gap:4px;border-right:0;border-bottom:1px solid var(--walnut-border);}.interaction-nav button{justify-content:center;width:auto;flex:1;padding:7px 4px;margin:0;font-size:11px;gap:4px;}.interaction-nav button>span{display:none;}.interaction-body{padding:14px;}.interaction-section-heading>span{display:none;}#interaction-modal .binding-table th,#interaction-modal .binding-table td{padding:6px 3px;}#interaction-modal .binding-table tbody th{padding-left:8px;font-size:11px;}#interaction-modal .binding-field input{font-size:10px;}.interaction-footer{padding:12px;gap:8px;}.interaction-footer>.config-primary{min-width:64px;}.interaction-footer #binding-error{font-size:10px;}}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -633,15 +643,8 @@
 
     <!-- 4. 設定 -->
     <section id="view-settings" class="hidden bg-white rounded-2xl border border-[#EFECE6] p-5 space-y-5">
-      <h2 class="text-base font-bold text-[#1E3932]">学校・先生カスタマイズ設定</h2><button class="config-secondary" onclick="openDisplaySettings()">表示設定を開く</button>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <label class="space-y-1">
-          <span class="font-semibold text-[#6E6E73]">配布プリントの向き</span>
-          <select id="setting-print-orientation" onchange="updateProfileSetting('printOrientation', this.value)" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white">
-            <option value="landscape">横向き</option>
-            <option value="portrait">縦向き</option>
-          </select>
-        </label>
+      <h2 class="text-base font-bold text-[#1E3932]">学校・先生カスタマイズ設定</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <label class="space-y-1">
           <span class="font-semibold text-[#6E6E73]">40分短縮授業の時数換算</span>
           <input id="setting-short-ratio" type="number" step="0.05" onchange="updateProfileSetting('shortRatio', Number(this.value))" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2 bg-white" />
@@ -653,7 +656,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-3 text-sm"><label>教科・配布用の標準表記 <select id="settings-text-mode" class="config-input" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-secondary" onclick="openWordSettings()">部分ごとの表記・読み</button><button class="config-secondary" onclick="openBlockCreator()">ブロックを追加</button><button class="config-secondary" onclick="openBlockManager()">ブロックを編集</button></div>
       <div class="space-y-2">
-        <div class="text-xs font-bold text-[#1E3932]">教科カラー設定（クリックで変更）</div>
+        <div class="settings-color-heading"><h3>教科カラー</h3><div><button id="settings-color-undo" class="config-secondary" onclick="undoAction()" aria-label="カラー変更を元に戻す">↶</button><button id="settings-color-redo" class="config-secondary" onclick="redoAction()" aria-label="カラー変更をやり直す">↷</button><button type="button" class="workspace-help-icon" aria-label="カラー履歴の説明" data-hover-tip="色の下の丸から最近使った色に戻せます。Ctrl/⌘＋Zで元に戻し、Ctrl/⌘＋Yでやり直せます。">？</button></div></div>
         <div id="settings-subject-colors" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
       </div>
     </section>
@@ -772,21 +775,15 @@
   </div>
 
 <div id="interaction-modal" role="dialog" aria-modal="true" aria-labelledby="interaction-owner" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closeInteractionSettings()">
- <section class="bg-white rounded-2xl p-5 w-full max-w-3xl max-h-[90vh] overflow-y-auto space-y-4">
-  <header class="flex justify-between items-center"><h2 id="interaction-owner" class="font-bold text-[#1E3932]">操作設定</h2><button onclick="closeInteractionSettings()">閉じる</button></header><p id="shortcut-hints" class="text-xs text-gray-500"></p>
-  <button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="割り当て欄を選んで、使いたいキーを押してください。空欄は無効です。文字入力中・詳細画面では時間割のショートカットは働きません。Ctrlと⌘は共通の割り当てです。">ⓘ</button>
-  <table class="binding-table"><thead><tr><th>操作</th><th>割り当て1</th><th>割り当て2</th></tr></thead><tbody id="binding-table-body"></tbody></table>
-  <div class="operation-grid">
-   <label>ドラッグで複製<select id="operation-copyModifier"><option value="mod">Ctrl / ⌘</option><option value="ctrl">Ctrl</option><option value="meta">⌘</option><option value="shift">Shift</option><option value="alt">Alt</option><option value="none">無効</option></select></label>
-   <label>結合・分割の切替<select id="operation-shapeModifier"><option value="shift">Shift</option><option value="mod">Ctrl / ⌘</option><option value="ctrl">Ctrl</option><option value="meta">⌘</option><option value="alt">Alt</option><option value="none">無効</option></select></label>
-   <label>ブロックを右クリック<select id="operation-rightOccupied"><option value="delete">削除</option><option value="edit">詳細を編集</option><option value="select">選択</option><option value="none">ブラウザのメニュー</option></select></label>
-   <label>空欄を右クリック<select id="operation-rightEmpty"><option value="clear">選択解除</option><option value="none">ブラウザのメニュー</option></select></label>
-   <label>時間割の外へドロップ<select id="operation-outsideDrop"><option value="delete">削除</option><option value="cancel">移動を取り消す</option></select></label>
-<label>保存確認：左クリック<select id="operation-confirmLeft"><option value="save" selected>保存</option><option value="cancel" >編集に戻る</option><option value="discard" >破棄して閉じる</option><option value="none" >何もしない</option></select></label><label>保存確認：右クリック<select id="operation-confirmRight"><option value="save" >保存</option><option value="cancel" selected>編集に戻る</option><option value="discard" >破棄して閉じる</option><option value="none" >何もしない</option></select></label><label>保存確認：外側クリック<select id="operation-confirmOutside"><option value="save" >保存</option><option value="cancel" >編集に戻る</option><option value="discard" selected>破棄して閉じる</option><option value="none" >何もしない</option></select></label>
-   <label>一覧の編集操作<select id="operation-paletteEditGesture"><option value="double">ダブルクリック（標準）</option><option value="right">右クリック</option><option value="both">ダブルクリック・右クリック</option><option value="none">編集ボタンのみ</option></select></label><label>ダブルクリックの間隔<select id="operation-paletteDoubleClickMs"><option value="250">短め（250ms）</option><option value="400">標準（400ms）</option><option value="600">長め（600ms）</option><option value="800">ゆっくり（800ms）</option></select></label><label>下校時刻のホイール<select id="operation-dialWheelModifier"><option value="mod">Ctrl / ⌘を押しながら（標準）</option><option value="none">キーなし</option><option value="shift">Shiftを押しながら</option><option value="alt">Altを押しながら</option><option value="disabled">ホイールを使わない</option></select></label><label>ダイヤルの上方向<select id="operation-dialDirection"><option value="up-decrease">小さい値へ（標準）</option><option value="up-increase">大きい値へ</option></select></label>
-  </div>
-  <p id="binding-error" role="status" class="text-sm text-red-700"></p>
-  <footer class="flex justify-between"><button onclick="resetInteractionSettings()" class="border rounded-full px-3 py-2 text-sm">標準に戻す</button><button onclick="saveInteractionSettings()" class="bg-[#1E3932] text-white rounded-full px-4 py-2 text-sm">この先生の設定を保存</button></footer>
+ <section class="interaction-window">
+  <header class="interaction-header"><div><span class="interaction-eyebrow">自分に合う操作へ</span><h2 id="interaction-owner">操作・キー設定</h2></div><div><button type="button" class="workspace-help-icon" aria-label="キー設定の説明" data-hover-tip="キーの欄を選んで、使いたいキーを押します。各操作2種類まで登録でき、×で解除できます。保存するまで現在の設定は変わりません。">？</button><button class="interaction-close" onclick="closeInteractionSettings()" aria-label="操作設定を閉じる">×</button></div></header>
+  <div class="interaction-layout"><nav class="interaction-nav" aria-label="操作設定の分類">
+   <button data-interaction-page="main" onclick="setInteractionPage('main')"><span>週</span>時間割</button><button data-interaction-page="all" onclick="setInteractionPage('all')"><span>⌘</span>共通</button><button data-interaction-page="template" onclick="setInteractionPage('template')"><span>▧</span>印刷</button><button data-interaction-page="pointer" onclick="setInteractionPage('pointer')"><span>↖</span>マウス・入力</button>
+  </nav><div class="interaction-body">
+   <section id="interaction-keys"><header class="interaction-section-heading"><h3 id="interaction-category">時間割</h3><span>キーの欄を選んで変更</span></header><table class="binding-table"><thead><tr><th>操作</th><th>キー 1</th><th>キー 2</th></tr></thead><tbody id="binding-table-body"></tbody></table></section>
+   <section id="interaction-pointer" class="hidden"><section class="operation-card"><h3>ドラッグ・右クリック</h3><div class="operation-grid"><label>ドラッグで複製<select id="operation-copyModifier"><option value="mod">Ctrl / ⌘</option><option value="ctrl">Ctrl</option><option value="meta">⌘</option><option value="shift">Shift</option><option value="alt">Alt</option><option value="none">無効</option></select></label><label>結合・分割の切替<select id="operation-shapeModifier"><option value="shift">Shift</option><option value="mod">Ctrl / ⌘</option><option value="ctrl">Ctrl</option><option value="meta">⌘</option><option value="alt">Alt</option><option value="none">無効</option></select></label><label>ブロックを右クリック<select id="operation-rightOccupied"><option value="delete">削除</option><option value="edit">詳細を編集</option><option value="select">選択</option><option value="none">ブラウザのメニュー</option></select></label><label>空欄を右クリック<select id="operation-rightEmpty"><option value="clear">選択解除</option><option value="none">ブラウザのメニュー</option></select></label><label>時間割の外へドロップ<select id="operation-outsideDrop"><option value="delete">削除</option><option value="cancel">移動を取り消す</option></select></label></div></section><section class="operation-card"><h3>保存の確認</h3><div class="operation-grid"><label>保存確認：左クリック<select id="operation-confirmLeft"><option value="save">保存</option><option value="cancel">編集に戻る</option><option value="discard">破棄して閉じる</option><option value="none" selected>何もしない</option></select></label><label>保存確認：右クリック<select id="operation-confirmRight"><option value="save" selected>保存</option><option value="cancel">編集に戻る</option><option value="discard" >破棄して閉じる</option><option value="none" >何もしない</option></select></label><label>保存確認：外側クリック<select id="operation-confirmOutside"><option value="save" >保存</option><option value="cancel" >編集に戻る</option><option value="discard" selected>破棄して閉じる</option><option value="none" >何もしない</option></select></label></div></section><section class="operation-card"><h3>一覧の編集</h3><div class="operation-grid"><label>一覧の編集操作<select id="operation-paletteEditGesture"><option value="double">ダブルクリック（標準）</option><option value="right">右クリック</option><option value="both">ダブルクリック・右クリック</option><option value="none">編集ボタンのみ</option></select></label><label>ダブルクリックの間隔<select id="operation-paletteDoubleClickMs"><option value="250">短め（250ms）</option><option value="400">標準（400ms）</option><option value="600">長め（600ms）</option><option value="800">ゆっくり（800ms）</option></select></label></div></section><section class="operation-card"><h3>下校時刻</h3><div class="operation-grid"><label>下校時刻のホイール<select id="operation-dialWheelModifier"><option value="mod">Ctrl / ⌘を押しながら（標準）</option><option value="none">キーなし</option><option value="shift">Shiftを押しながら</option><option value="alt">Altを押しながら</option><option value="disabled">ホイールを使わない</option></select></label><label>ダイヤルの上方向<select id="operation-dialDirection"><option value="up-decrease">小さい値へ（標準）</option><option value="up-increase">大きい値へ</option></select></label></div></section></section>
+  </div></div>
+  <footer class="interaction-footer"><button class="config-secondary" onclick="resetInteractionSettings()">標準に戻す</button><p id="binding-error" role="status"></p><button class="config-primary" onclick="saveInteractionSettings()">保存</button></footer><span id="shortcut-hints" class="hidden"></span>
  </section>
 </div>
 <div id="week-layout-modal" role="dialog" aria-modal="true" aria-labelledby="week-layout-title" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closeWeekLayoutEditor()">
@@ -930,6 +927,8 @@
     let printManipulation=null;
     let selectedPrintText=null,printReadingDraft=null,pendingCatalogDelete=null;
     let interactionDraft = null;
+    let interactionPage = 'main';
+    let modalPointerStart = null;
     let templateDraft = null;
     let templateZoomMode = 'fit';
     let templateZoom = 1;
@@ -1126,7 +1125,7 @@
     function undoAction() {
       if (!historyStack.length) return;
       redoStack.push(JSON.stringify(state));
-      state = JSON.parse(historyStack.pop());
+      state = restoreStateWithColorHistory(historyStack.pop());
       saveStateToStorage();
       renderAll();
       showToast('元に戻しました');
@@ -1134,7 +1133,7 @@
     function redoAction() {
       if (!redoStack.length) return;
       historyStack.push(JSON.stringify(state));
-      state = JSON.parse(redoStack.pop());
+      state = restoreStateWithColorHistory(redoStack.pop());
       saveStateToStorage();
       renderAll();
       showToast('やり直しました');
@@ -1142,6 +1141,7 @@
     function updateUndoRedoButtons() {
       document.getElementById('btn-undo').disabled = !historyStack.length;
       document.getElementById('btn-redo').disabled = !redoStack.length;
+      for(const [id,stack] of [['settings-color-undo',historyStack],['settings-color-redo',redoStack]]){const button=document.getElementById(id);if(button)button.disabled=!stack.length;}
     }
 
     function switchMainTab(tab) {
@@ -1926,28 +1926,40 @@
 
     function renderSettingsView() {
       const p = getActiveProfile();applyTheme();document.getElementById('settings-text-mode').value=p.textMode||'kanji';
-      document.getElementById('setting-print-orientation').value = p.printOrientation || 'landscape';
       document.getElementById('setting-short-ratio').value = p.shortRatio || 0.9;
       document.getElementById('setting-module-ratio').value = p.moduleRatio || 0.35;
       document.getElementById('settings-subject-colors').innerHTML = activeSubjectDefs(p).map(s => {
         const col = (p.subjectColors && p.subjectColors[s.id]) || s.color;
-        return `<div class="flex items-center justify-between border border-[#EFECE6] rounded-xl px-2.5 py-1.5 text-xs">
+        const recent=(p.subjectColorHistory?.[s.id]||[]).filter(color=>/^#[0-9a-f]{6}$/i.test(color));
+        return `<div class="subject-color-card"><div class="subject-color-current">
           <button type="button" class="subject-edit-link" onclick="openSubjectEditor('${encodeInlineName(s.name)}')">${escapeHtml(s.name)}</button>
           <input type="color" aria-label="${escapeHtml(s.name)}の色" value="${col}" onchange="updateSubjectColor('${s.id}', this.value)" />
-        </div>`;
+        </div><div class="subject-color-recent">${recent.map(color=>`<button class="color-history-swatch" style="background:${color}" aria-label="${escapeHtml(s.name)}を${color}に戻す" data-hover-tip="${color}" onclick="updateSubjectColor('${s.id}','${color}')"></button>`).join('')}<button class="color-default-reset" onclick="updateSubjectColor('${s.id}','${s.color}')">標準色</button></div></div>`;
       }).join('');
+      updateUndoRedoButtons();
     }
     function updateProfileSetting(key,val) {
       pushHistory();getActiveProfile()[key]=val;saveStateToStorage();renderPalette();renderEditorView();
     }
 
     function updateSubjectColor(id, color) {
-      const p = getActiveProfile();
+      const p = getActiveProfile(),subject=subjectDefs(p).find(s=>s.id===id);
+      if(!subject||!/^#[0-9a-f]{6}$/i.test(color))return;
+      color=color.toLowerCase();const previous=(p.subjectColors?.[id]||subject.color).toLowerCase();if(previous===color)return;
       pushHistory();
+      p.subjectColorHistory||={};p.subjectColorHistory[id]=[...new Set([color,previous,...(p.subjectColorHistory[id]||[])])].slice(0,12);
+      p.subjectColors||={};
       p.subjectColors[id] = color;
       saveStateToStorage();
       renderPalette();
       renderEditorView();
+      renderSettingsView();
+    }
+
+    function restoreStateWithColorHistory(serialized) {
+      const restored=JSON.parse(serialized);
+      for(const profile of restored.profiles){const recent=state.profiles.find(p=>p.id===profile.id)?.subjectColorHistory;if(!recent)continue;profile.subjectColorHistory||={};for(const [id,colors] of Object.entries(recent)){if(!subjectDefs(profile).some(s=>s.id===id))continue;profile.subjectColorHistory[id]=[...new Set([...colors,...(profile.subjectColorHistory[id]||[])])].slice(0,12);}}
+      return restored;
     }
 
     function buildPrintSheetHTML(p,week,dates) {
@@ -2033,6 +2045,7 @@
         if(bindingPressed(e,'clearSelection')){e.preventDefault();if(selectedDesignImage){selectedDesignImage=null;renderDesignControls();refreshPrintPreview();}else closeTemplateEditor();return;}
       }
       if(modalOpen){if(bindingPressed(e,'clearSelection')&&!editing){if(!document.getElementById('day-name-modal').classList.contains('hidden'))closeDayNameEditor();else if(!document.getElementById('block-manager-modal').classList.contains('hidden'))closeBlockManager();else if(!document.getElementById('word-modal').classList.contains('hidden'))closeWordSettings();else if(!document.getElementById('cell-modal').classList.contains('hidden'))requestCloseCellModal();else if(!document.getElementById('list-edit-modal').classList.contains('hidden'))closeListEditor();}return;}
+      if(activeTab==='settings'&&e.target.matches?.('input[type="color"]')){if(bindingPressed(e,'undo')){e.preventDefault();undoAction();return;}if(bindingPressed(e,'redo')){e.preventDefault();redoAction();return;}}
       if(editing)return;
       if(bindingPressed(e,'clearSelection')){e.preventDefault();clearCellSelection();return;}
       if(bindingPressed(e,'undo')){e.preventDefault();undoAction();return;}if(bindingPressed(e,'redo')){e.preventDefault();redoAction();return;}
@@ -2620,7 +2633,7 @@
     }
 
     function defaultInteractionSettings() {
-      return {bindings:Object.fromEntries(bindingActions().map(a=>[a.id,[...a.keys]])),copyModifier:'mod',shapeModifier:'shift',rightOccupied:'delete',rightEmpty:'clear',outsideDrop:'delete',dialDirection:'up-decrease',dialWheelModifier:'mod',paletteEditGesture:'double',paletteDoubleClickMs:400,confirmLeft:'save',confirmRight:'cancel',confirmOutside:'discard'};
+      return {bindings:Object.fromEntries(bindingActions().map(a=>[a.id,[...a.keys]])),copyModifier:'mod',shapeModifier:'shift',rightOccupied:'delete',rightEmpty:'clear',outsideDrop:'delete',dialDirection:'up-decrease',dialWheelModifier:'mod',paletteEditGesture:'double',paletteDoubleClickMs:400,confirmLeft:'none',confirmRight:'save',confirmOutside:'discard'};
     }
 
     function interactionSettings(profile=getActiveProfile()) {
@@ -2653,7 +2666,7 @@
     }
 
     function openInteractionSettings() {
-      interactionDraft=cloneData(interactionSettings());
+      interactionPage='main';interactionDraft=cloneData(interactionSettings());
       const modal=document.getElementById('interaction-modal');modal.classList.remove('hidden');modal.classList.add('flex');renderInteractionSettings();
     }
 
@@ -2664,9 +2677,19 @@
     function renderInteractionSettings() {
       if(!interactionDraft)return;
       document.getElementById('interaction-owner').textContent=`${getActiveProfile().teacher}先生の操作設定`;
-      document.getElementById('binding-table-body').innerHTML=bindingActions().map(a=>`<tr><th>${a.label}<small>${a.scope==='template'?'テンプレート':a.scope==='main'?'時間割':'共通'}</small></th>${[0,1].map(i=>`<td><div class="binding-field"><input id="binding-${a.id}-${i}" readonly aria-label="${a.label} 割り当て${i+1}" value="${escapeHtml((interactionDraft.bindings[a.id]||[])[i]?displayBinding(interactionDraft.bindings[a.id][i]):'')}" placeholder="選択してキーを押す" onkeydown="captureBinding(event,'${a.id}',${i})"><button type="button" aria-label="${a.label} 割り当て${i+1}を消す" onclick="clearBinding('${a.id}',${i})">×</button></div></td>`).join('')}</tr>`).join('');
+      document.getElementById('binding-table-body').innerHTML=bindingActions().filter(a=>a.scope===interactionPage).map(a=>`<tr><th>${a.label}</th>${[0,1].map(i=>`<td><div class="binding-field"><input id="binding-${a.id}-${i}" readonly aria-label="${a.label} 割り当て${i+1}" value="${escapeHtml((interactionDraft.bindings[a.id]||[])[i]?displayBinding(interactionDraft.bindings[a.id][i]):'')}" placeholder="＋ 登録" onkeydown="captureBinding(event,'${a.id}',${i})"><button type="button" aria-label="${a.label} 割り当て${i+1}を消す" onclick="clearBinding('${a.id}',${i})">×</button></div></td>`).join('')}</tr>`).join('');
       for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs','confirmLeft','confirmRight','confirmOutside'])document.getElementById('operation-'+key).value=interactionDraft[key];
+      document.getElementById('interaction-keys').classList.toggle('hidden',interactionPage==='pointer');
+      document.getElementById('interaction-pointer').classList.toggle('hidden',interactionPage!=='pointer');
+      document.getElementById('interaction-category').textContent={main:'時間割',all:'共通',template:'印刷テンプレート'}[interactionPage]||'';
+      document.querySelectorAll('[data-interaction-page]').forEach(button=>{const selected=button.dataset.interactionPage===interactionPage;button.classList.toggle('active',selected);button.setAttribute('aria-current',selected?'page':'false');});
       document.getElementById('binding-error').textContent='';
+    }
+
+    function setInteractionPage(page) {
+      if(!interactionDraft||!['main','all','template','pointer'].includes(page))return;
+      if(interactionPage==='pointer')for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs','confirmLeft','confirmRight','confirmOutside'])interactionDraft[key]=document.getElementById('operation-'+key).value;
+      interactionPage=page;renderInteractionSettings();const body=document.querySelector('#interaction-modal .interaction-body');if(body)body.scrollTop=0;
     }
 
     function captureBinding(e,action,index) {
@@ -3625,7 +3648,14 @@
       if(e.target.closest('button,input,select,textarea,a,[contenteditable]'))return;
       const key=kind==='right'?'confirmRight':e.target===e.currentTarget?'confirmOutside':'confirmLeft',action=interactionSettings()[key];if(!['save','cancel','discard'].includes(action))return;e.preventDefault();e.stopPropagation();resolveConfirm(action);
     }
-    function openDisplaySettings() {switchMainTab('editor');document.getElementById('display-settings').open=true;}
+    function rememberModalPointer(e) {
+      const modal=e.target.closest('[id$="-modal"]');
+      modalPointerStart=modal?{modal,backdrop:e.target===modal,x:e.clientX,y:e.clientY}:null;
+    }
+    function guardModalBackdropClick(e) {
+      const start=modalPointerStart;if(!start||e.target!==start.modal||e.type==='click'&&e.detail===0)return;
+      if(!start.backdrop||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6){e.preventDefault();e.stopImmediatePropagation();}
+    }
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -3638,6 +3668,11 @@
       showToast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
+    document.addEventListener('pointerdown',rememberModalPointer,true);
+    document.addEventListener('click',guardModalBackdropClick,true);
+    document.addEventListener('contextmenu',guardModalBackdropClick,true);
+    document.addEventListener('pointercancel',()=>modalPointerStart=null);
+    window.addEventListener('blur',()=>modalPointerStart=null);
     document.addEventListener('keydown',workspaceFocusTrap);
     document.addEventListener('contextmenu',timetableContextMenu);
     document.addEventListener('keyup',e=>{if(blockPointer?.active&&['Control','Meta','Shift','Alt'].includes(e.key))refreshBlockDragFeedback(e);});
