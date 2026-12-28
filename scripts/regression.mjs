@@ -345,7 +345,7 @@ test('独自の教科・日課・持ち物は先生別で、重複せず、教�
 
 test('一覧の背景・文字サイズ・高さは標準と個別指定を先生ごとに合成する',()=>{
  reset();run(`getActiveProfile().paletteAppearance={fill:'match',fontSize:18,height:64};getActiveProfile().blockLooks={subject:{'国語':{fontSize:20}}};`);
- assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').background`),run(`getSubjectColorByName(getActiveProfile(),'国語')+'22'`));assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').fontSize`),20);assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').height`),64);assert.equal(run(`blockAppearance(state.profiles[1],'subject','国語').fontSize`),14);
+ assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').background`),run(`lessonBackground(getActiveProfile(),'国語')`));assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').fontSize`),20);assert.equal(run(`blockAppearance(getActiveProfile(),'subject','国語').height`),64);assert.equal(run(`blockAppearance(state.profiles[1],'subject','国語').fontSize`),14);
 });
 
 test('漢字・ひらがな・ふりがなを表示だけ変更し、部分指定と自由入力の読みを優先する',()=>{
@@ -579,4 +579,34 @@ test('上下中央は余白を等分し、授業ブロックの形は先生別�
  const stats=run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'year'))");run("setLessonShape('rounded');saveStateToStorage();state=loadState()");assert.equal(run('getActiveProfile().lessonShape'),'rounded');assert.equal(run('state.profiles[1].lessonShape'),undefined);assert.equal(run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'year'))"),stats);run("openTemplateEditor();setPrintVerticalAlign('center');namePrintTemplate('上下中央');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run('getActiveProfile().printDesign.verticalAlign'),'center');
 });
 
-console.log('時間割の回帰検証が完了しました（81グループ）。');
+test('ライトの配色を維持し、ダークと高コントラストは別の初期配色を使う',()=>{
+ reset();run("getActiveProfile().blockLooks={subject:{'国語':{lessonColor:'#ffeeee',textColor:'#332222',reading:'こくご'}}};getActiveProfile().paletteAppearance={fill:'custom',background:'#aabbcc'}");
+ assert.equal(run("lessonBackground(getActiveProfile(),'国語')"),'#ffeeee');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語','light').textColor"),'#332222');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語','dark').background"),'#293740');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語','dark').textColor"),'#edf4f2');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語','contrast').textColor"),'#000000');assert.equal(run("themeBlockLook(getActiveProfile(),'subject','国語','dark').reading"),'こくご');
+});
+
+test('モード別の背景・文字色は保存再読込と先生切替で混ざらない',()=>{
+ reset();run("saveThemeBlockSpec(getActiveProfile(),'item','習字セット',{lessonColor:'#425b6d',textColor:'#d8f3ff',fill:'match',reading:'しゅうじせっと',mode:'hiragana'},'dark');saveStateToStorage();state=loadState()");
+ assert.equal(run("blockAppearance(getActiveProfile(),'item','習字セット','dark').textColor"),'#d8f3ff');assert.equal(run("lessonBackground({...getActiveProfile(),theme:'dark'},'習字セット','item')"),'#425b6d');assert.notEqual(run("blockAppearance(getActiveProfile(),'item','習字セット','light').textColor"),'#d8f3ff');assert.notEqual(run("blockAppearance(state.profiles[1],'item','習字セット','dark').textColor"),'#d8f3ff');assert.equal(run("themeBlockLook(getActiveProfile(),'item','習字セット','light').mode"),'hiragana');
+});
+
+test('モード別の全体文字色・背景変更は同じモードの個別指定だけ解除する',()=>{
+ reset();run("saveThemeBlockSpec(getActiveProfile(),'subject','国語',{textColor:'#aaeeff',background:'#112233',fill:'custom'},'dark');saveThemeBlockSpec(getActiveProfile(),'subject','国語',{textColor:'#445566',background:'#ffffff',fill:'custom'},'light');saveThemeBlockSpec(getActiveProfile(),'subject','__all__',{textColor:'#ffffff',background:'#223344',fill:'custom',fontSize:16,height:50,mode:'kanji'},'dark')");
+ assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語','dark').textColor"),'#ffffff');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語','dark').background"),'#223344');assert.equal(run("blockAppearance(getActiveProfile(),'subject','国語','light').textColor"),'#445566');
+});
+
+test('日課と授業由来の持ち物に背景色・文字色を反映し、削除動作を保つ',()=>{
+ reset();run("getActiveProfile().blockLooks={routine:{'朝読書':{lessonColor:'#ddeeff',textColor:'#123456'}},item:{'習字セット':{lessonColor:'#ffeedd',textColor:'#654321'}}}");
+ const routine=run("renderListCell(getActiveProfile(),'2026-12-21',{id:'mod'},getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','mod'))");assert.ok(routine.includes('--entry-text:#123456'));assert.ok(routine.includes('--entry-bg:#ddeeff'));assert.ok(routine.includes('removeListItem'));
+ const items=run("renderListCell(getActiveProfile(),'2026-12-24',{id:'items'},getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-24','items'))");assert.ok(items.includes('--entry-text:#654321'));assert.ok(items.includes('requestItemRemoval'));
+});
+
+test('名称変更と完全削除は各モードの配色にも反映する',()=>{
+ reset();run("saveThemeBlockSpec(getActiveProfile(),'subject','国語',{lessonColor:'#112233',textColor:'#ffffff'},'dark');renameCatalogBlock(getActiveProfile(),'subject','国語','ことば')");assert.equal(run("themeBlockLook(getActiveProfile(),'subject','ことば','dark').lessonColor"),'#112233');assert.equal(run("themeBlockLook(getActiveProfile(),'subject','国語','dark').lessonColor"),undefined);run("purgeSubject(getActiveProfile(),'kokugo')");assert.equal(run("themeBlockLook(getActiveProfile(),'subject','ことば','dark').lessonColor"),undefined);
+});
+
+test('ダークモードの標準教科カードは明るい文字で読みやすくする',()=>{
+ reset();const luminance=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
+ for(const name of run('subjectDefs(getActiveProfile()).map(s=>s.name)')){const bg=run(`lessonBackground({...getActiveProfile(),theme:'dark'},${JSON.stringify(name)})`),fg=run(`blockAppearance(getActiveProfile(),'subject',${JSON.stringify(name)},'dark').textColor`);assert.ok((luminance(fg)+.05)/(luminance(bg)+.05)>=4.5,name);}
+});
+
+console.log('時間割の回帰検証が完了しました（87グループ）。');

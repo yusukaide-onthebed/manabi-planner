@@ -422,6 +422,31 @@
     html[data-theme=dark] #timetable-table .quiet-list-entry{color:#d0e2d7;}html[data-theme=dark] #timetable-table .quiet-list-entry button{color:#c5dace;}
     @media print{.print-multi-selected{outline:none!important;background:transparent!important;}}
 
+    #palette-list .palette-block{transition:box-shadow .15s,filter .15s,transform .15s;border-color:var(--walnut-border);}
+    #palette-list .palette-block:hover,#palette-list .palette-block:focus-visible{box-shadow:0 0 0 2px #6f9d8b66;filter:brightness(.97);transform:translateY(-1px);}
+    #palette-list .palette-block span.font-medium{color:var(--block-text)!important;}
+    #timetable-table .lesson-card,#timetable-table .lesson-card :is(div,span){color:var(--lesson-text,var(--ink-primary))!important;}
+    #timetable-table .quiet-list-entry{color:var(--entry-text,var(--ink-primary))!important;background:var(--entry-bg,transparent)!important;border-radius:5px;padding:2px 13px 2px 5px!important;}
+    #hours-stats-table{max-width:900px;}
+    #hours-stats-table table{table-layout:auto;}
+    #hours-stats-table th,#hours-stats-table td{white-space:nowrap;padding:8px 12px;}
+    #hours-stats-table th:first-child,#hours-stats-table td:first-child{min-width:100px;}
+    .block-theme-label{display:flex;gap:12px;align-items:center;font-size:12px;}
+    .block-theme-label select{border:1px solid var(--walnut-border);border-radius:7px;padding:6px;background:var(--bg-surface);}
+    @media screen{
+      html[data-theme=dark] #timetable-table .list-drop-cell{background:#24333b;}
+      html[data-theme=dark] #timetable-table :is(td,th){border-color:#43535d;}
+      html[data-theme=dark] #timetable-table .holiday-gray{background:#34454f;}
+      html[data-theme=dark] #timetable-table .holiday-gray :is(div,button){color:#e4eeea;}
+      html[data-theme=dark] #timetable-table .holiday-gray button{background:#293a43;border-color:#536770;}
+      html[data-theme=dark] #dismissal-row .dial-value{color:#e1efea;}
+      html[data-theme=dark] .time-dial:hover{background:#3a514c;}
+      html[data-theme=dark] .dismissal-disabled{background:#2d3c43;color:#78928b;}
+      html[data-theme=dark] #palette-list .palette-block{border-color:#42565f;box-shadow:0 2px 6px #0001;}
+      html[data-theme=dark] #palette-list .palette-block:hover{filter:brightness(1.13);box-shadow:0 0 0 2px #92bfac66;}
+      html[data-theme=dark] .ptab-btn.bg-white{background:#3b514c!important;}
+      html[data-theme=dark] #timetable-table .list-add{color:#a8ccc0;}
+    }
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -769,7 +794,7 @@
  </section>
 </div>
 
-  <div id="list-edit-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+  <div id="list-edit-modal" onclick="if(event.target===this)closeListEditor()" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3">
       <h3 id="list-edit-title" class="font-bold"></h3>
       <label class="block text-xs"><input type="checkbox" id="list-register-blocks" checked> 未登録の名前を自分の一覧にも追加する</label><textarea id="list-edit-input" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea>
@@ -781,7 +806,7 @@
   <div id="print-area-host" class="hidden"></div>
 
   <!-- 未保存確認モーダル -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4">
+  <div id="confirm-modal" onclick="if(event.target===this)resolveConfirm('cancel')" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl text-xs">
       <div class="font-bold text-sm text-[#1E3932]">変更が保存されていません</div>
       <p class="text-[#6E6E73]">編集内容を保存しますか？（Enterで保存）</p>
@@ -795,7 +820,7 @@
 
   <!-- 3秒静止ツールチップ＆トースト -->
 <div id="day-name-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="day-name-heading" onclick="if(event.target===this)closeDayNameEditor()"><section class="bg-white rounded-2xl p-5 w-full max-w-md space-y-4"><h2 id="day-name-heading" class="font-bold">休日名</h2><label class="block text-sm">表示する名前<input id="day-name-value" maxlength="60" class="config-input w-full" placeholder="休日・振替休業日など"></label><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="この先生の、この日だけの名前です。空欄にすると元の名前へ戻ります。">ⓘ</button><div class="flex justify-end gap-3"><button onclick="closeDayNameEditor()">キャンセル</button><button class="config-primary" onclick="saveDayNameEditor()">保存</button></div></section></div>
-<div id="block-manager-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="block-manager-title" onclick="if(event.target===this)closeBlockManager()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="block-manager-title" class="font-bold">この先生のブロック・一覧表示</h2><button onclick="closeBlockManager()">閉じる</button></header><label class="text-xs flex items-center gap-2"><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();newBlockForm()"> 削除した項目も表示</label><div class="config-grid"><label>種類<select id="block-kind" onchange="renderBlockChoices();newBlockForm()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select></label><label>編集するブロック<select id="block-existing" onchange="loadBlockForm()"></select></label></div><div class="config-grid" oninput="previewBlockForm()"><label>名前<input id="block-name" maxlength="80"></label><label>読み<input id="block-reading" placeholder="独自の名前はここで読みを指定"></label><label>表記<select id="block-text-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>アイコンの色<input id="block-color" type="color" value="#64748b"></label><label>時間割の背景色<input id="block-lesson-color" type="color" value="#f8ecec"></label><label>背景<select id="block-fill"><option value="white">白</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select></label><label>指定する背景色<input id="block-background" type="color" value="#eef3f0"></label><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div><div id="block-preview" class="border rounded-xl p-3 flex items-center">プレビュー</div><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="名称の変更は保存済みの授業にも反映します。一覧から削除しても過去の授業・配当・集計は残り、削除済み項目から戻せます。設定は先生ごとに保存します。">ⓘ</button><footer class="flex justify-between gap-2 flex-wrap"><button id="block-add" class="config-secondary" onclick="newBlockForm()">＋ 新しく追加</button><button id="block-delete" class="config-secondary text-red-700" onclick="requestCatalogDelete()">一覧から削除</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer></section></div>
+<div id="block-manager-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="block-manager-title" onclick="if(event.target===this)closeBlockManager()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="block-manager-title" class="font-bold">この先生のブロック・一覧表示</h2><button onclick="closeBlockManager()">閉じる</button></header><label class="text-xs flex items-center gap-2"><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();newBlockForm()"> 削除した項目も表示</label><div class="config-grid"><label>種類<select id="block-kind" onchange="renderBlockChoices();newBlockForm()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select></label><label>編集するブロック<select id="block-existing" onchange="loadBlockForm()"></select></label></div><label class="block-theme-label">編集する配色<select id="block-theme" onchange="loadBlockForm()"><option value="light">ライト</option><option value="dark">ダーク</option><option value="contrast">ハイコントラスト</option></select></label><div class="config-grid" oninput="previewBlockForm()"><label>名前<input id="block-name" maxlength="80"></label><label>読み<input id="block-reading" placeholder="独自の名前はここで読みを指定"></label><label>表記<select id="block-text-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>アイコンの色<input id="block-color" type="color" value="#64748b"></label><label>文字の色<input id="block-text-color" type="color" value="#1e3932"></label><label>時間割の背景色<input id="block-lesson-color" type="color" value="#f8ecec"></label><label>背景<select id="block-fill"><option value="white">標準</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select></label><label>指定する背景色<input id="block-background" type="color" value="#eef3f0"></label><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div><div id="block-preview" class="border rounded-xl p-3 flex items-center">プレビュー</div><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="名称の変更は保存済みの授業にも反映します。一覧から削除しても過去の授業・配当・集計は残り、削除済み項目から戻せます。設定は先生ごとに保存します。">ⓘ</button><footer class="flex justify-between gap-2 flex-wrap"><button id="block-add" class="config-secondary" onclick="newBlockForm()">＋ 新しく追加</button><button id="block-delete" class="config-secondary text-red-700" onclick="requestCatalogDelete()">一覧から削除</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer></section></div>
 <div id="word-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="word-title" onclick="if(event.target===this)closeWordSettings()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="word-title" class="font-bold">この学級の表記・読み</h2><button onclick="closeWordSettings()">閉じる</button></header><label class="block text-sm">学級全体の標準<select id="word-profile-mode" class="config-input ml-3" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="時間割・一覧・配布プリントの表記を変更します。元の教科名や時数集計は変わりません。標準語には読みを用意しています。自由入力の文章・人名・独自名称は、正しい読みをここか授業詳細で指定してください。">ⓘ</button><div class="config-grid"><label>元の文字・文章<input id="word-original" placeholder="例：開校記念日"></label><label>読み<input id="word-reading" placeholder="例：かいこうきねんび"></label><label>この部分の表記<select id="word-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-primary self-end" onclick="saveWord()">個別指定を保存</button></div><div id="word-list"></div></section></div>
 
 <div id="catalog-delete-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="catalog-delete-title" onclick="if(event.target===this)cancelCatalogDelete()"><section class="bg-white rounded-2xl p-5 max-w-lg space-y-4"><h2 id="catalog-delete-title" class="font-bold">使用中の項目を一覧から削除しますか？</h2><p id="catalog-delete-message" class="text-sm leading-relaxed"></p><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="削除済みの項目から戻すか、元に戻す操作で復元できます。">ⓘ</button><footer class="flex justify-end gap-3"><button onclick="cancelCatalogDelete()">キャンセル</button><button class="config-primary" onclick="confirmCatalogDelete()">一覧から削除</button></footer></section></div>
@@ -803,9 +828,9 @@
 
   <div id="image-context-menu" role="menu" aria-label="画像の編集" class="hidden" onpointerdown="event.stopPropagation()"></div>
   <div id="text-context-menu" class="hidden text-context-menu" role="toolbar" aria-label="選択文字の編集"></div>
-<div id="purge-subject-modal" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="教科の完全削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">教科を完全削除</h2><p id="purge-subject-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closePurgeSubject()">キャンセル</button><button class="config-primary" onclick="confirmPurgeSubject()">完全削除</button></div></section></div>
-<div id="template-action-modal" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="テンプレートの変更確認"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><p id="template-action-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeTemplateAction()">キャンセル</button><button class="config-primary" onclick="confirmTemplateAction()">実行</button></div></section></div>
-<div id="item-remove-modal" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="授業の持ち物を削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">持ち物を削除</h2><p id="item-remove-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeItemRemoval()">キャンセル</button><button class="config-primary" onclick="confirmItemRemoval()">授業内からも削除</button></div></section></div>
+<div id="purge-subject-modal" onclick="if(event.target===this)closePurgeSubject()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="教科の完全削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">教科を完全削除</h2><p id="purge-subject-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closePurgeSubject()">キャンセル</button><button class="config-primary" onclick="confirmPurgeSubject()">完全削除</button></div></section></div>
+<div id="template-action-modal" onclick="if(event.target===this)closeTemplateAction()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="テンプレートの変更確認"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><p id="template-action-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeTemplateAction()">キャンセル</button><button class="config-primary" onclick="confirmTemplateAction()">実行</button></div></section></div>
+<div id="item-remove-modal" onclick="if(event.target===this)closeItemRemoval()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="授業の持ち物を削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">持ち物を削除</h2><p id="item-remove-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeItemRemoval()">キャンセル</button><button class="config-primary" onclick="confirmItemRemoval()">授業内からも削除</button></div></section></div>
 <div id="smart-hover-tooltip" role="tooltip"></div>
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[80] bg-[#1D1D1F] text-white text-xs px-4 py-2.5 rounded-full shadow-lg"></div>
 
@@ -1230,7 +1255,7 @@
         const stats = computeSubjectStats(p, priorityGrade, priorityScope === 'term' ? currentTerm(p) : 'year');
         const rows = subjectDefs(p).filter(s=>!isCatalogHidden(p,'subject',s.name)).map(s => {
           const rem = Math.max(0, Math.round((stats.planned[s.id] || 0) - (stats.actual[s.id] || 0)));
-          const color = p.blockLooks?.subject?.[s.name]?.color || (p.subjectColors && p.subjectColors[s.id]) || s.color;
+          const color = blockAppearance(p,'subject',s.name).color;
           return { ...s, rem, color };
         }).sort((a, b) => b.rem - a.rem);
 
@@ -1281,7 +1306,7 @@
       const fmt = week.format || { fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center' };
       document.getElementById('fmt-font').value = fmt.fontFamily;
       document.getElementById('fmt-size').value = String(fmt.fontSize);
-      document.getElementById('lesson-shape-select').value=p.lessonShape||'fill';document.getElementById('timetable-table').dataset.lessonShape=p.lessonShape||'fill';
+      document.getElementById('lesson-shape-select').value=p.lessonShape||'rounded';document.getElementById('timetable-table').dataset.lessonShape=p.lessonShape||'rounded';
       document.getElementById('fmt-align').value = fmt.textAlign;
 
       const fontClass = fmt.fontFamily === 'maru' ? 'font-maru' : fmt.fontFamily === 'mincho' ? 'font-mincho' : 'font-gothic';
@@ -1353,7 +1378,7 @@
           } else {
             const c = entry.merged || {};
             const selClass = selectedCell && selectedCell.dateISO === d && selectedCell.slotId === slot.id ? 'cell-selected' : '';
-            const bg = c.subjectName ? lessonBackground(p,c.subjectName) : '#FFFFFF';
+            const bg = c.subjectName ? lessonBackground(p,c.subjectName) : 'transparent';
             tbody += `<td data-date="${d}" data-slot="${slot.id}" data-sub="merged"
               draggable="${c.subjectName ? 'true' : 'false'}"
               ondragstart="handleCellDragStart(event,'${d}','${slot.id}','merged')"
@@ -1362,8 +1387,8 @@
               ondrop="handleCellDrop(event,'${d}','${slot.id}','merged')"
               onclick="selectCell('${d}','${slot.id}','merged')"
               ondblclick="openCellModal('${d}','${slot.id}','merged')"
-              class="px-2 py-1.5 h-[72px] cursor-pointer ${selClass}" style="background:${p.lessonShape==='rounded'?'transparent':bg}">
-              <div class="lesson-card h-full flex flex-col items-center justify-center ${fmt.bold ? 'font-bold' : ''} ${fmt.italic ? 'italic' : ''} ${fmt.underline ? 'underline' : ''}" style="background:${bg};font-size:${fmt.fontSize}px;text-align:${fmt.textAlign}">
+              class="px-2 py-1.5 h-[72px] cursor-pointer ${selClass}" style="background:${p.lessonShape!=='fill'?'transparent':bg}">
+              <div class="lesson-card h-full flex flex-col items-center justify-center ${fmt.bold ? 'font-bold' : ''} ${fmt.italic ? 'italic' : ''} ${fmt.underline ? 'underline' : ''}" style="background:${bg};--lesson-text:${blockAppearance(p,'subject',c.subjectName).textColor};font-size:${fmt.fontSize}px;text-align:${fmt.textAlign}">
                 ${c.subjectName ? `<div class="font-bold text-[#1D1D1F]">${studentField(p,c,'subjectName')}</div>` : ''}
                 ${c.topic ? `<div class="text-[11px] text-[#374151] leading-tight">${studentField(p,c,'topic')}</div>` : ''}
                 ${renderLessonItems(p, d, c)}
@@ -1398,7 +1423,7 @@
         ondrop="handleCellDrop(event,'${dateISO}','${slotId}','${subKey}')"
         onclick="selectCell('${dateISO}','${slotId}','${subKey}')"
         ondblclick="openCellModal('${dateISO}','${slotId}','${subKey}')"
-        class="h-full px-0.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${profile.lessonShape==='rounded'?'transparent':bg}"><div class="lesson-card" style="background:${bg}">
+        class="h-full px-0.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${profile.lessonShape!=='fill'?'transparent':bg}"><div class="lesson-card" style="background:${bg};--lesson-text:${blockAppearance(profile,'subject',c.subjectName).textColor}">
         ${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${studentField(profile,c,'subjectName')}</div>` : ''}
         ${c.topic ? `<div class="cell-topic text-[11px] text-[#374151] leading-snug text-center">${studentField(profile,c,'topic')}</div>` : ''}
         ${renderLessonItems(profile, dateISO, c)}
@@ -2134,7 +2159,7 @@
 
     function renderListCell(profile,date,slot,entry) {
       const names=getList(profile,date,slot.id),kind=slot.id==='items'?'item':'routine';
-      const chip=(name,label,index,derived)=>`<span class="list-chip quiet-list-entry ${derived?'derived-item':''}" ${derived?'data-derived="true"':''} data-item-name="${encodeInlineName(name)}" ${derived?'':'data-list-index="'+index+'" draggable="true" ondragstart="handleListDragStart(event,\''+date+'\',\''+slot.id+'\','+index+')"'} onclick="${kind==='item'?`selectItemRow(event,'${date}','${encodeInlineName(name)}')`:`selectListBlock(event,'${date}','${slot.id}',${index})`}"><span>${renderStudentText(profile,label)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();${kind==='item'?`requestItemRemoval('${date}','${encodeInlineName(name)}')`:`removeListItem('${date}','${slot.id}',${index})`}">×</button></span>`;
+      const chip=(name,label,index,derived)=>`<span style="--entry-text:${blockAppearance(profile,kind,name).textColor};--entry-bg:${lessonBackground(profile,name,kind)}" class="list-chip quiet-list-entry ${derived?'derived-item':''}" ${derived?'data-derived="true"':''} data-item-name="${encodeInlineName(name)}" ${derived?'':'data-list-index="'+index+'" draggable="true" ondragstart="handleListDragStart(event,\''+date+'\',\''+slot.id+'\','+index+')"'} onclick="${kind==='item'?`selectItemRow(event,'${date}','${encodeInlineName(name)}')`:`selectListBlock(event,'${date}','${slot.id}',${index})`}"><span>${renderStudentText(profile,label)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();${kind==='item'?`requestItemRemoval('${date}','${encodeInlineName(name)}')`:`removeListItem('${date}','${slot.id}',${index})`}">×</button></span>`;
       const direct=names.map((name,i)=>chip(name,name,i,false)).join(''),summary=kind==='item'&&(profile.itemDisplay||'both')!=='lesson'?dailyItemSummary(profile,date).filter(item=>!names.includes(item.name)).map(item=>chip(item.name,item.label,-1,true)).join(''):'';
       return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" onclick="selectListTarget(event,'${date}','${slot.id}')" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell"><div class="list-chips">${direct}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind==='item'?'持ち物':'日課'}</button></td>`;
     }
@@ -3041,18 +3066,21 @@
       if(kind==='subject'){profile.customSubjects||=[];profile.customSubjects.push({id:'custom-'+crypto.randomUUID(),name,color:options.color||'#64748B'});}else(kind==='routine'?profile.routines:profile.items).push(name);return true;
     }
 
-    function blockAppearance(profile,kind,name) {
-      const defaults={fill:'white',background:'#eef3f0',fontSize:14,height:48},saved=profile.blockLooks?.[kind]?.[name]||{},all=profile.paletteAppearance||{};
-      const spec={...defaults,...all,...saved};let color=kind==='subject'?spec.color||getSubjectColorByName(profile,name):spec.color|| (kind==='routine'?'#64748B':'#1E3932');
-      return {...spec,color,background:spec.fill==='match'?(kind==='subject'?lessonBackground(profile,name):spec.lessonColor||color+'22'):spec.fill==='white'?'#FFFFFF':/^#[\da-f]{6}$/i.test(spec.background)?spec.background:'#eef3f0'};
+    function blockAppearance(profile,kind,name,theme=profile.theme||'light') {
+      const base=theme==='dark'?{fill:'white',background:'#2b3941',textColor:'#edf4f2'}:theme==='contrast'?{fill:'white',background:'#ffffff',textColor:'#000000'}:{fill:'white',background:'#eef3f0',textColor:'#243e36'};
+      const spec={fontSize:14,height:48,...base,...themeAppearance(profile,theme),...themeBlockLook(profile,kind,name,theme)};
+      const color=spec.color||(kind==='subject'?getSubjectColorByName(profile,name):kind==='routine'?'#71998d':'#658b9e');
+      return {...spec,color,background:spec.fill==='match'?lessonBackground(profile,name,kind,theme):spec.fill==='white'?(theme==='dark'?'#293740':'#ffffff'):validBlockColor(spec.background,base.background)};
     }
+
 
     function applyPaletteAppearance() {
-      const p=getActiveProfile();document.querySelectorAll('#palette-list [data-palette-name]').forEach(el=>{const kind=el.dataset.paletteKind,name=decodeURIComponent(el.dataset.paletteName),spec=blockAppearance(p,kind,name);el.style.background=spec.background;el.style.fontSize=spec.fontSize+'px';el.style.minHeight=spec.height+'px';el.style.paddingBlock='8px';});if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
+      const p=getActiveProfile();document.querySelectorAll('#palette-list [data-palette-name]').forEach(el=>{const kind=el.dataset.paletteKind,name=decodeURIComponent(el.dataset.paletteName),spec=blockAppearance(p,kind,name);el.style.background=spec.background;el.style.setProperty('--block-text',spec.textColor);el.style.color=spec.textColor;el.style.fontSize=spec.fontSize+'px';el.style.minHeight=spec.height+'px';el.style.paddingBlock='5px';el.ondblclick=()=>openPaletteBlock(kind,encodeInlineName(name));});if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
     }
 
+
     function openBlockManager(kind=paletteTab==='subjects'?'subject':paletteTab==='routines'?'routine':'item') {
-      document.getElementById('block-show-hidden').checked=false;document.getElementById('block-kind').value=kind;renderBlockChoices();newBlockForm();const modal=document.getElementById('block-manager-modal');modal.classList.remove('hidden');modal.classList.add('flex');
+      document.getElementById('block-theme').value=getActiveProfile().theme||'light';document.getElementById('block-show-hidden').checked=false;document.getElementById('block-kind').value=kind;renderBlockChoices();newBlockForm();const modal=document.getElementById('block-manager-modal');modal.classList.remove('hidden');modal.classList.add('flex');
     }
 
     function closeBlockManager() {
@@ -3069,26 +3097,30 @@
     }
 
     function loadBlockForm() {
-      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,spec=name==='__all__'?p.paletteAppearance||{}:{...p.paletteAppearance,...p.blockLooks?.[kind]?.[name]};
-      document.getElementById('block-name').value=name==='__all__'?'全ブロック':name;document.getElementById('block-name').readOnly=name==='__all__';document.getElementById('block-delete').disabled=!name||name==='__all__';document.getElementById('block-delete').textContent=isCatalogHidden(p,kind,name)?'一覧へ戻す':'一覧から削除';
-      document.getElementById('block-reading').value=spec.reading||'';document.getElementById('block-text-mode').value=spec.mode||'inherit';document.getElementById('block-fill').value=spec.fill||'white';document.getElementById('block-background').value=spec.background||'#eef3f0';document.getElementById('block-font').value=spec.fontSize||14;document.getElementById('block-height').value=spec.height||48;document.getElementById('block-color').value=spec.color||(name&&kind==='subject'?getSubjectColorByName(p,name):'#64748B');document.getElementById('block-lesson-color').value=solidLessonColor(p,name,kind);for(const id of ['block-name','block-reading','block-color','block-lesson-color'])document.getElementById(id).closest('label').classList.toggle('hidden',name==='__all__');document.getElementById('block-add').classList.toggle('hidden',name==='__all__');document.getElementById('block-delete').classList.toggle('hidden',name==='__all__');previewBlockForm();
+      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,theme=document.getElementById('block-theme').value||p.theme||'light',all=name==='__all__',spec=all?themeAppearance(p,theme):{...themeAppearance(p,theme),...themeBlockLook(p,kind,name,theme)},resolved=blockAppearance(p,kind,name,theme);
+      document.getElementById('block-name').value=all?'全ブロック':name;document.getElementById('block-name').readOnly=all;document.getElementById('block-delete').disabled=!name||all;document.getElementById('block-delete').textContent=isCatalogHidden(p,kind,name)?'一覧へ戻す':'一覧から削除';
+      for(const [id,value]of Object.entries({'block-reading':spec.reading||'','block-text-mode':spec.mode||'inherit','block-fill':spec.fill||'white','block-background':spec.background||(theme==='dark'?'#2b3941':'#eef3f0'),'block-font':spec.fontSize||14,'block-height':spec.height||48,'block-color':resolved.color,'block-text-color':resolved.textColor,'block-lesson-color':lessonBackground(p,name,kind,theme)}))document.getElementById(id).value=value;
+      for(const id of ['block-name','block-reading','block-color','block-lesson-color'])document.getElementById(id).closest('label').classList.toggle('hidden',all);
+      for(const id of ['block-font','block-height'])document.getElementById(id).closest('label').classList.toggle('hidden',kind!=='subject'&&!all);
+      document.getElementById('block-add').classList.toggle('hidden',all);document.getElementById('block-delete').classList.toggle('hidden',all);previewBlockForm();
     }
+
 
     function previewBlockForm() {
-      const p=getActiveProfile(),name=document.getElementById('block-name').value||'プレビュー',reading=document.getElementById('block-reading').value,mode=document.getElementById('block-text-mode').value,fill=document.getElementById('block-fill').value;
-      const el=document.getElementById('block-preview');el.innerHTML=renderStudentText(p,name,{mode,reading});el.style.fontSize=Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14))+'px';el.style.minHeight=Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))+'px';el.style.background=fill==='match'?document.getElementById('block-color').value+'22':fill==='white'?'#fff':document.getElementById('block-background').value;
+      const p=getActiveProfile(),name=document.getElementById('block-name').value||'プレビュー',reading=document.getElementById('block-reading').value,mode=document.getElementById('block-text-mode').value,fill=document.getElementById('block-fill').value,theme=document.getElementById('block-theme').value;
+      const el=document.getElementById('block-preview');el.innerHTML=renderStudentText(p,name,{mode,reading});el.style.fontSize=document.getElementById('block-font').value+'px';el.style.minHeight=document.getElementById('block-height').value+'px';el.style.color=document.getElementById('block-text-color').value;el.style.background=fill==='match'?document.getElementById('block-lesson-color').value:fill==='white'?(theme==='dark'?'#293740':'#ffffff'):document.getElementById('block-background').value;
     }
 
+
     function saveBlockForm() {
-      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,selected=document.getElementById('block-existing').value,name=document.getElementById('block-name').value.trim();if(!name)return showToast('名前を入力してください');
+      const p=getActiveProfile(),kind=document.getElementById('block-kind').value,selected=document.getElementById('block-existing').value,name=document.getElementById('block-name').value.trim(),theme=document.getElementById('block-theme').value||p.theme||'light';if(!name)return showToast('名前を入力してください');
       if(selected!=='__all__'&&name!==selected&&blockNames(p,kind,true).includes(name))return showToast('同じ名前があります。削除済みの場合は一覧へ戻してください');
-      const spec={lessonColor:document.getElementById('block-lesson-color').value,color:document.getElementById('block-color').value,reading:document.getElementById('block-reading').value.trim(),mode:document.getElementById('block-text-mode').value,fill:document.getElementById('block-fill').value,background:document.getElementById('block-background').value,fontSize:Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14)),height:Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))};
-      pushHistory();if(selected==='__all__'){for(const key of ['color','lessonColor','reading'])delete spec[key];p.paletteAppearance=spec;for(const rows of Object.values(p.blockLooks||{}))for(const look of Object.values(rows)){delete look.fontSize;delete look.height;delete look.fill;delete look.background;}}else{
-        if(selected&&selected!==name&&!renameCatalogBlock(p,kind,selected,name)){historyStack.pop();return showToast('名前を変更できませんでした');}
-        if(!selected)registerBlock(p,kind,name,{color:spec.color});p.blockLooks||={};p.blockLooks[kind]||={};p.blockLooks[kind][name]=spec;
-      }
+      const spec={lessonColor:document.getElementById('block-lesson-color').value,color:document.getElementById('block-color').value,textColor:document.getElementById('block-text-color').value,reading:document.getElementById('block-reading').value.trim(),mode:document.getElementById('block-text-mode').value,fill:document.getElementById('block-fill').value,background:document.getElementById('block-background').value,fontSize:Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14)),height:Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))};
+      pushHistory();if(selected!=='__all__'&&selected&&selected!==name&&!renameCatalogBlock(p,kind,selected,name)){historyStack.pop();return showToast('名前を変更できませんでした');}
+      saveThemeBlockSpec(p,kind,selected==='__all__'?'__all__':name,spec,theme);if(!selected)registerBlock(p,kind,name,{color:spec.color});
       saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='settings')renderSettingsView();if(activeTab==='hours')renderHoursView();renderBlockChoices();document.getElementById('block-existing').value=selected==='__all__'?'__all__':name;loadBlockForm();showToast('この先生のブロックを保存しました');
     }
+
 
     function encodeInlineName(value) {return encodeURIComponent(String(value)).replace(/'/g,'%27');}
 
@@ -3119,6 +3151,7 @@
       newName=String(newName).trim().slice(0,80);if(!newName)return false;if(newName===oldName)return true;if(blockNames(profile,kind,true).includes(newName))return false;
       if(kind==='subject'){const def=subjectForName(profile,oldName);if(!def)return false;profile.subjectEdits||={};profile.subjectEdits[def.id]={...profile.subjectEdits[def.id],name:newName,aliases:[...new Set([...(def.aliases||[]),oldName])]};}
       else{const list=kind==='routine'?profile.routines:profile.items,index=list.indexOf(oldName);if(index<0)return false;list[index]=newName;}
+      for(const bucket of Object.values(profile.blockThemes||{}))if(bucket.blockLooks?.[kind]?.[oldName]){bucket.blockLooks[kind][newName]=bucket.blockLooks[kind][oldName];delete bucket.blockLooks[kind][oldName];}
       if(profile.blockLooks?.[kind]?.[oldName]){profile.blockLooks[kind][newName]=profile.blockLooks[kind][oldName];delete profile.blockLooks[kind][oldName];}
       if(profile.hiddenBlocks?.[kind])profile.hiddenBlocks[kind]=profile.hiddenBlocks[kind].map(name=>name===oldName?newName:name);
       const changeSubjects=node=>{if(!node||typeof node!=='object')return;for(const [key,value] of Object.entries(node)){if(key==='subjectName'&&value===oldName)node[key]=newName;else if(value&&typeof value==='object')changeSubjects(value);}};
@@ -3285,16 +3318,20 @@
       const def=subjectDefs(profile).find(s=>s.id===id);if(!def)return false;const names=new Set([def.name,...def.aliases]);
       const visit=node=>{if(!node||typeof node!=='object')return;if(names.has(node.subjectName)){for(const k of Object.keys(node))delete node[k];return;}if(node.countSubjectId===id)delete node.countSubjectId;for(const v of Object.values(node))if(v&&typeof v==='object')visit(v);};visit(profile.weeks);
       for(const groups of [profile.haito,profile.externalHours])for(const grade of Object.values(groups||{}))for(const term of Object.values(grade||{}))delete term[id];
-      profile.purgedSubjects=[...new Set([...(profile.purgedSubjects||[]),id])];profile.customSubjects=(profile.customSubjects||[]).filter(s=>s.id!==id);delete profile.subjectEdits?.[id];delete profile.subjectColors?.[id];for(const name of names){delete profile.blockLooks?.subject?.[name];delete profile.displayWords?.[name];}profile.hiddenBlocks||={};profile.hiddenBlocks.subject=(profile.hiddenBlocks.subject||[]).filter(n=>!names.has(n));return true;
+      profile.purgedSubjects=[...new Set([...(profile.purgedSubjects||[]),id])];profile.customSubjects=(profile.customSubjects||[]).filter(s=>s.id!==id);delete profile.subjectEdits?.[id];delete profile.subjectColors?.[id];for(const name of names){delete profile.blockLooks?.subject?.[name];delete profile.displayWords?.[name];for(const bucket of Object.values(profile.blockThemes||{}))delete bucket.blockLooks?.subject?.[name];}profile.hiddenBlocks||={};profile.hiddenBlocks.subject=(profile.hiddenBlocks.subject||[]).filter(n=>!names.has(n));return true;
     }
 
     function confirmPurgeSubject() {if(!pendingPurgeSubject)return;pushHistory();purgeSubject(getActiveProfile(),pendingPurgeSubject);closePurgeSubject();saveStateToStorage();renderAll();showToast('教科と関連データを完全削除しました（元に戻すで復元できます）');}
 
     function applyTheme() {const p=getActiveProfile();document.documentElement.dataset.theme=p.theme||'light';const sel=document.getElementById('theme-choice');if(sel)sel.value=p.theme||'light';}
 
-    function setTheme(value) {if(!['light','dark','contrast'].includes(value))return;pushHistory();getActiveProfile().theme=value;saveStateToStorage();applyTheme();}
+    function setTheme(value) {if(!['light','dark','contrast'].includes(value))return;pushHistory();getActiveProfile().theme=value;saveStateToStorage();applyTheme();renderPalette();renderEditorView();}
 
-    function lessonBackground(profile,name) {const s=profile.blockLooks?.subject?.[name];return /^#[\da-f]{6}$/i.test(s?.lessonColor||'')?s.lessonColor:getSubjectColorByName(profile,name)+'22';}
+    function lessonBackground(profile,name,kind='subject',theme=profile.theme||'light') {
+      const spec=themeBlockLook(profile,kind,name,theme),all=themeAppearance(profile,theme);if(validBlockColor(spec.lessonColor,''))return spec.lessonColor;if(kind!=='subject'&&spec.fill==='custom')return validBlockColor(spec.background,'#eef3f0');if(kind!=='subject'&&all.fill==='custom')return validBlockColor(all.background,'#eef3f0');
+      const hex=kind==='subject'?getSubjectColorByName(profile,name):kind==='routine'?'#639784':'#6a8fa9';return blendBlockColor(hex,theme==='dark'?'#26343d':'#ffffff',theme==='contrast'?.08:theme==='dark'?.26:.14);
+    }
+
 
     function renderCellItemLibrary() {
       const p=getActiveProfile();document.getElementById('cell-item-library').innerHTML=blockNames(p,'item').map(name=>`<div class="palette-block modal-item-block" draggable="true" data-palette-name="${encodeInlineName(name)}" data-palette-kind="item" data-palette-color="#1E3932" ondragstart="handlePaletteDragStart(event,'${encodeInlineName(name)}','#1E3932','item')"><span>${renderStudentText(p,name)}</span><button type="button" aria-label="${escapeHtml(name)}を持ち物へ追加" onclick="appendCellItem('${encodeInlineName(name)}')">＋</button></div>`).join('');
@@ -3355,7 +3392,8 @@
 
     function defaultPrintOptions() {return {teacher:true,date:true,period:true,times:true,topic:true,item:true,routines:true,dismissal:true,notice:true};}
 
-    function solidLessonColor(profile,name,kind='subject') {const color=profile.blockLooks?.[kind]?.[name]?.lessonColor;if(/^#[\da-f]{6}$/i.test(color||''))return color;if(kind!=='subject'){const color=blockAppearance(profile,kind,name).background;return color.length===7?color:'#eef3f0';}const hex=getSubjectColorByName(profile,name);return '#'+[1,3,5].map(i=>Math.round(Number.parseInt(hex.slice(i,i+2),16)*.14+255*.86).toString(16).padStart(2,'0')).join('');}
+    function solidLessonColor(profile,name,kind='subject') {return lessonBackground(profile,name,kind);}
+
 
     function paperLabel(profile=getDesignProfile()) {return profile.printDesign?.paperSize==='B5'?'B5':'A4';}
 
@@ -3406,12 +3444,13 @@
     }
 
     function syncPaletteLayout() {
-      const panel=document.getElementById('palette-panel'),list=document.getElementById('palette-list'),table=document.getElementById('timetable-table');if(!panel||!list||!table)return;
+      const panel=document.getElementById('palette-panel'),list=document.getElementById('palette-list'),sheet=document.getElementById('editor-sheet');if(!panel||!list||!sheet)return;
       if(window.innerWidth<1000){panel.style.height='';list.style.height='';list.style.maxHeight='';return;}
-      const height=Math.max(320,table.getBoundingClientRect().bottom-panel.getBoundingClientRect().top);panel.style.height=Math.round(height)+'px';list.style.maxHeight='none';list.style.height='0px';
-      const p=getActiveProfile(),rows=[...list.querySelectorAll('[data-palette-name]')],available=list.clientHeight-Math.max(0,rows.length-1)*6,auto=Math.max(36,Math.min(64,Math.floor(available/Math.max(1,rows.length))));
-      rows.forEach(el=>{const spec=p.blockLooks?.[el.dataset.paletteKind]?.[decodeURIComponent(el.dataset.paletteName)];if(!spec?.height&&!p.paletteAppearance?.height)el.style.minHeight=auto+'px';});
+      const height=Math.max(420,sheet.getBoundingClientRect().bottom-panel.getBoundingClientRect().top);panel.style.height=Math.round(height)+'px';list.style.maxHeight='none';list.style.height='0px';
+      const p=getActiveProfile(),rows=[...list.querySelectorAll('[data-palette-name]')],available=list.clientHeight-Math.max(0,rows.length-1)*6,auto=Math.max(36,Math.min(60,Math.floor(available/Math.max(1,rows.length))));
+      rows.forEach(el=>{const spec=themeBlockLook(p,el.dataset.paletteKind,decodeURIComponent(el.dataset.paletteName)),all=themeAppearance(p);if(!spec.height&&!all.height)el.style.minHeight=auto+'px';el.style.paddingBlock='5px';});
     }
+
 
     function holidayContextControls() {const d=getPrintDesign(getDesignProfile());return '<div class="holiday-context-controls"><label><input type="checkbox" '+(d.showWeekendNames!==false?'checked':'')+' onchange="updatePrintLabelSetting(\'showWeekendNames\',this.checked)"> 土日名を表示</label><select aria-label="休日列の背景" onchange="updatePrintLabelSetting(\'holidayFill\',this.value)">'+[['whole','列全体を統一'],['body','活動欄のみ'],['none','背景なし']].map(([v,label])=>'<option value="'+v+'" '+((d.holidayFill||'whole')===v?'selected':'')+'>'+label+'</option>').join('')+'</select></div>';}
 
@@ -3484,6 +3523,22 @@
     function printVerticalOffset(available,used,align) {return align==='center'?Math.max(0,(available-used)/2):0;}
 
     function setLessonShape(value) {if(!['fill','rounded'].includes(value))return;pushHistory();getActiveProfile().lessonShape=value;saveStateToStorage();renderEditorView();}
+
+
+    function validBlockColor(value,fallback) {return /^#[\da-f]{6}$/i.test(value||'')?value:fallback;}
+    function blendBlockColor(color,base,ratio) {return '#'+[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*ratio+parseInt(base.slice(i,i+2),16)*(1-ratio)).toString(16).padStart(2,'0')).join('');}
+    function themeAppearance(profile,theme=profile.theme||'light') {const shared=profile.paletteAppearance||{};return theme==='light'?shared:{mode:shared.mode,...profile.blockThemes?.[theme]?.paletteAppearance};}
+    function themeBlockLook(profile,kind,name,theme=profile.theme||'light') {const shared=profile.blockLooks?.[kind]?.[name]||{};return theme==='light'?shared:{reading:shared.reading,mode:shared.mode,...profile.blockThemes?.[theme]?.blockLooks?.[kind]?.[name]};}
+    function saveThemeBlockSpec(profile,kind,name,spec,theme) {
+      let bucket=profile;if(theme!=='light'){profile.blockThemes||={};bucket=profile.blockThemes[theme]||={};}
+      if(name==='__all__'){const copy={...spec};for(const key of ['color','lessonColor','reading'])delete copy[key];if(theme!=='light')delete copy.mode;bucket.paletteAppearance=copy;profile.paletteAppearance={...profile.paletteAppearance,mode:spec.mode};for(const rows of Object.values(bucket.blockLooks||{}))for(const look of Object.values(rows))for(const key of ['fontSize','height','fill','background','textColor'])delete look[key];}
+      else{bucket.blockLooks||={};bucket.blockLooks[kind]||={};bucket.blockLooks[kind][name]={...spec};if(theme!=='light'){delete bucket.blockLooks[kind][name].reading;delete bucket.blockLooks[kind][name].mode;profile.blockLooks||={};profile.blockLooks[kind]||={};profile.blockLooks[kind][name]={...profile.blockLooks[kind][name],reading:spec.reading,mode:spec.mode};}}
+    }
+    function openPaletteBlock(kind,encoded) {openBlockManager(kind);document.getElementById('block-existing').value=decodeURIComponent(encoded);loadBlockForm();}
+    function dismissWorkspacePopovers(e) {
+      document.querySelectorAll('details[open]').forEach(el=>{if(!el.contains(e.target))el.removeAttribute('open');});
+    }
+    document.addEventListener('pointerdown',dismissWorkspacePopovers);
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
