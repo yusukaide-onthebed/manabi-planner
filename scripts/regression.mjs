@@ -17,14 +17,14 @@ const element = id => {
 let nextId=0;
 const context = vm.createContext({ console, setTimeout: () => 1, clearTimeout() {},crypto:{randomUUID:()=>`fixture-${++nextId}`},
   localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k,v) => stored.set(k,v) },
-  document: { documentElement:{dataset:{}},addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelectorAll: () => [] },
+  document: { documentElement:{dataset:{}},addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelector: () => null, querySelectorAll: () => [] },
   window: { addEventListener() {} },
 });
 vm.runInContext(code.replace(/    switchMainTab\('editor'\);\s*renderAll\(\);\s*$/, ''), context);
 const run = source => vm.runInContext(source, context, { timeout: 3000 });
 run(`renderEditorView=()=>{};renderPalette=()=>{};renderAll=()=>{};showToast=()=>{};updateUndoRedoButtons=()=>{};`);
 const test = (name, fn) => { fn(); console.log('OK', name); };
-const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;activeTab='editor';templateDraft=null;designHistory=[];designRedo=[];`);
+const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;selectedPrintText=null;selectedPrintTexts=[];printTextEdit=null;activeTab='editor';templateDraft=null;designHistory=[];designRedo=[];`);
 const drop = (date,slot,sub='3',extra='') => run(`handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:{classList:{remove(){}}},shiftKey:false,${extra}},'${date}','${slot}','${sub}');`);
 const start = (date,slot,sub='3',copy=false) => run(`handleCellDragStart({preventDefault(){},stopPropagation(){},ctrlKey:${copy},dataTransfer:{setData(){}}},'${date}','${slot}','${sub}');`);
 test('通常・Ctrlの同一位置ドロップは変更せず、Shiftは結合・分割できる', () => {
@@ -120,7 +120,7 @@ test('下校時刻の時・分を個別に変更し、保存復元する', () =>
   assert.equal(run(`displayDate('2026-01-05')`),'1/5');
 });
 test('ダイヤルは上下キーと高解像度ホイールに対応し、値を循環させる',()=>{
-  reset();const attributes=new Map([['aria-valuenow','59'],['aria-valuemax','59']]),nodes=new Map();
+  reset();run("getActiveProfile().interactionSettings={dialWheelModifier:'none'}");const attributes=new Map([['aria-valuenow','59'],['aria-valuemax','59']]),nodes=new Map();
   const dial={dataset:{date:'2026-12-21',part:'minute'},getAttribute:k=>attributes.get(k),setAttribute:(k,v)=>attributes.set(k,v),querySelector:k=>{if(!nodes.has(k))nodes.set(k,{textContent:''});return nodes.get(k);}};
   context.fixtureDial=dial;
   context.timeDialKey({key:'ArrowUp',currentTarget:dial,preventDefault(){},stopPropagation(){}});assert.equal(attributes.get('aria-valuenow'),'58');
@@ -530,4 +530,53 @@ test('既存の重複した番号名を連番へ整理し、保存済みID・デ
  reset();run("getActiveProfile().printTemplates=[{id:'n1',name:'マイテンプレート',design:{fontSize:13}},{id:'n2',name:'マイテンプレート (2)',design:{fontSize:14}},{id:'n3',name:'マイテンプレート (2) (2)',design:{fontSize:15}},{id:'n4',name:'マイテンプレート (2) (2) (2)',design:{fontSize:16}}];getActiveProfile().printTemplateDraft={templateId:'n3',name:'マイテンプレート (2) (2)'};saveStateToStorage();state=loadState()");assert.equal(run("getActiveProfile().printTemplates.map(t=>t.name).join('|')"),'マイテンプレート|マイテンプレート (2)|マイテンプレート (3)|マイテンプレート (4)');assert.equal(run("getActiveProfile().printTemplates.find(t=>t.id==='n3').design.fontSize"),15);assert.equal(run('getActiveProfile().printTemplateDraft.name'),'マイテンプレート (3)');run("getActiveProfile().printTemplateDraft.name='自分で決めた下書き';normalizeTemplateNames(getActiveProfile())");assert.equal(run('getActiveProfile().printTemplateDraft.name'),'自分で決めた下書き');
 });
 
-console.log('時間割の回帰検証が完了しました（72グループ）。');
+
+test('ドラッグ中は移動せずCtrl・Shiftの押下と解放だけで表示を切り替える',()=>{
+ reset();const ghost={textContent:'',classList:{toggle(){}}};context.testGhost=ghost;run("dragPayload={source:'cell',kind:'subject',data:{subjectName:'国語'},wasSplit:true};blockPointer={active:true,ghost:testGhost,target:null,outside:false}");
+ listeners.get('keydown')[0]({key:'Control',ctrlKey:true});assert.equal(ghost.textContent,'コピー：国語');listeners.get('keydown')[0]({key:'Shift',ctrlKey:true,shiftKey:true});assert.equal(ghost.textContent,'コピー：国語（結合）');listeners.get('keyup')[0]({key:'Control',shiftKey:true});assert.equal(ghost.textContent,'国語（結合）');listeners.get('keyup')[0]({key:'Shift'});assert.equal(ghost.textContent,'国語');run('blockPointer=null;dragPayload=null');
+});
+
+test('結合・分割の表示を移動先とコピー後の形態に一致させる',()=>{
+ reset();run("dragPayload={source:'cell',kind:'subject',dateISO:'2026-12-21',slotId:'p1',data:{subjectName:'国語'},wasSplit:true}");const target={dataset:{date:'2026-12-23',slot:'p3'}};assert.equal(context.blockDragCaption(run('getActiveProfile()'),run('dragPayload'),{shiftKey:true},target),'国語（分割）');assert.equal(context.blockDragCaption(run('getActiveProfile()'),run('dragPayload'),{ctrlKey:true,shiftKey:true},target),'コピー：国語（結合）');
+ assert.equal(run("dragShapeSplit(getActiveProfile(),dragPayload,{isSplit:false,dateISO:'2026-12-23',slotId:'p3'},true,true)"),false);run("getActiveProfile().shiftDropMode='merge'");assert.equal(context.blockDragCaption(run('getActiveProfile()'),run('dragPayload'),{shiftKey:true},target),'国語（結合）');
+});
+
+test('授業の持ち物を曜日欄から消す前に確認し、キャンセルとUndoで保持する',()=>{
+ reset();run("getList(getActiveProfile(),'2026-12-24','items');requestItemRemoval('2026-12-24',encodeInlineName('習字セット'))");assert.equal(element('item-remove-modal').classList.contains('hidden'),false);assert.ok(run("itemLessonReferences(getActiveProfile(),'2026-12-24','習字セット')")>=2);run('closeItemRemoval()');assert.ok(run("itemLessonReferences(getActiveProfile(),'2026-12-24','習字セット')")>=2);
+ run("requestItemRemoval('2026-12-24',encodeInlineName('習字セット'));confirmItemRemoval()");assert.equal(run("itemLessonReferences(getActiveProfile(),'2026-12-24','習字セット')"),0);assert.ok(!run("dailyItemSummary(getActiveProfile(),'2026-12-24').some(i=>i.name==='習字セット')"));run('undoAction()');assert.ok(run("itemLessonReferences(getActiveProfile(),'2026-12-24','習字セット')")>=2);
+});
+
+test('持ち物の削除は分割バックアップにも反映し、別の日や別の品は変えない',()=>{
+ reset();run("var row=getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-24','p1');row.sub['3'].item='習字セット、連絡帳';row.splitBackup={3:{subjectName:'国語',item:'習字セット'}};getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-25','p1').sub['3']={subjectName:'国語',item:'習字セット'};removeDayItem(getActiveProfile(),'2026-12-24','習字セット')");assert.equal(run("row.sub['3'].item"),'連絡帳');assert.equal(run("row.splitBackup['3'].item"),'');assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-25','p1').sub['3'].item"),'習字セット');
+ run("getList(getActiveProfile(),'2026-12-21','items').push('null')");assert.equal(run("removeTimetableBlock({source:'list',dateISO:'2026-12-21',slotId:'items',name:null})"),false);assert.equal(run("getList(getActiveProfile(),'2026-12-21','items')[0]"),'null');
+});
+
+test('直接登録した持ち物だけなら即座に削除でき、授業内容を消さない',()=>{
+ reset();run("getList(getActiveProfile(),'2026-12-21','items').push('予備ノート');requestItemRemoval('2026-12-21',encodeInlineName('予備ノート'))");assert.equal(run("getList(getActiveProfile(),'2026-12-21','items').length"),0);assert.equal(element('item-remove-modal').classList.contains('hidden'),true);assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName"),'国語');
+});
+
+test('Ctrl選択の追加・解除と複数箇所の表記変更を1操作として保存・復元する',()=>{
+ reset();run("openTemplateEditor();togglePrintText('row:p1:label');togglePrintText('row:p2:label');updateSelectedPrintTextMode('hiragana')");assert.equal(run('printTextTargets().length'),2);assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p1:label'].mode"),'hiragana');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p2:label'].mode"),'hiragana');run('undoPrintDesign()');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats?.['row:p1:label']"),undefined);run('undoPrintDesign(true)');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p2:label'].mode"),'hiragana');run("togglePrintText('row:p1:label')");assert.equal(run('printTextTargets().length'),1);run("namePrintTemplate('複数選択');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run("getActiveProfile().printDesign.textFormats['row:p2:label'].mode"),'hiragana');
+});
+
+test('複数のサイズ・太字・文字内容を一括変更し、元の文章は個別に保つ',()=>{
+ reset();run("openTemplateEditor();selectedPrintText='row:p2:label';selectedPrintTexts=['row:p1:label','row:p2:label']");
+ const oldQuery=context.document.querySelector,oldStyle=context.getComputedStyle,rows=new Map();for(const [key,text]of [['row:p1:label','1校時'],['row:p2:label','2校時']]){const el=element('batch-'+key);el.dataset={printText:key,printSource:encodeURIComponent(text),printBase:encodeURIComponent(text),printMode:'kanji',printTextLabel:'校時'};rows.set(key,el);}
+ context.document.querySelector=selector=>rows.get(selector.match(/data-print-text="([^"]+)"/)?.[1])||null;context.getComputedStyle=()=>({fontSize:'13px',fontWeight:'400',textDecorationLine:'none'});
+ run("changeSelectedTextStyle('fontSize',1);changeSelectedTextStyle('bold')");assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p1:label'].fontSize"),14);assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p2:label'].bold"),true);element('batch-print-text').value='学習';run('applyBatchPrintText()');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p1:label'].textSource"),'1校時');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p2:label'].textSource"),'2校時');assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['row:p2:label'].textValue"),'学習');
+ context.document.querySelector=oldQuery;context.getComputedStyle=oldStyle;
+});
+
+test('下校時刻は標準でCtrl/⌘ホイールだけを受け付け、無効化や別キーにも対応する',()=>{
+ reset();assert.equal(run('interactionSettings().dialWheelModifier'),'mod');for(const [keys,expected]of [[{},false],[{ctrlKey:true},true],[{metaKey:true},true],[{shiftKey:true},false]])assert.equal(Boolean(context.wheelDialAllowed(keys)),expected);
+ assert.ok(context.wheelDialAllowed({shiftKey:true},{dialWheelModifier:'shift'}));assert.ok(!context.wheelDialAllowed({ctrlKey:true},{dialWheelModifier:'disabled'}));
+ const attrs=new Map([['aria-valuenow','15'],['aria-valuemax','23']]),dial={dataset:{date:'2026-12-21',part:'hour'},getAttribute:k=>attrs.get(k),setAttribute:(k,v)=>attrs.set(k,v),querySelector:()=>({textContent:''})};let prevented=false;const e={target:{closest:()=>dial},deltaX:0,deltaY:-120,deltaMode:0,preventDefault(){prevented=true;},stopPropagation(){}};
+ context.timeDialWheel(e);assert.equal(attrs.get('aria-valuenow'),'15');assert.equal(prevented,false);context.timeDialWheel({...e,ctrlKey:true});assert.equal(attrs.get('aria-valuenow'),'14');assert.equal(prevented,true);run("getActiveProfile().interactionSettings={dialWheelModifier:'disabled'};saveStateToStorage();state=loadState()");assert.equal(run('interactionSettings().dialWheelModifier'),'disabled');context.timeDialWheel({...e,ctrlKey:true});assert.equal(attrs.get('aria-valuenow'),'14');
+});
+
+test('上下中央は余白を等分し、授業ブロックの形は先生別で時数と印刷内容を変えない',()=>{
+ reset();assert.equal(context.printVerticalOffset(1000,600,'center'),200);assert.equal(context.printVerticalOffset(1000,600,'top'),0);assert.equal(context.printVerticalOffset(600,1000,'center'),0);
+ const stats=run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'year'))");run("setLessonShape('rounded');saveStateToStorage();state=loadState()");assert.equal(run('getActiveProfile().lessonShape'),'rounded');assert.equal(run('state.profiles[1].lessonShape'),undefined);assert.equal(run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'year'))"),stats);run("openTemplateEditor();setPrintVerticalAlign('center');namePrintTemplate('上下中央');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run('getActiveProfile().printDesign.verticalAlign'),'center');
+});
+
+console.log('時間割の回帰検証が完了しました（81グループ）。');
