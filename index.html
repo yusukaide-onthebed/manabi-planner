@@ -838,7 +838,7 @@
   <fieldset><legend>リスト</legend><label>文字の色<input id="block-list-text" type="color"></label><label class="color-match"><input id="block-match-text" type="checkbox" onchange="previewBlockForm()">時間割と合わせる</label><label>背景色<input id="block-background" type="color" oninput="document.getElementById('block-fill').value='custom';document.getElementById('block-match-background').checked=false"></label><label class="color-match"><input id="block-match-background" type="checkbox" onchange="document.getElementById('block-fill').value=this.checked?'match':'custom';previewBlockForm()">時間割と合わせる</label></fieldset>
  </div>
  <select id="block-fill" hidden><option value="white">標準</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select>
- <div class="config-grid" oninput="previewBlockForm()"><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div>
+ <div class="space-y-2"><div class="flex justify-end"><button type="button" class="config-secondary" onclick="resetBlockSize()" data-hover-tip="文字の大きさとブロックの高さを標準に戻します。保存すると反映されます。">サイズをリセット</button></div><div class="config-grid" oninput="previewBlockForm()"><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div></div>
  <div class="block-preview-pair"><div><small>時間割</small><div id="block-lesson-preview" class="block-preview-sample"></div></div><div><small>リスト</small><div id="block-preview" class="block-preview-sample"></div></div></div>
  <details id="block-management"><summary>名称・読み・一覧管理</summary><div class="block-management-actions"><button type="button" class="config-secondary" onclick="editBlockIdentity()">名前・読みを変更</button><label><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();selectStandardBlockForm()">削除した項目も表示</label><button id="block-delete" class="config-secondary" onclick="requestCatalogDelete()">一覧から削除</button></div></details>
  <footer class="flex justify-between items-center"><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="時間割とリストの色を別々に調整できます。チェックすると時間割と同じ色になります。標準表示の保存は個別指定を解除して一括反映します。設定は先生・配色ごとに保存します。">？</button><button id="block-add" class="hidden" onclick="newBlockForm()">追加</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer>
@@ -3131,6 +3131,11 @@
       document.getElementById('block-add').classList.add('hidden');document.getElementById('block-lesson-color').dataset.changed='false';document.getElementById('block-match-text').checked=spec.matchText!==false;document.getElementById('block-list-text').value=resolved.listTextColor||resolved.textColor;document.getElementById('block-match-background').checked=spec.fill==='match';document.getElementById('block-management').classList.toggle('hidden',!name||all);document.getElementById('block-manager-title').textContent=name?'ブロックを編集':'ブロックを追加';document.getElementById('block-existing').closest('label').classList.toggle('hidden',!name);document.getElementById('block-delete').classList.toggle('hidden',all);previewBlockForm();
     }
 
+
+    function resetBlockSize() {
+      for(const id of ['block-font','block-height']){const input=document.getElementById(id);input.value=input.defaultValue;}
+      previewBlockForm();
+    }
 
     function previewBlockForm() {
       const p=getActiveProfile(),name=document.getElementById('block-name').value||'プレビュー',reading=document.getElementById('block-reading').value,mode=document.getElementById('block-text-mode').value,fill=document.getElementById('block-fill').value,theme=document.getElementById('block-theme').value,match=document.getElementById('block-match-text').checked;
