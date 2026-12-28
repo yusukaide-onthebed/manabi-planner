@@ -719,8 +719,8 @@ test('週のコピー内容は再読み込みしても残り、先生ごとに�
  reset();run('copyCurrentWeek();state=loadState();updateWeekPasteButton()');assert.equal(element('paste-week-button').disabled,false);assert.equal(run('getActiveProfile().weekClipboard.monday'),'2026-12-21');run('state.activeProfileId=state.profiles[1].id;updateWeekPasteButton()');assert.equal(element('paste-week-button').disabled,true);const before=run('JSON.stringify(state)');run('pasteCopiedWeek()');assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('historyStack.length'),0);
 });
 
-test('保存確認は標準で左クリック保存・右クリックで戻る・外側クリック破棄',()=>{
- reset();const inner={closest:()=>null},outer={closest:()=>null};for(const [kind,target,expected] of [['left',inner,'save'],['right',inner,'cancel'],['left',outer,'discard'],['right',outer,'cancel']]){let result=null,prevented=false;context.fixtureResolver=v=>result=v;run('confirmResolver=fixtureResolver');context.confirmMouseAction({target,currentTarget:outer,preventDefault(){prevented=true;},stopPropagation(){}},kind);assert.equal(result,expected);assert.equal(prevented,true);}
+test('保存確認は標準で左クリック無効・右クリック保存・外側クリック破棄',()=>{
+ reset();const inner={closest:()=>null},outer={closest:()=>null};for(const [kind,target,expected] of [['left',inner,null],['right',inner,'save'],['left',outer,'discard'],['right',outer,'save']]){let result=null,prevented=false;context.fixtureResolver=v=>result=v;run('confirmResolver=fixtureResolver');context.confirmMouseAction({target,currentTarget:outer,preventDefault(){prevented=true;},stopPropagation(){}},kind);assert.equal(result,expected);assert.equal(prevented,expected!==null);}
 });
 
 test('保存確認のマウス操作は無効化・再割当でき、ボタンやヘルプの操作を横取りしない',()=>{
@@ -729,7 +729,35 @@ test('保存確認のマウス操作は無効化・再割当でき、ボタン�
 });
 
 test('保存確認の操作設定は先生別に保存され、既存設定は標準動作へ補完する',()=>{
- reset();run('openInteractionSettings()');element('operation-confirmLeft').value='none';element('operation-confirmRight').value='save';element('operation-confirmOutside').value='cancel';run('saveInteractionSettings();state=loadState()');assert.equal(run('interactionSettings().confirmLeft'),'none');assert.equal(run('interactionSettings().confirmRight'),'save');assert.equal(run('interactionSettings().confirmOutside'),'cancel');run('state.activeProfileId=state.profiles[1].id');assert.equal(run('interactionSettings().confirmLeft'),'save');assert.equal(run('interactionSettings().confirmRight'),'cancel');assert.equal(run('interactionSettings().confirmOutside'),'discard');
+ reset();run('openInteractionSettings()');element('operation-confirmLeft').value='save';element('operation-confirmRight').value='cancel';element('operation-confirmOutside').value='cancel';run('saveInteractionSettings();state=loadState()');assert.equal(run('interactionSettings().confirmLeft'),'save');assert.equal(run('interactionSettings().confirmRight'),'cancel');assert.equal(run('interactionSettings().confirmOutside'),'cancel');run('state.activeProfileId=state.profiles[1].id');assert.equal(run('interactionSettings().confirmLeft'),'none');assert.equal(run('interactionSettings().confirmRight'),'save');assert.equal(run('interactionSettings().confirmOutside'),'discard');
 });
 
-console.log('時間割の回帰検証が完了しました（114グループ）。');
+test('入力欄から外側へドラッグして離しても各編集ウィンドウを閉じない',()=>{
+ for(const id of ['cell-modal','block-manager-modal','word-modal','interaction-modal','confirm-modal']){const modal={id},input={closest:()=>modal};let prevented=0,stopped=0;context.rememberModalPointer({target:input,clientX:300,clientY:200});context.guardModalBackdropClick({type:'click',detail:1,target:modal,clientX:50,clientY:200,preventDefault(){prevented++;},stopImmediatePropagation(){stopped++;}});assert.equal(prevented,1);assert.equal(stopped,1);}
+});
+
+test('通常の外側クリックは許可し、外側でドラッグした場合と右ドラッグは閉じない',()=>{
+ const modal={closest(){return this;}},click=(x,y,type='click',detail=1)=>{let blocked=false;context.guardModalBackdropClick({type,detail,target:modal,clientX:x,clientY:y,preventDefault(){blocked=true;},stopImmediatePropagation(){}});return blocked;};context.rememberModalPointer({target:modal,clientX:40,clientY:70});assert.equal(click(41,71),false);assert.equal(click(150,70),true);const input={closest:()=>modal};context.rememberModalPointer({target:input,clientX:300,clientY:100});assert.equal(click(40,100,'contextmenu',0),true);context.rememberModalPointer({target:{closest:()=>null},clientX:1,clientY:1});assert.equal(click(40,100),false);
+});
+
+test('カラー変更は重複・不正値を履歴に積まず、最近の色を12色まで先生別に保存する',()=>{
+ reset();const base=run("getActiveProfile().subjectColors.kokugo");run(`updateSubjectColor('kokugo','${base}');updateSubjectColor('kokugo','bad-color');updateSubjectColor('missing','#123456')`);assert.equal(run('historyStack.length'),0);for(let i=1;i<=15;i++)run(`updateSubjectColor('kokugo','#${i.toString(16).padStart(6,'0')}')`);assert.equal(run('getActiveProfile().subjectColorHistory.kokugo.length'),12);assert.equal(run('getActiveProfile().subjectColorHistory.kokugo[0]'),'#00000f');run('state=loadState()');assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#00000f');assert.equal(run('state.profiles[1].subjectColorHistory'),undefined);assert.equal(run('state.profiles[1].subjectColors.kokugo'),base);
+});
+
+test('カラーのUndo・Redo後も過去の色を選択でき、授業や他の教科を保持する',()=>{
+ reset();const other=run("getActiveProfile().subjectColors.shakai"),topic=run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic");run("updateSubjectColor('kokugo','#112233');updateSubjectColor('kokugo','#445566');undoAction()");assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#112233');assert.equal(run("getActiveProfile().subjectColorHistory.kokugo.includes('#445566')"),true);run('redoAction()');assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#445566');run("undoAction();updateSubjectColor('kokugo','#445566')");assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#445566');assert.equal(run('redoStack.length'),0);assert.equal(run('getActiveProfile().subjectColors.shakai'),other);assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].topic"),topic);
+});
+
+test('色の入力欄にフォーカス中もCtrl+Z/Yが動作し、通常の文字入力は横取りしない',()=>{
+ reset();for(const [id,e] of elements)if(id.endsWith('-modal'))e.classList.add('hidden');run("activeTab='settings';updateSubjectColor('kokugo','#123456');updateSubjectColor('kokugo','#abcdef')");let colorTarget=true;const event=key=>({key,ctrlKey:true,isComposing:false,target:{matches:()=>colorTarget,closest:()=>({})},preventDefault(){}});for(const fn of listeners.get('keydown'))fn(event('z'));assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#123456');for(const fn of listeners.get('keydown'))fn(event('y'));assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#abcdef');colorTarget=false;for(const fn of listeners.get('keydown'))fn(event('z'));assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#abcdef');
+});
+
+test('操作設定の分類を切り替えてもキーとマウスの未保存設定を維持する',()=>{
+ reset();run("openInteractionSettings();captureBinding({key:'j',preventDefault(){},stopImmediatePropagation(){},currentTarget:{}},'currentWeek',0);setInteractionPage('pointer')");element('operation-confirmRight').value='cancel';element('operation-paletteDoubleClickMs').value='600';run("setInteractionPage('all');setInteractionPage('main')");assert.ok(element('binding-table-body').innerHTML.includes('value="J"'));assert.ok(!element('binding-table-body').innerHTML.includes('元に戻す'));run("setInteractionPage('pointer')");assert.equal(element('operation-confirmRight').value,'cancel');assert.equal(element('operation-paletteDoubleClickMs').value,'600');run('saveInteractionSettings();state=loadState()');assert.equal(run("interactionSettings().bindings.currentWeek[0]"),'j');assert.equal(run('interactionSettings().confirmRight'),'cancel');assert.equal(run('interactionSettings().paletteDoubleClickMs'),'600');
+});
+
+test('別分類のキーとの重複も保存前に検出し、保存済み設定を変更しない',()=>{
+ reset();run("openInteractionSettings();captureBinding({key:'z',ctrlKey:true,preventDefault(){},stopImmediatePropagation(){},currentTarget:{}},'currentWeek',0);setInteractionPage('template');saveInteractionSettings()");assert.ok(element('binding-error').textContent.includes('重複'));assert.equal(run('interactionSettings().bindings.currentWeek[0]'),'s');run('closeInteractionSettings()');
+});
+
+console.log('時間割の回帰検証が完了しました（121グループ）。');
