@@ -1,5 +1,14 @@
 # 開発引き継ぎ
 
+## 2026-12-28：削除情報の表記統一と学期・年間の2表
+
+- 削除項目をひらがなで再入力するとregisterBlockの完全一致判定を通り、別項目として復活する経路を再現して修正。canonicalCatalogName/catalogNameVariantsで別表記・読み・教科の旧名称を照合し、曖昧な読みだけの一致は自動統合しない。
+- hiddenSubjectIdsで教科の削除を固定IDにも保存。hiddenBlocksの旧名称・ひらがな名はloadStateのnormalizeCatalogHiddenで移行。既存の別表記項目も非表示を共有し、復元時は関連する削除情報を解除。元の授業・独自項目自体は削除しない。
+- 表記kanji/hiragana/ruby × 配色light/dark/contrastの9組み合わせ、日課・持ち物の再登録、改名・復元・再読み込みを回帰検証。配色設定の切り替えによる削除情報の書き換えは見つからず、固定IDと正規化で共通保持する。
+- 時数集計は左に選択学期、右に常設の年間合計。hoursStatsTermを先生別保存し、旧hoursStatsVisibilityは表示へ使用しない。32pxの行高と24px入力で左右をそろえる。狭い画面では縦に並ぶ。
+- 入力changeで表全体を作り直すと直後の学期クリックを取りこぼす問題も修正。refreshHoursStatValuesで同じDOMの値だけ更新し、選択学期と年間を合算する。
+- check / 回帰107グループ / build。実ブラウザ：国語を一覧から削除→ひらがなとダークへ切り替え→再読み込みで非表示を維持。左右とも32px、入力直後に別学期へ切り替わり、年間に13.5が反映されることを確認。console errorなし。
+
 ## 2026-12-28：印刷メニュー・集計の同時表示・ブロック画面整理
 
 - 画像右クリックに削除を追加し、回転項目を0度へのリセットへ変更。updateImageRotation/removeDesignImageを使用し、専用Undoと切り取りを保持。
