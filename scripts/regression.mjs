@@ -841,4 +841,24 @@ test('深夜まで延びた場合も時間を循環させず授業時間を維�
  reset();run('newSchoolPattern(false)');patternFields();run("changeSchoolPatternTime('mod','start','20:00')");const slots=JSON.parse(run('JSON.stringify(orderedPatternSlots(schoolPatternDraft))'));let previous=0;for(const slot of slots){const [a,b]=slot.time.split('-').map(t=>Number(t.slice(0,2))*60+Number(t.slice(3)));assert.ok(a>=previous);assert.ok(b>a&&b<=1439);if(slot.isClass)assert.equal(b-a,45);previous=b;}assert.ok(run("clockMinutes(schoolPatternDraft.dismissal)")>=previous);
 });
 
-console.log('時間割の回帰検証が完了しました（141グループ）。');
+test('校時の編集一覧には標準6校時と5校時を初期状態から含める',()=>{
+ reset();run('newSchoolPattern(false)');const choices=element('school-pattern-choice').innerHTML;assert.match(choices,/value="normal6"/);assert.match(choices,/value="wed5"/);
+});
+
+test('時数換算と日課の変更を途中の校時追加・保存・再読込でも維持する',()=>{
+ reset();run('newSchoolPattern(false)');patternFields();element('schedule-ratio-p2').value='short';element('schedule-text-mod').value='朝の会・読書';run("editSchoolPeriod('p4',1)");assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p2').ratioKey"),'short');assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='mod').defaultText"),'朝の会・読書');patternFields();run('saveSchoolPattern()');const id=run('schoolPatternId');run('state=loadState()');run(`loadSchoolPattern('${id}')`);assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p2').ratioKey"),'short');assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='mod').defaultText"),'朝の会・読書');
+});
+
+test('使用中パターンを削除しても既存週の時刻・授業・集計は変えず、復元できる',()=>{
+ reset();run("getActiveProfile().schedulePatterns={custom:{...cloneData(SCHEDULE_PATTERNS.wed5),name:'独自5校時'}};updateDayPattern('2026-12-21','custom');loadSchoolPattern('custom')");const weeks=run('JSON.stringify(getActiveProfile().weeks)'),stats=run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'term2'))");run('deleteSchoolPattern()');assert.equal(run('availableSchedulePatterns(getActiveProfile()).custom'),undefined);assert.equal(run("schedulePattern(getActiveProfile(),'custom').dismissal"),'14:45');assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),weeks);assert.equal(run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'term2'))"),stats);assert.equal(run('state.profiles[1].deletedSchedulePatterns'),undefined);assert.match(run("dayPatternOptions(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),'2026-12-21')"),/value="custom" selected/);run('state=loadState()');assert.equal(run('availableSchedulePatterns(getActiveProfile()).custom'),undefined);run("restoreSchoolPattern('custom')");assert.equal(run('availableSchedulePatterns(getActiveProfile()).custom.name'),'独自5校時');run('undoAction()');assert.equal(run('availableSchedulePatterns(getActiveProfile()).custom'),undefined);
+});
+
+test('標準2種を削除・変更してもまとめて復元でき、独自設定と週案を保持する',()=>{
+ reset();run("getActiveProfile().schedulePatterns={normal6:{...cloneData(SCHEDULE_PATTERNS.wed5),name:'旧6校時'},custom:cloneData(SCHEDULE_PATTERNS.wed5)};loadSchoolPattern('normal6');deleteSchoolPattern();loadSchoolPattern('wed5');deleteSchoolPattern()");assert.equal(run('Object.keys(availableSchedulePatterns(getActiveProfile())).length'),1);const weeks=run('JSON.stringify(getActiveProfile().weeks)');run('restoreDefaultSchoolPatterns()');assert.equal(run('availableSchedulePatterns(getActiveProfile()).normal6.slots.filter(s=>s.isClass).length'),6);assert.equal(run('availableSchedulePatterns(getActiveProfile()).wed5.slots.filter(s=>s.isClass).length'),5);assert.ok(run('availableSchedulePatterns(getActiveProfile()).custom'));assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),weeks);run('undoAction()');assert.equal(run('availableSchedulePatterns(getActiveProfile()).normal6'),undefined);assert.equal(run('getActiveProfile().schedulePatterns.normal6.name'),'旧6校時');
+});
+
+test('校時パターンの保存失敗では入力を保持し、削除・復元の変更と履歴を確定しない',()=>{
+ reset();run("loadSchoolPattern('normal6')");patternFields();element('school-pattern-name').value='保存失敗検証';const before=run('JSON.stringify(state)');run('originalPatternSave=saveStateToStorage;saveStateToStorage=()=>false');try{assert.equal(run('saveSchoolPattern()'),false);assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('schoolPatternId'),'normal6');assert.equal(run('schoolPatternDraft.name'),'保存失敗検証');run('deleteSchoolPattern();restoreDefaultSchoolPatterns()');assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('historyStack.length'),0);}finally{run('saveStateToStorage=originalPatternSave');}
+});
+
+console.log('時間割の回帰検証が完了しました（146グループ）。');

@@ -1,6 +1,7 @@
 # 開発を引き継ぐ方へ
 
 - 最初に README.md と docs/HANDOFF.md を読む。
+- 共通指針は docs/design/AGENTS.md、docs/design/DESIGN_PRINCIPLES.md、docs/design/DESIGN_SYSTEM.md を参照する。アプリ固有の確定値・適用状況は docs/DESIGN.md。既存の保存形式・操作を維持しながら適用する。
 - ユーザーとのやりとりと引き継ぎメモは日本語を基本とする。
 - index.html は2回目の添付から取り込んだ週案ツール本体。元資料は references/manabi-planner.original.html.txt。初回添付はコピー用画面なので取り違えない。
 - 外部依存は Tailwind CDN と Google Fonts。現状は維持している。オフライン対応は未実施。
