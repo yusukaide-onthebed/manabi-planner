@@ -681,8 +681,8 @@ test('削除状態は漢字・ひらがな・ふりがなと全配色の切り�
  assert.ok(run("getActiveProfile().hiddenSubjectIds.includes('kokugo')"));assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p1').sub['3'].subjectName"),'国語');
 });
 
-test('旧データのひらがな削除名を移行し、別表記の登録済み項目も勝手に復活させない',()=>{
- reset();run("getActiveProfile().hiddenBlocks={subject:['国語'],item:['しゅうじせっと']};getActiveProfile().customSubjects=[{id:'legacy-kokugo',name:'こくご',color:'#64748b'}];saveStateToStorage();state=loadState()");assert.equal(run("blockNames(getActiveProfile(),'subject').includes('こくご')"),false);assert.equal(run("blockNames(getActiveProfile(),'item').includes('習字セット')"),false);assert.equal(run("getActiveProfile().customSubjects.length"),1);run("setCatalogHidden(getActiveProfile(),'subject','国語',false)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),false);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','こくご')"),false);
+test('旧データの削除名を移行しても、別IDで登録済みのかな名は巻き込まない',()=>{
+ reset();run("getActiveProfile().hiddenBlocks={subject:['国語'],item:['しゅうじせっと']};getActiveProfile().customSubjects=[{id:'legacy-kokugo',name:'こくご',color:'#64748b'}];saveStateToStorage();state=loadState()");assert.equal(run("blockNames(getActiveProfile(),'subject').includes('こくご')"),true);assert.equal(run("blockNames(getActiveProfile(),'item').includes('習字セット')"),false);assert.equal(run("getActiveProfile().customSubjects.length"),1);run("setCatalogHidden(getActiveProfile(),'subject','国語',false)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),false);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','こくご')"),false);
 });
 
 test('削除中の教科を改名してもIDで保持し、復元後に古い別表記の削除を残さない',()=>{
@@ -867,4 +867,30 @@ test('教科の丸は背景と同色・淡色でも識別でき、既存の配�
  reset();assert.equal(run("paletteMarkerColor(getActiveProfile(),'理科')"),run("getSubjectColorByName(getActiveProfile(),'理科')"));run("getActiveProfile().blockLooks={subject:{'理科':{color:'invalid'}}}");assert.match(run("paletteMarkerColor(getActiveProfile(),'理科')"),/^#[0-9a-f]{6}$/i);
 });
 
-console.log('時間割の回帰検証が完了しました（147グループ）。');
+test('手動追加したかな名の教科は標準教科と別IDになり、自動登録は重複を作らない',()=>{
+ reset();assert.equal(run("registerBlock(getActiveProfile(),'subject','こくご',{exact:true})"),true);assert.notEqual(run("subjectForName(getActiveProfile(),'こくご').id"),'kokugo');assert.equal(run("registerBlock(getActiveProfile(),'subject','こくご',{exact:true})"),false);reset();assert.equal(run("registerBlock(getActiveProfile(),'subject','こくご')"),false);
+});
+
+test('国語とこくごは削除・復元・再読込・全配色で独立する',()=>{
+ reset();run("registerBlock(getActiveProfile(),'subject','こくご',{exact:true});setCatalogHidden(getActiveProfile(),'subject','こくご',true)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),false);run("setCatalogHidden(getActiveProfile(),'subject','国語',true);setCatalogHidden(getActiveProfile(),'subject','こくご',false)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),true);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','こくご')"),false);
+ for(const theme of ['light','dark','contrast'])for(const mode of ['kanji','hiragana','ruby']){run(`getActiveProfile().theme='${theme}';getActiveProfile().textMode='${mode}';saveStateToStorage();state=loadState()`);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),true);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','こくご')"),false);}
+});
+
+test('算数の旧名を持つ別教科と新しい算数を、削除・参照・時数で混同しない',()=>{
+ reset();run("renameCatalogBlock(getActiveProfile(),'subject','算数','さいあく');registerBlock(getActiveProfile(),'subject','算数',{exact:true})");const other=run("subjectForName(getActiveProfile(),'算数').id");assert.notEqual(other,'sansu');assert.equal(run("subjectForName(getActiveProfile(),'さいあく').id"),'sansu');run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').sub['3']={subjectName:'算数'}");assert.equal(run("computeSubjectStats(getActiveProfile(),3,'term2').actual.sansu"),1);assert.equal(run(`computeSubjectStats(getActiveProfile(),3,'term2').actual['${other}']`),1);run("setCatalogHidden(getActiveProfile(),'subject','さいあく',true)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','算数')"),false);run("setCatalogHidden(getActiveProfile(),'subject','算数',true);setCatalogHidden(getActiveProfile(),'subject','さいあく',false)");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','算数')"),true);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','さいあく')"),false);assert.equal(run("catalogUsage(getActiveProfile(),'subject','算数').lessons"),1);
+});
+
+test('旧名と同じ名前の独自教科があっても、もう一方の完全削除で授業や設定を消さない',()=>{
+ reset();run("renameCatalogBlock(getActiveProfile(),'subject','算数','さいあく');registerBlock(getActiveProfile(),'subject','算数',{exact:true});getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').sub['3']={subjectName:'算数',topic:'保持する'};getActiveProfile().blockLooks={subject:{'算数':{lessonColor:'#abcdef'}}};getActiveProfile().displayWords={'算数':{reading:'さんすう'}};purgeSubject(getActiveProfile(),'sansu')");assert.ok(run("subjectForName(getActiveProfile(),'算数')"));assert.equal(run("getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-21','p2').sub['3'].topic"),'保持する');assert.equal(run("getActiveProfile().blockLooks.subject['算数'].lessonColor"),'#abcdef');assert.equal(run("getActiveProfile().displayWords['算数'].reading"),'さんすう');
+});
+
+test('旧処理で連動して削除された2教科も、個別に一覧へ戻せる',()=>{
+ reset();run("getActiveProfile().customSubjects=[{id:'custom-kana',name:'こくご',color:'#64748b'}];getActiveProfile().hiddenBlocks={subject:['国語']};getActiveProfile().hiddenSubjectIds=['kokugo','custom-kana'];saveStateToStorage();state=loadState();setCatalogHidden(getActiveProfile(),'subject','こくご',false);saveStateToStorage();state=loadState()");assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','こくご')"),false);assert.equal(run("isCatalogHidden(getActiveProfile(),'subject','国語')"),true);
+});
+
+test('同じ読みの日課・持ち物と、不明な教科の使用件数も別々に扱う',()=>{
+ for(const [kind,name,kana] of [['routine','朝読書','あさどくしょ'],['item','習字セット','しゅうじせっと']]){reset();run(`registerBlock(getActiveProfile(),'${kind}','${kana}',{exact:true});setCatalogHidden(getActiveProfile(),'${kind}','${name}',true)`);assert.equal(run(`isCatalogHidden(getActiveProfile(),'${kind}','${kana}')`),false);run(`saveStateToStorage();state=loadState();setCatalogHidden(getActiveProfile(),'${kind}','${kana}',true);setCatalogHidden(getActiveProfile(),'${kind}','${name}',false)`);assert.equal(run(`isCatalogHidden(getActiveProfile(),'${kind}','${kana}')`),true);}
+ reset();assert.equal(run("catalogUsage(getActiveProfile(),'subject','未登録の教科').lessons"),0);
+});
+
+console.log('時間割の回帰検証が完了しました（153グループ）。');
