@@ -3109,7 +3109,7 @@
     }
 
     function registerBlock(profile,kind,name,options={}) {
-      if(!['subject','routine','item'].includes(kind))return false;name=canonicalCatalogName(profile,kind,String(name).trim().slice(0,80));if(!name||blockNames(profile,kind,true).includes(name))return false;
+      if(!['subject','routine','item'].includes(kind))return false;name=String(name).trim().slice(0,80);if(!options.exact)name=canonicalCatalogName(profile,kind,name);if(!name||blockNames(profile,kind,true).includes(name))return false;
       if(kind==='subject'){profile.customSubjects||=[];profile.customSubjects.push({id:'custom-'+crypto.randomUUID(),name,color:options.color||'#64748B'});}else(kind==='routine'?profile.routines:profile.items).push(name);return true;
     }
 
@@ -3179,7 +3179,7 @@
       if(selected!=='__all__'&&name!==selected&&blockNames(p,kind,true).includes(name))return showToast('同じ名前があります。削除済みの場合は一覧へ戻してください');
       const spec={listTextColor:document.getElementById('block-list-text').value,matchText:document.getElementById('block-match-text').checked,lessonColor:document.getElementById('block-lesson-color').value,color:document.getElementById('block-color').value,textColor:document.getElementById('block-text-color').value,reading:document.getElementById('block-reading').value.trim(),mode:document.getElementById('block-text-mode').value,fill:document.getElementById('block-fill').value,background:document.getElementById('block-background').value,fontSize:Math.max(10,Math.min(24,Number(document.getElementById('block-font').value)||14)),height:Math.max(36,Math.min(100,Number(document.getElementById('block-height').value)||48))};
       pushHistory();if(selected!=='__all__'&&selected&&selected!==name&&!renameCatalogBlock(p,kind,selected,name)){historyStack.pop();return showToast('名前を変更できませんでした');}
-      saveThemeBlockSpec(p,kind,selected==='__all__'?'__all__':name,spec,theme);if(selected==='__all__'&&document.getElementById('block-lesson-color').dataset.changed==='true')applyBulkLessonBackground(p,kind,spec.lessonColor,theme);if(!selected)registerBlock(p,kind,name,{color:spec.color});
+      saveThemeBlockSpec(p,kind,selected==='__all__'?'__all__':name,spec,theme);if(selected==='__all__'&&document.getElementById('block-lesson-color').dataset.changed==='true')applyBulkLessonBackground(p,kind,spec.lessonColor,theme);if(!selected)registerBlock(p,kind,name,{color:spec.color,exact:true});
       saveStateToStorage();renderPalette();renderEditorView();if(activeTab==='settings')renderSettingsView();if(activeTab==='hours')renderHoursView();renderBlockChoices();document.getElementById('block-existing').value=selected==='__all__'?'__all__':name;loadBlockForm();showToast('この先生のブロックを保存しました');
     }
 
@@ -3187,7 +3187,8 @@
     function encodeInlineName(value) {return encodeURIComponent(String(value)).replace(/'/g,'%27');}
 
     function subjectForName(profile,name) {
-      const defs=subjectDefs(profile);return defs.find(def=>def.name===name)||defs.find(def=>def.aliases.includes(name));
+      const defs=subjectDefs(profile),exact=defs.find(def=>def.name===name);if(exact)return exact;
+      const aliases=defs.filter(def=>def.aliases.includes(name));return aliases.length===1?aliases[0]:undefined;
     }
 
     function isCatalogHidden(profile,kind,name) {
@@ -3199,7 +3200,7 @@
     function catalogUsage(profile,kind,name) {
       const def=kind==='subject'?subjectForName(profile,name):null;let lessons=0,allocations=0,external=0;
       for(const week of Object.values(profile.weeks||{}))for(const slots of Object.values(week.cells||{}))for(const [slot,entry] of Object.entries(slots)){
-        if(kind==='subject'&&/^p\d+$/.test(slot))for(const cell of entry.isSplit?Object.values(entry.sub||{}):[entry.merged])if(cell&&(cell.subjectName===name||cell.countSubjectId===def?.id))lessons++;
+        if(kind==='subject'&&/^p\d+$/.test(slot))for(const cell of entry.isSplit?Object.values(entry.sub||{}):[entry.merged])if(cell&&(cell.subjectName===name||def&&(cell.countSubjectId===def.id||subjectForName(profile,cell.subjectName)?.id===def.id)))lessons++;
         if(kind==='routine'&&['mod','lunch'].includes(slot))lessons+=(entry.list||[entry.merged?.subjectName]).filter(text=>text===name).length;
         if(kind==='item'){if(slot==='items')lessons+=(entry.list||[]).filter(text=>text===name).length;else if(/^p\d+$/.test(slot))for(const cell of entry.isSplit?Object.values(entry.sub||{}):[entry.merged])if(splitItemNames(cell?.item).includes(name))lessons++;}
       }
@@ -3210,7 +3211,7 @@
     function setCatalogHidden(profile,kind,name,hidden) {
       name=canonicalCatalogName(profile,kind,name);profile.hiddenBlocks||={};const previous=profile.hiddenBlocks[kind]||[];
       profile.hiddenBlocks[kind]=hidden?[...new Set([...previous,name])]:previous.filter(word=>!equivalentCatalogNames(profile,kind,word,name));
-      if(kind==='subject'){const ids=subjectDefs(profile).filter(row=>equivalentCatalogNames(profile,kind,row.name,name)).map(row=>row.id);if(ids.length)profile.hiddenSubjectIds=hidden?[...new Set([...(profile.hiddenSubjectIds||[]),...ids])]:(profile.hiddenSubjectIds||[]).filter(id=>!ids.includes(id));}
+      if(kind==='subject'){const def=subjectDefs(profile).find(row=>row.name===name);if(def)profile.hiddenSubjectIds=hidden?[...new Set([...(profile.hiddenSubjectIds||[]),def.id])]:(profile.hiddenSubjectIds||[]).filter(id=>id!==def.id);}
     }
 
     function renameCatalogBlock(profile,kind,oldName,newName) {
@@ -3384,7 +3385,7 @@
     function closePurgeSubject() {pendingPurgeSubject=null;document.getElementById('purge-subject-modal').classList.add('hidden');document.getElementById('purge-subject-modal').classList.remove('flex');}
 
     function purgeSubject(profile,id) {
-      const def=subjectDefs(profile).find(s=>s.id===id);if(!def)return false;const names=new Set([def.name,...def.aliases]);
+      const def=subjectDefs(profile).find(s=>s.id===id);if(!def)return false;const names=new Set([def.name,...def.aliases].filter(name=>subjectForName(profile,name)?.id===id));
       const visit=node=>{if(!node||typeof node!=='object')return;if(names.has(node.subjectName)){for(const k of Object.keys(node))delete node[k];return;}if(node.countSubjectId===id)delete node.countSubjectId;for(const v of Object.values(node))if(v&&typeof v==='object')visit(v);};visit(profile.weeks);
       for(const groups of [profile.haito,profile.externalHours])for(const grade of Object.values(groups||{}))for(const term of Object.values(grade||{}))delete term[id];
       profile.hiddenSubjectIds=(profile.hiddenSubjectIds||[]).filter(key=>key!==id);profile.purgedSubjects=[...new Set([...(profile.purgedSubjects||[]),id])];profile.customSubjects=(profile.customSubjects||[]).filter(s=>s.id!==id);delete profile.subjectEdits?.[id];delete profile.subjectColors?.[id];for(const name of names){delete profile.blockLooks?.subject?.[name];delete profile.displayWords?.[name];for(const bucket of Object.values(profile.blockThemes||{}))delete bucket.blockLooks?.subject?.[name];}profile.hiddenBlocks||={};profile.hiddenBlocks.subject=(profile.hiddenBlocks.subject||[]).filter(n=>!names.has(n));return true;
@@ -3676,10 +3677,10 @@
     }
     function normalizeCatalogHidden(profile) {
       for(const kind of ['subject','routine','item']){const old=profile.hiddenBlocks?.[kind];if(!old)continue;profile.hiddenBlocks[kind]=[...new Set(old.map(name=>canonicalCatalogName(profile,kind,name)))];}
-      const defs=subjectDefs(profile),ids=new Set(profile.hiddenSubjectIds||[]);for(const name of profile.hiddenBlocks?.subject||[])for(const row of defs.filter(def=>equivalentCatalogNames(profile,'subject',def.name,name)))ids.add(row.id);if(ids.size)profile.hiddenSubjectIds=[...ids];
+      const defs=subjectDefs(profile),ids=new Set(profile.hiddenSubjectIds||[]);for(const name of profile.hiddenBlocks?.subject||[]){const row=defs.find(def=>def.name===name);if(row)ids.add(row.id);}if(ids.size)profile.hiddenSubjectIds=[...ids];
     }
 
-    function equivalentCatalogNames(profile,kind,a,b) {return canonicalCatalogName(profile,kind,a)===canonicalCatalogName(profile,kind,b)||catalogNameVariants(profile,kind,a).includes(kanaNormalized(String(b).trim()))||catalogNameVariants(profile,kind,b).includes(kanaNormalized(String(a).trim()));}
+    function equivalentCatalogNames(profile,kind,a,b) {return canonicalCatalogName(profile,kind,a)===canonicalCatalogName(profile,kind,b);}
 
 
     function confirmMouseAction(e,kind) {
