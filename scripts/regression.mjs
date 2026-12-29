@@ -893,4 +893,19 @@ test('同じ読みの日課・持ち物と、不明な教科の使用件数も�
  reset();assert.equal(run("catalogUsage(getActiveProfile(),'subject','未登録の教科').lessons"),0);
 });
 
-console.log('時間割の回帰検証が完了しました（153グループ）。');
+test('一覧のブロック中央へのドロップは対象2件だけを交換し、Undo・保存にも対応する',()=>{
+ for(const kind of ['subject','routine','item']){reset();const names=JSON.parse(run(`JSON.stringify(orderedCatalogNames(getActiveProfile(),'${kind}'))`)),before=run('JSON.stringify(getActiveProfile().weeks)');run(`reorderCatalog('${kind}',${JSON.stringify(names[2])},${JSON.stringify(names[0])})`);const expected=[...names];[expected[0],expected[2]]=[expected[2],expected[0]];assert.deepEqual(JSON.parse(run(`JSON.stringify(orderedCatalogNames(getActiveProfile(),'${kind}'))`)),expected);assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),before);assert.equal(run('state.profiles[1].paletteOrder'),undefined);run('state=loadState()');assert.deepEqual(JSON.parse(run(`JSON.stringify(orderedCatalogNames(getActiveProfile(),'${kind}'))`)),expected);run('undoAction()');assert.deepEqual(JSON.parse(run(`JSON.stringify(orderedCatalogNames(getActiveProfile(),'${kind}'))`)),names);}
+ reset();run("getActiveProfile().paletteSort='manual';getActiveProfile().paletteOrder={subject:['国語','算数','理科']};reorderCatalog('subject','理科','国語')");assert.equal(run("orderedCatalogNames(getActiveProfile(),'subject').slice(0,3).join('、')"),'理科、算数、国語');
+});
+
+test('隙間へのドロップは前後へ挿入し、隣接位置などの無変更では履歴を作らない',()=>{
+ reset();run("getActiveProfile().paletteSort='manual';getActiveProfile().paletteOrder={subject:['国語','算数','理科']};moveCatalogBlock('subject','理科','国語','before')");assert.equal(run("orderedCatalogNames(getActiveProfile(),'subject').slice(0,3).join('、')"),'理科、国語、算数');run('undoAction()');run("moveCatalogBlock('subject','国語','理科','after')");assert.equal(run("orderedCatalogNames(getActiveProfile(),'subject').slice(0,3).join('、')"),'算数、理科、国語');run('undoAction()');const history=run('historyStack.length');for(const args of ["'subject','国語','算数','before'","'subject','算数','国語','after'","'subject','理科','理科','swap'","'subject','不明','国語','swap'","'item','国語','算数','swap'","'subject','国語','算数','bad'"])assert.equal(run('moveCatalogBlock('+args+')'),false);assert.equal(run('historyStack.length'),history);
+ for(const kind of ['routine','item']){reset();const names=JSON.parse(run(`JSON.stringify(orderedCatalogNames(getActiveProfile(),'${kind}'))`));run(`moveCatalogBlock('${kind}',${JSON.stringify(names[2])},${JSON.stringify(names[0])},'before')`);assert.equal(run(`orderedCatalogNames(getActiveProfile(),'${kind}').slice(0,3).join('|')`),[names[2],names[0],names[1]].join('|'));}
+});
+
+test('一覧の隙間・端とブロックの中央を異なるドロップ操作として判定する',()=>{
+ const rows=[{name:'国語',top:4,bottom:64},{name:'算数',top:70,bottom:130},{name:'理科',top:136,bottom:196}],position=y=>JSON.parse(run(`JSON.stringify(catalogDropPosition(${JSON.stringify(rows)},${y}))`));
+ for(const y of [0,4,10])assert.deepEqual(position(y),{target:'国語',placement:'before'});assert.deepEqual(position(34),{target:'国語',placement:'swap'});assert.deepEqual(position(62),{target:'国語',placement:'after'});assert.deepEqual(position(67),{target:'算数',placement:'before'});assert.deepEqual(position(100),{target:'算数',placement:'swap'});for(const y of [195,196,250])assert.deepEqual(position(y),{target:'理科',placement:'after'});assert.equal(run('catalogDropPosition([],0)'),null);
+});
+
+console.log('時間割の回帰検証が完了しました（156グループ）。');
