@@ -31,3 +31,15 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 }
 console.log(`HTML基本構造・生成時補助コードの除去・インラインJS構文: OK (${scriptCount} scripts)`);
 if (externalCount) console.log(`外部依存: Tailwind CDN (${externalCount})。取得・実行はブラウザで別途確認してください。`);
+
+const manifest = JSON.parse(await readFile(new URL('../site.webmanifest', import.meta.url), 'utf8'));
+const icon = await readFile(new URL('../assets/kumikoma-icon.png', import.meta.url));
+if (icon.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('サイトアイコンがPNGではありません。');
+const dimensions = `${icon.readUInt32BE(16)}x${icon.readUInt32BE(20)}`;
+if (manifest.name !== 'くみコマ' || !manifest.icons?.some(image => image.src === 'assets/kumikoma-icon.png' && image.sizes === dimensions && image.type === 'image/png')) {
+  throw new Error('manifestのアプリ名・アイコンの場所と寸法を確認してください。');
+}
+for (const link of ['rel="icon"', 'rel="apple-touch-icon"', 'href="site.webmanifest"', 'src="assets/kumikoma-icon.png"']) {
+  if (!html.includes(link)) throw new Error(`サイトアイコンの参照を確認してください: ${link}`);
+}
+console.log(`くみコマのmanifest・アイコン参照・PNG寸法: OK (${dimensions})`);

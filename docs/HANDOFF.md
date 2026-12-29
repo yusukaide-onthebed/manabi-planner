@@ -1,5 +1,13 @@
 # 開発引き継ぎ
 
+## 2026-12-29：正式名称・アイコンをくみコマへ変更
+
+- 正式名称「くみコマ」、ローマ字「kumikoma」。ヘッダーと文書タイトル、application-name／apple-mobile-web-app-title、説明・OGメタ情報、README・設計文書・開発ログ・npmパッケージ名を更新。過去の記録・元資料の旧名は保持する。
+- 指定画像を無加工でassets/kumikoma-icon.pngへ保存（1254×1254、1,020,229 bytes、SHA-256: 0E591FB73289435D28C460D989F9212C5CFFC2D31AA70E5B1567EEFA93CFA0CA）。ヘッダーは40px角・角丸で表示し、favicon・apple-touch-icon・site.webmanifestでも共用。manifestには実寸と相対start_url/scopeを指定する。画像を生成し直したり、授業データ内の画像を取り込んだりしない。
+- 公開URL・リポジトリ名・localStorageのmanabi_planner_v3_codexは維持。既存の先生・週案・テンプレート・配色をそのまま読み込む。画像用クリップボードの一時トークンだけkumikoma-imageへ変更。
+- アプリのCSS／JSは単一HTMLを維持。buildと開発サーバーはindex.html・manifest・正式アイコンを明示的に配布し、資料や.localを配信しない。checkにPNG署名・実寸・manifestと参照の整合検査を追加。
+- check / 回帰156グループ / build。ローカルHTTPでロゴとmanifestの200・MIME・内容一致、docs/references/.localの404、distの内容一致と配布一覧を確認。ブラウザで正式名称、ロゴの読み込み（naturalWidth=1254・表示40px）、ライト／ダーク・390px幅、既存の先生と週案の保持を確認。console errorなし。実機ホーム画面への追加と共有サービス側のOGプレビューは未確認。manifestは名称とアイコンの指定であり、オフライン対応は追加していない。
+
 ## 2026-12-29：時間割ツールバーの操作部品サイズを統一
 
 - 上部へeditor-toolbar／toolbar-groupを付け、直下のボタン・selectと表示設定summaryを共通CSSで統一。PCは既存のコピー系ボタンに近い高さ36px、文字12px・行高18px・左右12px・同じ丸み。selectは矢印用に右28px、前後週・Undo/Redoは36px角。横幅は文言に合わせる。hidden属性／クラスの操作を表示しないよう除外。
