@@ -24,7 +24,7 @@ vm.runInContext(code.replace(/    switchMainTab\('editor'\);\s*renderAll\(\);\s*
 const run = source => vm.runInContext(source, context, { timeout: 3000 });
 run(`renderEditorView=()=>{};renderPalette=()=>{};renderAll=()=>{};showToast=()=>{};updateUndoRedoButtons=()=>{};`);
 const test = (name, fn) => { fn(); console.log('OK', name); };
-const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;selectedPrintText=null;selectedPrintTexts=[];printTextEdit=null;activeTab='editor';templateDraft=null;designHistory=[];designRedo=[];`);
+const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;selectedPrintText=null;selectedPrintTexts=[];printTextEdit=null;activeTab='editor';templateDraft=null;designHistory=[];designRedo=[];schoolPatternDraft=null;schoolPatternOwner=null;settingsCatalogKind='subject';`);
 const drop = (date,slot,sub='3',extra='') => run(`handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:{classList:{remove(){}}},shiftKey:false,${extra}},'${date}','${slot}','${sub}');`);
 const start = (date,slot,sub='3',copy=false) => run(`handleCellDragStart({preventDefault(){},stopPropagation(){},ctrlKey:${copy},dataTransfer:{setData(){}}},'${date}','${slot}','${sub}');`);
 test('通常・Ctrlの同一位置ドロップは変更せず、Shiftは結合・分割できる', () => {
@@ -760,4 +760,53 @@ test('別分類のキーとの重複も保存前に検出し、保存済み設�
  reset();run("openInteractionSettings();captureBinding({key:'z',ctrlKey:true,preventDefault(){},stopImmediatePropagation(){},currentTarget:{}},'currentWeek',0);setInteractionPage('template');saveInteractionSettings()");assert.ok(element('binding-error').textContent.includes('重複'));assert.equal(run('interactionSettings().bindings.currentWeek[0]'),'s');run('closeInteractionSettings()');
 });
 
-console.log('時間割の回帰検証が完了しました（121グループ）。');
+test('学期の設定は年度をまたいで適用し、実施時数も境界日に合わせて再集計する',()=>{
+ reset();assert.equal(run("termForDate(getActiveProfile(),'2026-12-21')"),'term2');run("getActiveProfile().termCalendar={term1:{start:'04-01',end:'08-31'},term2:{start:'09-01',end:'12-20'},term3:{start:'12-21',end:'03-31'}}");assert.equal(run("termForDate(getActiveProfile(),'2026-12-21')"),'term3');assert.equal(run("termForDate(getActiveProfile(),'2027-01-12')"),'term3');assert.equal(run("termForDate(getActiveProfile(),'2027-12-21')"),'term3');assert.equal(run("computeSubjectStats(getActiveProfile(),3,'term2').actual.kokugo"),0);assert.equal(run("computeSubjectStats(getActiveProfile(),3,'term3').actual.kokugo"),2);assert.equal(run("computeSubjectStats(getActiveProfile(),3,'year').actual.kokugo"),2);assert.equal(run("termForDate(state.profiles[1],'2026-12-21')"),'term2');
+});
+
+test('学期の期間は重複・逆順・別年度を拒否し、保存と再読み込みに対応する',()=>{
+ reset();for(const [term,range] of Object.entries(JSON.parse(run('JSON.stringify(termRanges(getActiveProfile()))')))){element(term+'-start').value=range.start;element(term+'-end').value=range.end;}element('term2-start').value='2026-08-20';assert.equal(run('saveTermSettings()'),false);assert.equal(run('historyStack.length'),0);element('term2-start').value='2026-09-01';element('term3-start').value='2026-12-21';element('term2-end').value='2026-12-20';assert.equal(run('saveTermSettings()'),true);run('state=loadState()');assert.equal(run("termForDate(getActiveProfile(),'2026-12-21')"),'term3');
+});
+
+const patternFields=()=>{const pattern=JSON.parse(run('JSON.stringify(schoolPatternDraft)'));element('school-pattern-name').value=pattern.name;element('school-pattern-dismissal').value=pattern.dismissal;element('school-lunch-after').value=4;for(const s of pattern.slots){element('schedule-label-'+s.id).value=s.label;const [start,end]=s.time.split('-');element('schedule-start-'+s.id).value=start;element('schedule-end-'+s.id).value=end;element('schedule-ratio-'+s.id).value=s.ratioKey;if(!s.isClass){element('schedule-enabled-'+s.id).checked=s.enabled!==false;element('schedule-text-'+s.id).value=s.defaultText||'';}}};
+test('4校時パターンは日課の省略と下校時刻を保存し、元の授業を消さない',()=>{
+ reset();run("loadSchoolPattern('normal6');schoolPatternId='';schoolPatternDraft.name='午前4校時';schoolPatternDraft.slots=schoolPatternDraft.slots.filter(s=>!['p5','p6'].includes(s.id))");patternFields();element('school-pattern-dismissal').value='12:25';element('schedule-enabled-lunch').checked=false;assert.equal(run('saveSchoolPattern()'),true);const id=run('schoolPatternId');run(`updateDayPattern('2026-12-21','${id}')`);assert.equal(run("slotKind(getActiveProfile(),'2026-12-21','p5')"),null);assert.equal(run("schedulePattern(getActiveProfile(),schoolPatternId).dismissal"),'12:25');assert.equal(run("schedulePattern(getActiveProfile(),schoolPatternId).slots.some(s=>s.id==='lunch')"),false);assert.equal(run('SCHEDULE_PATTERNS.normal6.slots.length'),8);run('state=loadState()');assert.equal(run(`getActiveProfile().schedulePatterns['${id}'].name`),'午前4校時');
+});
+
+test('7校時の授業を配置・時数集計・印刷に含め、短縮授業の換算も使用する',()=>{
+ reset();run("getActiveProfile().schedulePatterns={seven:{...cloneData(SCHEDULE_PATTERNS.normal6),name:'7校時',dismissal:'16:30'}};getActiveProfile().schedulePatterns.seven.slots.push({id:'p7',label:'7校時',time:'15:30-16:15',isClass:true,ratioKey:'short'});updateDayPattern('2026-12-22','seven');dragPayload={source:'palette',kind:'subject',name:'算数'}");drop('2026-12-22','p7');assert.equal(run("slotKind(getActiveProfile(),'2026-12-22','p7')"),'subject');assert.equal(run("computeSubjectStats(getActiveProfile(),3,'term2').actual.sansu"),1.9);const print=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21'))");assert.match(print,/7校時/);assert.match(print,/16:30/);assert.equal(run("schedulePatterns(state.profiles[1]).seven"),undefined);
+});
+
+test('校時編集の旧時刻表記を補正し、不正な入力では保存を行わない',()=>{
+ reset();run("loadSchoolPattern('normal6')");assert.equal(run('schoolPatternDraft.slots[0].time'),'08:15-08:30');patternFields();element('schedule-end-p1').value='07:00';assert.equal(run('saveSchoolPattern()'),false);assert.equal(run('historyStack.length'),0);assert.equal(run('getActiveProfile().schedulePatterns'),undefined);
+});
+
+test('教科・日課・持ち物の手動順を保存し、Undoと先生の分離を維持する',()=>{
+ for(const kind of ['subject','routine','item']){reset();const names=JSON.parse(run(`JSON.stringify(orderedCatalogNames(getActiveProfile(),'${kind}'))`)),before=run("JSON.stringify(getActiveProfile().weeks)");assert.equal(run(`reorderCatalog('${kind}',${JSON.stringify(names[0])},${JSON.stringify(names[2])})`),true);assert.equal(run(`orderedCatalogNames(getActiveProfile(),'${kind}')[2]`),names[0]);assert.equal(run("JSON.stringify(getActiveProfile().weeks)"),before);run('state=loadState()');assert.equal(run(`orderedCatalogNames(getActiveProfile(),'${kind}')[2]`),names[0]);assert.equal(run('state.profiles[1].paletteOrder'),undefined);run('undoAction()');assert.equal(run(`orderedCatalogNames(getActiveProfile(),'${kind}')[0]`),names[0]);}
+});
+
+test('一覧からの改名でも固定ID・時数・コピーした週・手動順を維持する',()=>{
+ reset();run("copyCurrentWeek();getActiveProfile().paletteOrder={subject:['国語','算数']};renameCatalogInput('subject',encodeInlineName('国語'),'ことば')");assert.equal(run("subjectForName(getActiveProfile(),'ことば').id"),'kokugo');assert.equal(run("getActiveProfile().haito[3].term2.kokugo"),67);assert.equal(run("getActiveProfile().paletteOrder.subject[0]"),'ことば');assert.equal(run("getActiveProfile().weekClipboard.week.cells['2026-12-21'].p1.sub['3'].subjectName"),'ことば');assert.equal(run("computeSubjectStats(getActiveProfile(),3,'term2').actual.kokugo"),2);run("renameCatalogInput('subject',encodeInlineName('ことば'),'算数')");assert.equal(run("subjectForName(getActiveProfile(),'ことば').id"),'kokugo');
+});
+
+test('日課の改名は新しい週の日課にも適用し、一覧の見出しも先生別に保存する',()=>{
+ reset();run("renameCatalogInput('routine',encodeInlineName('朝読書'),'読書タイム');shiftWeek(1)");assert.equal(run("getList(getActiveProfile(),'2026-12-28','mod')[0]"),'読書タイム');run("saveCatalogLabel('subject','教科・活動');state=loadState()");assert.equal(run("catalogLabel(getActiveProfile(),'subject')"),'教科・活動');assert.equal(run("catalogLabel(state.profiles[1],'subject')"),'教科');
+});
+
+test('設定の色変更は保存済みの背景指定より優先し、日課・持ち物でも反映する',()=>{
+ for(const kind of ['subject','routine','item']){reset();const name=run(`blockNames(getActiveProfile(),'${kind}')[0]`);run(`getActiveProfile().paletteAppearance={lessonColor:'#aabbcc'};setCatalogColor('${kind}',encodeInlineName(${JSON.stringify(name)}),'#112233')`);assert.equal(run(`lessonBackground(getActiveProfile(),${JSON.stringify(name)},'${kind}')`),'#112233');assert.equal(run(`blockAppearance(getActiveProfile(),'${kind}',${JSON.stringify(name)}).background`),'#112233');assert.equal(run(`blockAppearance(getActiveProfile(),'${kind}',${JSON.stringify(name)}).textColor`),'#ffffff');assert.equal(run('state.profiles[1].blockLooks'),undefined);}
+});
+
+test('ダークで指定した色はライトのブロックと基本教科色を上書きしない',()=>{
+ reset();const original=run('getActiveProfile().subjectColors.kokugo');run("setCatalogColor('subject',encodeInlineName('国語'),'#ddccaa');getActiveProfile().theme='dark';setCatalogColor('subject',encodeInlineName('国語'),'#224455')");assert.equal(run("lessonBackground(getActiveProfile(),'国語')"),'#224455');assert.equal(run('getActiveProfile().subjectColors.kokugo'),'#ddccaa');assert.equal(run("lessonBackground(getActiveProfile(),'国語','subject','light')"),'#ddccaa');assert.notEqual(original,'#224455');run('saveStateToStorage();state=loadState()');assert.equal(run("lessonBackground(getActiveProfile(),'国語')"),'#224455');
+});
+
+test('並べ替え済み・色履歴付きの項目でも使用状況の確認はデータを変更しない',()=>{
+ reset();run("getActiveProfile().paletteOrder={routine:['朝読書','朝学習']};getActiveProfile().catalogColorHistory={routine:{'朝読書':['#123456']}}");const before=run('JSON.stringify(state)');run("catalogUsage(getActiveProfile(),'routine','朝読書');catalogUsage(getActiveProfile(),'subject','国語')");assert.equal(run('JSON.stringify(state)'),before);
+});
+
+test('日によって校時の時刻が異なる場合は印刷にもその時刻を示す',()=>{
+ reset();run("getActiveProfile().schedulePatterns={late:cloneData(SCHEDULE_PATTERNS.normal6)};getActiveProfile().schedulePatterns.late.slots.find(s=>s.id==='p1').time='09:00-09:45';updateDayPattern('2026-12-22','late')");assert.equal(run("timeDifference('08:40-09:25','8:40-9:25')"),'');const print=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21'))");assert.match(print,/09:00-09:45/);
+});
+
+console.log('時間割の回帰検証が完了しました（133グループ）。');
