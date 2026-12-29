@@ -18,6 +18,7 @@
 | フォント | Noto Sans JP、Zen Maru Gothic、Noto Serif JP。時間割は小11px・標準13px・大15px |
 | ブロック | 既定は余白と丸み。サイズ・文字色・背景色・リストとの連動を先生別保存 |
 | 共通操作 | `config-primary`、`config-secondary`、`config-input`、`workspace-help-icon`とテーマ変数を優先する |
+| 時間割上部の操作 | `#editor-toolbar`に共通寸法を集約。高さ36px（600px以下40px）、文字12px・行高18px、左右12px、select右28px。アイコンは高さと同じ幅、余白0。ボタン・選択欄・表示設定を同じ丸みでそろえる |
 | レスポンシブ | PCは既存の作業領域を維持。校時編集は小画面でカード内のみ横スクロール、入力と列見出しを保持。ヘッダーの先生選択・操作は600px以下で折り返す |
 | ヘルプ | 2秒待機。？をクリック、キーボードでフォーカスしても確認可能 |
 | キー | 先生別変更と標準への復帰を提供。入力・IME中の誤発動を抑止。具体値は`defaultInteractionSettings`等の既存定義を参照 |

@@ -492,6 +492,18 @@
     }
     @media(max-width:600px){.school-pattern-meta{grid-template-columns:1fr;}.school-pattern-meta label:first-child{grid-column:auto;}.school-dismissal{padding-left:8px;}}
     @media(max-width:600px){body>header .profile-actions{width:100%;flex-wrap:wrap;}body>header .profile-actions #profile-select{flex-basis:100%;width:100%;min-width:0;}body>header .profile-actions button{white-space:nowrap;flex-shrink:0;}.school-settings-card header>div{width:100%;}.school-settings-card #school-pattern-choice{width:100%;}.school-settings-card .school-pattern-tools button{white-space:normal;}.school-slot-row>input,.school-slot-row>select{min-height:40px;}.school-row-actions button{width:30px;height:36px;}.school-slot-row{grid-template-columns:66px minmax(110px,1fr) 112px 12px 112px 130px minmax(130px,1fr);}}
+    #editor-toolbar{--toolbar-control-size:36px;}
+    #editor-toolbar .toolbar-group{gap:6px;min-width:0;max-width:100%;}
+    #editor-toolbar .toolbar-group>:where(button,select):not(:where(.hidden,[hidden])),#editor-toolbar .editor-options>summary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:var(--toolbar-control-size);min-height:var(--toolbar-control-size);padding:0 12px;border-width:1px;border-style:solid;border-radius:999px;font-family:inherit;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap;}
+    #editor-toolbar .toolbar-group>select:not([hidden]){display:block;padding-right:28px;}
+    #editor-toolbar .toolbar-group>.toolbar-icon{width:var(--toolbar-control-size);padding:0;}
+    #editor-toolbar #week-label{flex-shrink:0;white-space:nowrap;}
+    #editor-toolbar .editor-options>summary{list-style:none;gap:6px;}
+    #editor-toolbar .editor-options>summary::-webkit-details-marker{display:none;}
+    #editor-toolbar .editor-options>summary::before{content:'▸';font-size:11px;}
+    #editor-toolbar .editor-options[open]>summary::before{content:'▾';}
+    #editor-toolbar .editor-options>div{top:calc(100% + 8px);}
+    @media(max-width:600px){#editor-toolbar{--toolbar-control-size:40px;position:relative;}#editor-toolbar .editor-options{position:static;}#editor-toolbar .editor-options>div{left:0;right:0;width:auto;}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
@@ -533,23 +545,23 @@
     <!-- 1. 週案・時間割 -->
     <section id="view-editor" class="space-y-3">
       <!-- ツールバー -->
-      <div class="bg-white rounded-2xl border border-[#EFECE6] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button onclick="shiftWeek(-1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">◀</button>
+      <div id="editor-toolbar" class="bg-white rounded-2xl border border-[#EFECE6] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="toolbar-group flex flex-wrap items-center gap-1.5">
+          <button onclick="shiftWeek(-1)" aria-label="前の週" class="toolbar-icon px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">◀</button>
           <span id="week-label" title="未選択時：A / ← で前週、D / → で翌週。Escで選択解除" class="text-xs font-bold px-2 text-[#1E3932]"></span>
-          <button onclick="shiftWeek(1)" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">▶</button>
+          <button onclick="shiftWeek(1)" aria-label="次の週" class="toolbar-icon px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">▶</button>
           <button onclick="copyCurrentWeek()" class="config-secondary">この週をコピー</button><button id="paste-week-button" onclick="pasteCopiedWeek()" class="config-secondary disabled:opacity-40 disabled:cursor-default" disabled>ペースト</button>
           <button onclick="openHolidayModal()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] text-xs hover:bg-[#F5F5F7]">休日設定</button>
         </div>
 
         <!-- 書式リボン -->
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <select id="fmt-font" onchange="updateFormat('fontFamily', this.value)" class="border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
+        <div class="toolbar-group flex flex-wrap items-center gap-1.5 text-xs">
+          <select id="fmt-font" aria-label="時間割の字体" onchange="updateFormat('fontFamily', this.value)" class="border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
             <option value="gothic">ゴシック体</option>
             <option value="maru">丸ゴシック</option>
             <option value="mincho">明朝体</option>
           </select>
-          <select id="fmt-size" onchange="updateFormat('fontSize', Number(this.value))" class="border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
+          <select id="fmt-size" aria-label="時間割の文字サイズ" onchange="updateFormat('fontSize', Number(this.value))" class="border border-[#E5E5EA] rounded-full px-2.5 py-1 bg-white">
             <option value="11">小 (11px)</option>
             <option value="13">標準 (13px)</option>
             <option value="15">大 (15px)</option>
@@ -563,8 +575,8 @@
             <option value="right">右揃え</option>
           </select>
           <button onclick="goCurrentWeek()" class="hidden config-secondary" title="現在の週へ（S）">今週</button><button id="hours-sidebar-toggle" class="config-secondary" onclick="toggleHoursSidebar()">時数</button><details class="editor-options" id="display-settings"><summary>表示設定</summary><div><label>画面の配色<select id="display-theme-choice" onchange="setTheme(this.value)"><option value="light">ライト</option><option value="dark">ダーク</option><option value="contrast">ハイコントラスト</option></select></label><label>教科ブロックの形 <select id="lesson-shape-select" onchange="setLessonShape(this.value)"><option value="fill">枠いっぱい</option><option value="rounded">余白と丸み</option></select></label><label>持ち物の表示 <select id="item-display-select" onchange="setItemDisplay(this.value)"><option value="lesson">授業内</option><option value="daily">曜日ごと</option><option value="both">両方</option></select></label></div></details><button class="config-secondary" onclick="openInteractionSettings()">操作・キー設定</button>
-          <button id="btn-undo" onclick="undoAction()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↶</button>
-          <button id="btn-redo" onclick="redoAction()" class="px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↷</button>
+          <button id="btn-undo" onclick="undoAction()" aria-label="元に戻す" class="toolbar-icon px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↶</button>
+          <button id="btn-redo" onclick="redoAction()" aria-label="やり直す" class="toolbar-icon px-2.5 py-1 rounded-full border border-[#E5E5EA] disabled:opacity-40">↷</button>
 
         </div>
       </div>
