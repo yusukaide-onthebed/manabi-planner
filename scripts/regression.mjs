@@ -768,7 +768,7 @@ test('学期の期間は重複・逆順・別年度を拒否し、保存と再�
  reset();for(const [term,range] of Object.entries(JSON.parse(run('JSON.stringify(termRanges(getActiveProfile()))')))){element(term+'-start').value=range.start;element(term+'-end').value=range.end;}element('term2-start').value='2026-08-20';assert.equal(run('saveTermSettings()'),false);assert.equal(run('historyStack.length'),0);element('term2-start').value='2026-09-01';element('term3-start').value='2026-12-21';element('term2-end').value='2026-12-20';assert.equal(run('saveTermSettings()'),true);run('state=loadState()');assert.equal(run("termForDate(getActiveProfile(),'2026-12-21')"),'term3');
 });
 
-const patternFields=()=>{const pattern=JSON.parse(run('JSON.stringify(schoolPatternDraft)'));element('school-pattern-name').value=pattern.name;element('school-pattern-dismissal').value=pattern.dismissal;element('school-lunch-after').value=4;for(const s of pattern.slots){element('schedule-label-'+s.id).value=s.label;const [start,end]=s.time.split('-');element('schedule-start-'+s.id).value=start;element('schedule-end-'+s.id).value=end;element('schedule-ratio-'+s.id).value=s.ratioKey;if(!s.isClass){element('schedule-enabled-'+s.id).checked=s.enabled!==false;element('schedule-text-'+s.id).value=s.defaultText||'';}}};
+const patternFields=()=>{const pattern=JSON.parse(run('JSON.stringify(schoolPatternDraft)'));element('school-pattern-name').value=pattern.name;element('school-pattern-dismissal').value=pattern.dismissal;element('school-lunch-after').value=pattern.lunchAfter??4;for(const s of pattern.slots){element('schedule-label-'+s.id).value=s.label;const [start,end]=s.time.split('-');element('schedule-start-'+s.id).value=start;element('schedule-end-'+s.id).value=end;element('schedule-ratio-'+s.id).value=s.ratioKey;if(!s.isClass){element('schedule-enabled-'+s.id).checked=s.enabled!==false;element('schedule-text-'+s.id).value=s.defaultText||'';}}};
 test('4校時パターンは日課の省略と下校時刻を保存し、元の授業を消さない',()=>{
  reset();run("loadSchoolPattern('normal6');schoolPatternId='';schoolPatternDraft.name='午前4校時';schoolPatternDraft.slots=schoolPatternDraft.slots.filter(s=>!['p5','p6'].includes(s.id))");patternFields();element('school-pattern-dismissal').value='12:25';element('schedule-enabled-lunch').checked=false;assert.equal(run('saveSchoolPattern()'),true);const id=run('schoolPatternId');run(`updateDayPattern('2026-12-21','${id}')`);assert.equal(run("slotKind(getActiveProfile(),'2026-12-21','p5')"),null);assert.equal(run("schedulePattern(getActiveProfile(),schoolPatternId).dismissal"),'12:25');assert.equal(run("schedulePattern(getActiveProfile(),schoolPatternId).slots.some(s=>s.id==='lunch')"),false);assert.equal(run('SCHEDULE_PATTERNS.normal6.slots.length'),8);run('state=loadState()');assert.equal(run(`getActiveProfile().schedulePatterns['${id}'].name`),'午前4校時');
 });
@@ -777,8 +777,8 @@ test('7校時の授業を配置・時数集計・印刷に含め、短縮授業�
  reset();run("getActiveProfile().schedulePatterns={seven:{...cloneData(SCHEDULE_PATTERNS.normal6),name:'7校時',dismissal:'16:30'}};getActiveProfile().schedulePatterns.seven.slots.push({id:'p7',label:'7校時',time:'15:30-16:15',isClass:true,ratioKey:'short'});updateDayPattern('2026-12-22','seven');dragPayload={source:'palette',kind:'subject',name:'算数'}");drop('2026-12-22','p7');assert.equal(run("slotKind(getActiveProfile(),'2026-12-22','p7')"),'subject');assert.equal(run("computeSubjectStats(getActiveProfile(),3,'term2').actual.sansu"),1.9);const print=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21'))");assert.match(print,/7校時/);assert.match(print,/16:30/);assert.equal(run("schedulePatterns(state.profiles[1]).seven"),undefined);
 });
 
-test('校時編集の旧時刻表記を補正し、不正な入力では保存を行わない',()=>{
- reset();run("loadSchoolPattern('normal6')");assert.equal(run('schoolPatternDraft.slots[0].time'),'08:15-08:30');patternFields();element('schedule-end-p1').value='07:00';assert.equal(run('saveSchoolPattern()'),false);assert.equal(run('historyStack.length'),0);assert.equal(run('getActiveProfile().schedulePatterns'),undefined);
+test('校時編集の旧時刻表記と逆転を補正し、空の時刻では保存しない',()=>{
+ reset();run("loadSchoolPattern('normal6')");assert.equal(run('schoolPatternDraft.slots[0].time'),'08:15-08:30');patternFields();element('schedule-end-p1').value='';assert.equal(run('saveSchoolPattern()'),false);assert.equal(run('historyStack.length'),0);element('schedule-end-p1').value='07:00';assert.equal(run('saveSchoolPattern()'),true);assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p1').time"),'08:40-09:25');
 });
 
 test('教科・日課・持ち物の手動順を保存し、Undoと先生の分離を維持する',()=>{
@@ -809,4 +809,36 @@ test('日によって校時の時刻が異なる場合は印刷にもその時�
  reset();run("getActiveProfile().schedulePatterns={late:cloneData(SCHEDULE_PATTERNS.normal6)};getActiveProfile().schedulePatterns.late.slots.find(s=>s.id==='p1').time='09:00-09:45';updateDayPattern('2026-12-22','late')");assert.equal(run("timeDifference('08:40-09:25','8:40-9:25')"),'');const print=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),'2026-12-21'),getVisibleDates(getActiveProfile(),'2026-12-21'))");assert.match(print,/09:00-09:45/);
 });
 
-console.log('時間割の回帰検証が完了しました（133グループ）。');
+test('新規パターンは上書き済み通常6校時ではなく不変の標準テンプレートから始める',()=>{
+ reset();run("getActiveProfile().schedulePatterns={normal6:{name:'上書き済み',dismissal:'12:00',slots:[{id:'p1',label:'1校時',time:'09:00-09:45',isClass:true,ratioKey:'normal'}]}};newSchoolPattern(false)");assert.equal(run('schoolPatternId'),'');assert.equal(run('schoolPatternDraft.slots.filter(s=>s.isClass).length'),6);assert.equal(run('schoolPatternDraft.dismissal'),'15:40');assert.equal(run('getActiveProfile().schedulePatterns.normal6.name'),'上書き済み');
+});
+
+test('標準パターンを明示選択して保存しても別IDへ保存し元の定義を変更しない',()=>{
+ reset();const original=run('JSON.stringify(SCHEDULE_PATTERNS)');run("loadSchoolPattern('normal6')");patternFields();element('school-pattern-name').value='通常6校時';assert.equal(run('saveSchoolPattern()'),true);assert.ok(run("schoolPatternId.startsWith('custom-')"));assert.equal(run('getActiveProfile().schedulePatterns.normal6'),undefined);assert.equal(run('JSON.stringify(SCHEDULE_PATTERNS)'),original);assert.equal(run('schoolPatternDraft.name'),'通常6校時 (2)');
+});
+
+test('途中の校時を追加・削除すると校時番号と時刻と下校時刻を連動させる',()=>{
+ reset();run('newSchoolPattern(false)');patternFields();run("editSchoolPeriod('p2',1)");assert.equal(run('schoolPatternDraft.slots.filter(s=>s.isClass).length'),7);assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p3').time"),'10:20-11:05');assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p4').label"),'4校時');assert.equal(run('schoolPatternDraft.lunchAfter'),5);assert.equal(run('schoolPatternDraft.dismissal'),'16:30');patternFields();run("editSchoolPeriod('p3',-1)");assert.equal(run('schoolPatternDraft.slots.filter(s=>s.isClass).length'),6);assert.equal(run('schoolPatternDraft.dismissal'),'15:40');assert.equal(run('schoolPatternDraft.lunchAfter'),4);assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p3').time"),'10:35-11:20');
+});
+
+test('時刻を変更すると後続の授業時間と休憩を維持し、下校の逆転も自動補正する',()=>{
+ reset();run('newSchoolPattern(false)');patternFields();run("changeSchoolPatternTime('p2','start','10:00')");assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p2').time"),'10:00-10:45');assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p3').time"),'11:05-11:50');assert.equal(run('schoolPatternDraft.dismissal'),'16:10');patternFields();run("changeSchoolDismissal('08:00')");assert.equal(run('schoolPatternDraft.dismissal'),'16:10');assert.equal(element('school-pattern-dismissal').value,'16:10');
+});
+
+test('朝や給食を省略しても後続時刻が破綻せず、元へ戻す操作にも追従する',()=>{
+ reset();run('newSchoolPattern(false)');patternFields();element('schedule-enabled-lunch').checked=false;run('changeSchoolRoutine()');assert.equal(run("schoolPatternDraft.slots.find(s=>s.id==='p5').time"),'12:15-13:00');assert.equal(run('schoolPatternDraft.dismissal'),'14:10');patternFields();element('schedule-enabled-lunch').checked=true;run('changeSchoolRoutine()');assert.equal(run('schoolPatternDraft.dismissal'),'15:40');
+});
+
+test('カラー履歴は保存数を維持したまま5件だけ表示する',()=>{
+ reset();run("getActiveProfile().subjectColorHistory={kokugo:['#111111','#222222','#333333','#444444','#555555','#666666','#777777']};renderCatalogSettings()");const content=element('settings-subject-colors').innerHTML;assert.equal((content.match(/class="color-history-swatch"/g)||[]).length,5);assert.equal(run('getActiveProfile().subjectColorHistory.kokugo.length'),7);
+});
+
+test('上書き済みの標準パターンは授業を保持して標準へ戻し、Undoで設定も復元できる',()=>{
+ reset();run("getActiveProfile().schedulePatterns={normal6:{...cloneData(SCHEDULE_PATTERNS.wed5),name:'誤って上書き'}};loadSchoolPattern('normal6')");const lessons=run('JSON.stringify(getActiveProfile().weeks)');run('restoreBuiltinSchoolPattern()');assert.equal(run('getActiveProfile().schedulePatterns.normal6'),undefined);assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),lessons);run('undoAction()');assert.equal(run('getActiveProfile().schedulePatterns.normal6.name'),'誤って上書き');
+});
+
+test('深夜まで延びた場合も時間を循環させず授業時間を維持した連続時刻にする',()=>{
+ reset();run('newSchoolPattern(false)');patternFields();run("changeSchoolPatternTime('mod','start','20:00')");const slots=JSON.parse(run('JSON.stringify(orderedPatternSlots(schoolPatternDraft))'));let previous=0;for(const slot of slots){const [a,b]=slot.time.split('-').map(t=>Number(t.slice(0,2))*60+Number(t.slice(3)));assert.ok(a>=previous);assert.ok(b>a&&b<=1439);if(slot.isClass)assert.equal(b-a,45);previous=b;}assert.ok(run("clockMinutes(schoolPatternDraft.dismissal)")>=previous);
+});
+
+console.log('時間割の回帰検証が完了しました（141グループ）。');
