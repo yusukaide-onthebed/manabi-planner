@@ -1,8 +1,11 @@
-# まなびプランナーの設計基準と適用状況
+# くみコマ（kumikoma）の設計基準と適用状況
 
 2026-12-29。共通指針Version 1.0を導入。原文は [共通開発指示](design/AGENTS.md)、[開発理念](design/DESIGN_PRINCIPLES.md)、[デザインシステム](design/DESIGN_SYSTEM.md) に保存し、内容を変更せず参照する。本書は本アプリの具体値と現状を整理する。
 
 ## 維持する仕様
+
+- 正式名称は「くみコマ」、ローマ字は「kumikoma」。正式アイコンは`assets/kumikoma-icon.png`（提供画像1254×1254を無加工で保存）。ヘッダーは40px角で表示し、favicon・apple-touch-icon・manifestでも同じ画像を使う。共有時のメタデータも同じ名称と画像を指定する。
+- 旧名称から変わっても公開URL・GitHubリポジトリ名・`manabi_planner_v3_codex`の保存キーは維持し、データの移動を発生させない。アプリのCSS／JSは引き続き単一HTML、静的な正式アイコンとmanifestだけを同梱する。
 
 - 教員が編集し、児童・家庭へ配布する週案を作る。操作ボタン・設定名は教員向けの漢字を維持し、児童向けの内容は表記・読みを変更できる。
 - 単一HTML、先生別設定、localStorageの既存キーを維持する。外部依存は既存のTailwind CDNとGoogle Fonts。クラウド保存・認証・学校管理者の権限は現時点で提供していない。

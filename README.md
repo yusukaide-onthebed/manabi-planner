@@ -1,10 +1,10 @@
-# まなびプランナー
+# くみコマ（kumikoma）
 
 小学校向けの週案・時間割・授業時数管理ツールです。
 
 時間割の操作・先生別キーバインド・曜日パターン・持ち物表示・画像入り印刷デザインは [時間割の使い方](docs/TIMETABLE.md) を参照してください。
 
-**[まなびプランナーを開く](https://yusukaide-onthebed.github.io/manabi-planner/)**
+**[くみコマを開く](https://yusukaide-onthebed.github.io/manabi-planner/)**
 
 ブラウザで上のURLを開くだけで使えます。通常の利用にはコマンドライン・Node.js・GitHubへのログインは不要です。
 
@@ -61,7 +61,7 @@ npm.cmd run build
 
 `check` はHTMLの基本構造・生成時補助コードの混入・従来形式のインラインJS構文を確認します。既存のTailwind CDNだけを外部スクリプトとして許可し、配信内容は検査しません。画面操作や印刷品質の検査ではありません。
 
-`build` は検査後に `dist/index.html` と `dist/.nojekyll` を作ります。ローカルのbuildは公開しません。GitHubではpush・PRを `check.yml` で検査し、mainへのpushを `pages.yml` で公開します。手動再実行も可能です。
+`build` は検査後に `dist/index.html`、`dist/site.webmanifest`、`dist/assets/kumikoma-icon.png` と `dist/.nojekyll` を作ります。配布対象はこの一覧だけで、ローカルのbuildは公開しません。GitHubではpush・PRを `check.yml` で検査し、mainへのpushを `pages.yml` で公開します。手動再実行も可能です。
 
 PagesのSourceはGitHub Actionsに設定済みです。[GitHub Pages公式手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)に基づき、公開対象はdistだけにしています。
 
@@ -70,6 +70,8 @@ PagesのSourceはGitHub Actionsに設定済みです。[GitHub Pages公式手順
 | 場所 | 用途 |
 | --- | --- |
 | `index.html` | CSS・JavaScriptを含むアプリ本体 |
+| `assets/kumikoma-icon.png` | 利用者から指定された正式アイコン。ヘッダー・ブラウザ・ホーム画面で共用 |
+| `site.webmanifest` | くみコマのホーム画面向け名称とアイコンの指定 |
 | `scripts/` | 開発サーバー・検査・ビルド |
 | `references/` | 元資料。公開サイトへの配布対象外 |
 | `docs/` | 開発状況とGitHubでの利用手順 |

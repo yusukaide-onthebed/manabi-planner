@@ -3,7 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>まなびプランナー — 小学校 週案・授業時数ワークスペース</title>
+  <title>くみコマ（kumikoma）— 小学校 週案・授業時数ワークスペース</title>
+  <meta name="application-name" content="くみコマ" />
+  <meta name="apple-mobile-web-app-title" content="くみコマ" />
+  <meta name="description" content="くみコマ（kumikoma）は、小学校の週案・時間割・授業時数をまとめて管理できる教員向けツールです。" />
+  <meta name="theme-color" content="#1E3932" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content="くみコマ" />
+  <meta property="og:title" content="くみコマ（kumikoma）" />
+  <meta property="og:description" content="小学校の週案・時間割・授業時数をまとめて管理。" />
+  <meta property="og:image" content="https://yusukaide-onthebed.github.io/manabi-planner/assets/kumikoma-icon.png" />
+  <meta property="og:image:alt" content="くみコマのアイコン" />
+  <link rel="icon" type="image/png" href="assets/kumikoma-icon.png" />
+  <link rel="apple-touch-icon" href="assets/kumikoma-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -514,10 +528,10 @@
   <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 border-b border-[#EFECE6]">
     <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-2xl bg-[#1E3932] text-white flex items-center justify-center font-bold text-sm">ま</div>
+        <img src="assets/kumikoma-icon.png" alt="" width="40" height="40" class="h-10 w-10 rounded-xl shrink-0 object-contain" />
         <div>
-          <div class="text-sm font-bold tracking-tight text-[#1E3932]">まなびプランナー</div>
-          <div class="text-[10px] tracking-wider text-[#6E6E73]">TEACHER'S THIRD PLACE WORKSPACE</div>
+          <div class="text-sm font-bold tracking-tight text-[#1E3932]">くみコマ</div>
+          <div class="text-[10px] tracking-wider text-[#6E6E73]">kumikoma</div>
         </div>
       </div>
 
@@ -2866,7 +2880,7 @@
 
     async function copyDesignImage() {
       const image=getPrintDesign(getDesignProfile()).images.find(row=>row.id===selectedDesignImage);if(!image)return;
-      designImageClipboard=cloneData(image);designClipboardToken='manabi-image:'+crypto.randomUUID();
+      designImageClipboard=cloneData(image);designClipboardToken='kumikoma-image:'+crypto.randomUUID();
       try{
         const item=cloneData(image),bitmap=new Image();bitmap.src=item.src;await bitmap.decode();
         const crop=item.crop||{left:0,right:0,top:0,bottom:0},sw=bitmap.naturalWidth*(100-crop.left-crop.right)/100,sh=bitmap.naturalHeight*(100-crop.top-crop.bottom)/100,ratio=item.width/item.height;
