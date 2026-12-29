@@ -472,6 +472,17 @@
     .interaction-footer{display:flex;align-items:center;gap:14px;padding:16px 24px;border-top:1px solid var(--walnut-border);}.interaction-footer #binding-error{flex:1;font-size:11px;color:#bd4141;}.interaction-footer>.config-primary{min-width:90px;}.interaction-footer>button{flex-shrink:0;}
     .settings-color-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;}.settings-color-heading h3{font-size:13px;font-weight:700;}.settings-color-heading>div{display:flex;gap:6px;align-items:center;}.settings-color-heading button:disabled{opacity:.35;cursor:default;}.subject-color-card{border:1px solid var(--walnut-border);border-radius:14px;padding:10px 12px;min-width:0;}.subject-color-current{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;}.subject-color-current input{width:40px;height:28px;padding:2px;border:1px solid var(--walnut-border);border-radius:7px;background:var(--bg-surface);cursor:pointer;}.subject-color-recent{display:flex;align-items:center;gap:5px;min-height:24px;margin-top:6px;flex-wrap:wrap;}.color-history-swatch{width:16px;height:16px;border-radius:50%;border:1px solid #8884;box-shadow:inset 0 0 0 2px var(--bg-surface);flex-shrink:0;}.color-history-swatch:hover{outline:2px solid #79a591;outline-offset:1px;}.color-default-reset{font-size:10px;color:var(--ink-secondary);margin-left:auto;}
     @media(max-width:700px){.interaction-window{height:92dvh;border-radius:18px;}.interaction-header{padding:16px;}.interaction-layout{flex-direction:column;}.interaction-nav{width:100%;display:flex;padding:8px;gap:4px;border-right:0;border-bottom:1px solid var(--walnut-border);}.interaction-nav button{justify-content:center;width:auto;flex:1;padding:7px 4px;margin:0;font-size:11px;gap:4px;}.interaction-nav button>span{display:none;}.interaction-body{padding:14px;}.interaction-section-heading>span{display:none;}#interaction-modal .binding-table th,#interaction-modal .binding-table td{padding:6px 3px;}#interaction-modal .binding-table tbody th{padding-left:8px;font-size:11px;}#interaction-modal .binding-field input{font-size:10px;}.interaction-footer{padding:12px;gap:8px;}.interaction-footer>.config-primary{min-width:64px;}.interaction-footer #binding-error{font-size:10px;}}
+    .school-settings-card{border:1px solid var(--walnut-border);border-radius:18px;padding:20px;background:var(--bg-surface);}.school-settings-card>header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;}.school-settings-card h3{font-size:14px;font-weight:700;}.school-settings-card header>div{display:flex;gap:8px;flex-wrap:wrap;}.school-settings-card label{font-size:12px;}.school-settings-card :is(input,select){min-width:0;border:1px solid var(--walnut-border);background:var(--bg-canvas);color:var(--ink-primary);padding:7px 9px;border-radius:9px;}.school-settings-card input[type=checkbox]{padding:0;accent-color:#47765f;}.school-settings-card [role=status]{font-size:12px;color:#c14444;margin:12px 0;}.term-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}.term-settings-grid fieldset{border:1px solid var(--walnut-border);border-radius:12px;padding:12px;}.term-settings-grid legend{font-weight:600;font-size:12px;padding:0 5px;}.term-settings-grid label{display:flex;align-items:center;gap:12px;margin:5px 0;}.term-settings-grid input{flex:1;width:0;}.school-pattern-meta{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;}.school-pattern-meta label{display:flex;flex-direction:column;gap:6px;}.school-period-count{display:flex;align-items:center;gap:15px;margin:16px 0;font-size:13px;}.school-slot-list{display:flex;flex-direction:column;gap:7px;overflow:auto;}.school-slot-row{display:grid;grid-template-columns:minmax(130px,1fr) 100px 14px 100px 140px minmax(100px,1fr);gap:7px;align-items:center;min-width:660px;font-size:12px;}.school-slot-row>label{display:flex;gap:5px;align-items:center;}.school-slot-row>label input:not([type=checkbox]){width:100%;}.school-slot-row>input{width:100%;}.catalog-label-input{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:12px;}.catalog-label-input input{padding:7px 10px;border:1px solid var(--walnut-border);border-radius:9px;background:var(--bg-canvas);color:var(--ink-primary);max-width:200px;}.subject-color-current .catalog-name-input{flex:1;min-width:0;width:0;height:30px;padding:3px 4px;border:1px solid transparent;background:transparent;font-size:12px;color:var(--ink-primary);}.subject-color-current .catalog-name-input:hover,.subject-color-current .catalog-name-input:focus{border-color:var(--walnut-border);background:var(--bg-canvas);}.palette-sort-control select{font-size:10px;color:var(--ink-secondary);background:transparent;border:0;margin:3px 0 6px;}.palette-drop-target{box-shadow:inset 0 3px 0 #639b80!important;filter:brightness(1.05);}
+    @media(max-width:760px){.term-settings-grid{grid-template-columns:1fr;}.school-pattern-meta{grid-template-columns:1fr 1fr;}.school-pattern-meta label:first-child{grid-column:1/-1;}.school-settings-card{padding:14px;}}
+    @media screen{
+      html[data-theme=dark]{--bg-canvas:#162128;--bg-surface:#22313a;--ink-primary:#edf4f1;--ink-secondary:#b5c7c0;--walnut-border:#3d515c;--accent-blue:#96c6ff;}
+      html[data-theme=dark] main{background:transparent!important;}html[data-theme=dark] :is(#timetable-table th,#timetable-table td.bg-\[\#FAFAFA\]){background:#293a43;color:#edf4f1;}html[data-theme=dark] :is(.calendar-holiday-name,.text-red-600){color:#ffa5a0;}html[data-theme=dark] :is(main,.fixed[role=dialog]) :is(input,select,textarea){background-color:#1c2b34;border-color:#425d69;color:#edf4f1;}html[data-theme=dark] :is(.main-tab-btn,.ptab-btn){color:#bccdc7;}html[data-theme=dark] button.config-secondary{background:#293e46;border-color:#4d6873;color:#e7f1ec;}html[data-theme=dark] #timetable-table .holiday-gray{background:#2b3d48;}html[data-theme=dark] #timetable-table .vertical-holiday-label{background:#21343e;border-color:#536d78;color:#e5efeb;}html[data-theme=dark] #timetable-table .lesson-items{color:#b9dbff!important;}
+      html[data-theme=contrast]{--bg-canvas:#f5f6f6;--bg-surface:#ffffff;--ink-primary:#10171c;--ink-secondary:#26333d;--walnut-border:#53616b;--forest-dark:#102b3a;--accent-blue:#003fad;color-scheme:light;}
+      html[data-theme=contrast] :is(.config-primary,button[class*="bg-[#1E3932]"],button[class*="bg-[#0071E3]"],button[aria-selected=true]){background:#102b3a!important;color:#fff!important;border-color:#102b3a!important;}html[data-theme=contrast] :is(.palette-block,.lesson-card[data-populated=true]){border:1px solid #53616b!important;outline:none;}html[data-theme=contrast] :is(input,select,textarea){background:#fff;color:#10171c;border-color:#53616b;}html[data-theme=contrast] :is(button,input,select,textarea):focus-visible{outline:3px solid #005bc2;outline-offset:2px;}html[data-theme=contrast] #timetable-table :is(th,td){border-color:#53616b;}html[data-theme=contrast] #timetable-table .holiday-gray{background:#e1e6ea;}html[data-theme=contrast] .interaction-nav button.active{outline:2px solid #102b3a;outline-offset:-2px;}html[data-theme=contrast] #timetable-table .list-add{color:#164b47;}
+    }
+    .palette-name-edit{opacity:0;flex-shrink:0;font-size:13px;width:20px;height:24px;line-height:24px;border-radius:6px;margin-left:3px;color:inherit;}.palette-block:hover .palette-name-edit,.palette-block:focus-within .palette-name-edit{opacity:.7;}.palette-name-edit:hover{background:#7b9f8d33;opacity:1!important;}.palette-name{min-width:0;}.palette-name-input{width:100%;min-width:0;background:var(--bg-surface)!important;color:var(--ink-primary)!important;border:1px solid #7f9f91;border-radius:6px;padding:3px;font-size:13px;}#palette-list [data-palette-kind=subject]>div{min-width:0;}#palette-list [data-palette-kind]:not([data-palette-kind=subject]){display:flex;align-items:center;justify-content:space-between;gap:5px;}
+
+    .pattern-time{font-size:9px;line-height:1.3;text-align:center;opacity:.8;margin-bottom:3px;}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -565,7 +576,7 @@
             </div>
             <div id="prio-grade-buttons" class="flex gap-1"></div>
           </div>
-          <div id="palette-list" class="space-y-1.5 max-h-[620px] overflow-y-auto pr-0.5"></div><div class="palette-edit-actions"><button onclick="openBlockCreator()">＋ 追加</button><button onclick="openBlockManager()">編集</button></div>
+          <div class="palette-sort-control"><select id="palette-sort" aria-label="教科の並び順" onchange="setPaletteSort(this.value)"><option value="remaining">残り時数順</option><option value="manual">手動の並び順</option></select></div><div id="palette-list" class="space-y-1.5 max-h-[620px] overflow-y-auto pr-0.5"></div><div class="palette-edit-actions"><button onclick="openBlockCreator()">＋ 追加</button><button onclick="openBlockManager()">編集</button></div>
         </aside>
 
         <!-- 右シート -->
@@ -656,9 +667,11 @@
       </div>
       <div class="flex flex-wrap items-center gap-3 text-sm"><label>教科・配布用の標準表記 <select id="settings-text-mode" class="config-input" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-secondary" onclick="openWordSettings()">部分ごとの表記・読み</button><button class="config-secondary" onclick="openBlockCreator()">ブロックを追加</button><button class="config-secondary" onclick="openBlockManager()">ブロックを編集</button></div>
       <div class="space-y-2">
-        <div class="settings-color-heading"><h3>教科カラー</h3><div><button id="settings-color-undo" class="config-secondary" onclick="undoAction()" aria-label="カラー変更を元に戻す">↶</button><button id="settings-color-redo" class="config-secondary" onclick="redoAction()" aria-label="カラー変更をやり直す">↷</button><button type="button" class="workspace-help-icon" aria-label="カラー履歴の説明" data-hover-tip="色の下の丸から最近使った色に戻せます。Ctrl/⌘＋Zで元に戻し、Ctrl/⌘＋Yでやり直せます。">？</button></div></div>
+        <div class="settings-color-heading"><h3>ブロックの名前・カラー</h3><select id="settings-catalog-kind" class="config-input" aria-label="編集する一覧" onchange="settingsCatalogKind=this.value;renderCatalogSettings()"><option value="subject">教科</option><option value="routine">日課</option><option value="item">持ち物</option></select><div><button id="settings-color-undo" class="config-secondary" onclick="undoAction()" aria-label="カラー変更を元に戻す">↶</button><button id="settings-color-redo" class="config-secondary" onclick="redoAction()" aria-label="カラー変更をやり直す">↷</button><button type="button" class="workspace-help-icon" aria-label="カラー履歴の説明" data-hover-tip="色の下の丸から最近使った色に戻せます。Ctrl/⌘＋Zで元に戻し、Ctrl/⌘＋Yでやり直せます。">？</button></div></div>
         <div id="settings-subject-colors" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
       </div>
+      <section class="school-settings-card"><header><h3>学期の期間</h3><button class="config-secondary" onclick="saveTermSettings()">学期を保存</button></header><div id="term-settings" class="term-settings-grid"></div><p id="term-settings-error" role="status"></p></section>
+      <section class="school-settings-card"><header><h3>校時パターン</h3><div><select id="school-pattern-choice" class="config-input" aria-label="編集する校時パターン" onchange="loadSchoolPattern(this.value)"></select><button class="config-secondary" onclick="newSchoolPattern()">＋ パターンを追加</button></div></header><div id="school-pattern-editor"></div><p id="school-pattern-error" role="status"></p><button class="config-primary" onclick="saveSchoolPattern()">パターンを保存</button></section>
     </section>
   </main>
 
@@ -928,6 +941,7 @@
     let selectedPrintText=null,printReadingDraft=null,pendingCatalogDelete=null;
     let interactionDraft = null;
     let interactionPage = 'main';
+    let schoolPatternDraft=null,schoolPatternId='normal6',schoolPatternOwner=null,settingsCatalogKind='subject';
     let modalPointerStart = null;
     let templateDraft = null;
     let templateZoomMode = 'fit';
@@ -1125,7 +1139,7 @@
     function undoAction() {
       if (!historyStack.length) return;
       redoStack.push(JSON.stringify(state));
-      state = restoreStateWithColorHistory(historyStack.pop());
+      state = restoreStateWithColorHistory(historyStack.pop());schoolPatternDraft=null;
       saveStateToStorage();
       renderAll();
       showToast('元に戻しました');
@@ -1133,7 +1147,7 @@
     function redoAction() {
       if (!redoStack.length) return;
       historyStack.push(JSON.stringify(state));
-      state = restoreStateWithColorHistory(redoStack.pop());
+      state = restoreStateWithColorHistory(redoStack.pop());schoolPatternDraft=null;
       saveStateToStorage();
       renderAll();
       showToast('やり直しました');
@@ -1232,14 +1246,13 @@
       Object.entries(profile.weeks || {}).forEach(([, week]) => {
         Object.entries(week.cells || {}).forEach(([dateISO, slots]) => {
           if (dayOffLabel(profile,dateISO,week)) return;
-          const m = parseISO(dateISO).getMonth() + 1;
-          const term = m >= 4 && m <= 8 ? 'term1' : m >= 9 && m <= 12 ? 'term2' : 'term3';
+          const term = termForDate(profile,dateISO);
           if (!terms.includes(term)) return;
-          const pat = SCHEDULE_PATTERNS[week.patterns[dateISO] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+          const pat = schedulePattern(profile,week.patterns[dateISO]);
           Object.entries(slots).forEach(([slotId, entry]) => {
             const slot = pat.slots.find(x => x.id === slotId);
             if (!slot || !slot.isClass) return;
-            const ratio = slot.ratioKey === 'module' ? (profile.moduleRatio || 0.35) : 1;
+            const ratio = slot.ratioKey === 'none'?0:slot.ratioKey==='short'?(profile.shortRatio||.9):slot.ratioKey==='module'?(profile.moduleRatio||.35):1;
             const objs = entry.isSplit ? [entry.sub && entry.sub[String(grade)]] : [entry.merged];
             objs.forEach(o => {
               if (!o || !o.subjectName) return;
@@ -1254,7 +1267,7 @@
     }
 
     function renderPalette() {
-      const p = getActiveProfile();document.getElementById('palette-priority-bar').classList.toggle('hidden',paletteTab!=='subjects');renderHoursSidebar();
+      const p = getActiveProfile();document.getElementById('palette-sort').value=p.paletteSort||'remaining';document.getElementById('palette-sort').classList.toggle('hidden',paletteTab!=='subjects');document.querySelectorAll('[data-ptab]').forEach(b=>b.textContent=catalogLabel(p,{subjects:'subject',routines:'routine',items:'item'}[b.dataset.ptab]));document.getElementById('palette-priority-bar').classList.toggle('hidden',paletteTab!=='subjects');renderHoursSidebar();
       document.querySelectorAll('.ptab-btn').forEach(b => {
         const active = b.dataset.ptab === paletteTab;
         b.className = `ptab-btn flex-1 py-1 rounded-lg font-semibold ${active ? 'bg-white text-[#1E3932] shadow-sm' : 'text-[#6E6E73]'}`;
@@ -1272,7 +1285,7 @@
           const rem = Math.max(0, Math.round((stats.planned[s.id] || 0) - (stats.actual[s.id] || 0)));
           const color = blockAppearance(p,'subject',s.name).color;
           return { ...s, rem, color };
-        }).sort((a, b) => b.rem - a.rem);
+        }).sort((a,b)=>orderedCatalogNames(p,'subject').indexOf(a.name)-orderedCatalogNames(p,'subject').indexOf(b.name));
 
         list.innerHTML = rows.map(r => `
           <div draggable="true" data-palette-name="${encodeInlineName(r.name)}" data-palette-kind="subject" data-palette-color="${r.color}"
@@ -1281,20 +1294,20 @@
             class="palette-block flex items-center justify-between px-3 py-3 rounded-xl border border-[#EFECE6] bg-white hover:border-[#1E3932]/40 cursor-grab text-xs">
             <div class="flex items-center gap-2">
               <span class="w-3 h-3 rounded-full shrink-0" style="background:${r.color}"></span>
-              <span class="font-medium">${escapeHtml(r.name)}</span>
+              <span class="font-medium palette-name">${escapeHtml(r.name)}</span><button class="palette-name-edit" aria-label="${escapeHtml(r.name)}の名前を変更" onclick="beginPaletteRename('subject','${encodeInlineName(r.name)}',this)">✎</button>
             </div>
             <span class="text-[11px] font-semibold ${r.rem >= 30 ? 'text-[#0071E3]' : 'text-[#6E6E73]'}">${r.rem}h</span>
           </div>
         `).join('');
       } else if (paletteTab === 'routines') {
-        list.innerHTML = blockNames(p,'routine').map(name => `
+        list.innerHTML = orderedCatalogNames(p,'routine').map(name => `
           <div draggable="true" data-palette-name="${encodeInlineName(name)}" data-palette-kind="routine" data-palette-color="#64748B" ondragstart="handlePaletteDragStart(event, '${encodeInlineName(name)}', '#64748B', 'routine')"
-            class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-[#F5F5F7] text-sm cursor-grab">${escapeHtml(name)}</div>
+            class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-[#F5F5F7] text-sm cursor-grab"><span class="palette-name">${escapeHtml(name)}</span><button class="palette-name-edit" aria-label="${escapeHtml(name)}の名前を変更" onclick="beginPaletteRename('routine','${encodeInlineName(name)}',this)">✎</button></div>
         `).join('');
       } else {
-        list.innerHTML = blockNames(p,'item').map(name => `
+        list.innerHTML = orderedCatalogNames(p,'item').map(name => `
           <div draggable="true" data-palette-name="${encodeInlineName(name)}" data-palette-kind="item" data-palette-color="#1E3932" ondragstart="handlePaletteDragStart(event, '${encodeInlineName(name)}', '#1E3932', 'item')"
-            class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-white text-sm cursor-grab">🎒 ${escapeHtml(name)}</div>
+            class="palette-block px-3 py-3 rounded-xl border border-[#EFECE6] bg-white text-sm cursor-grab"><span class="palette-name">🎒 ${escapeHtml(name)}</span><button class="palette-name-edit" aria-label="${escapeHtml(name)}の名前を変更" onclick="beginPaletteRename('item','${encodeInlineName(name)}',this)">✎</button></div>
         `).join('');
       }
       const paletteDefaults=themeAppearance(p,p.theme||'light',paletteTab==='subjects'?'subject':paletteTab==='routines'?'routine':'item');list.innerHTML=studentHTML({...p,textMode:paletteDefaults.mode&&paletteDefaults.mode!=='inherit'?paletteDefaults.mode:p.textMode},list.innerHTML);applyPaletteAppearance();bindHoverTooltips();
@@ -1343,7 +1356,7 @@
       });
       thead += `</tr></thead>`;
 
-      const maxSlots = [...SCHEDULE_PATTERNS.normal6.slots, {id:'items',label:'持ち物',time:'',isClass:false}];
+      const maxSlots = [...weekScheduleSlots(p,week,dates), {id:'items',label:'持ち物',time:'',isClass:false}];
       const holidayClass = holidayStyle === 'gray' ? 'holiday-gray' : holidayStyle === 'none' ? 'holiday-none' : 'holiday-hatch';
       let tbody = '<tbody>';
 
@@ -1368,7 +1381,7 @@
             return;
           }
 
-          const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+          const pat = schedulePattern(p,week.patterns[d]);
           const slot = baseSlot.id === 'items' ? baseSlot : pat.slots.find(s => s.id === baseSlot.id);
           if (!slot) {
             tbody += `<td class="bg-[#FAFAFA] text-center text-[10px] text-[#9CA3AF]">—</td>`;
@@ -1377,7 +1390,7 @@
 
           const entry = getSlotEntry(p, p.currentWeekMonday, d, slot.id);
           if (!slot.isClass) {
-            tbody += renderListCell(p, d, slot, entry);
+            tbody += renderListCell(p, d, slot, entry,baseSlot.time);
             return;
           }
 
@@ -1386,8 +1399,8 @@
             const gB = String(p.grades[1] || p.grades[0]);
             tbody += `<td class="p-0 h-[72px]">
               <div class="grid grid-cols-2 h-full divide-x divide-dashed divide-[#9CA3AF]">
-                ${renderSplitHalf(p, d, slot.id, gA, entry.sub[gA], fmt)}
-                ${renderSplitHalf(p, d, slot.id, gB, entry.sub[gB], fmt)}
+                ${renderSplitHalf(p, d, slot.id, gA, entry.sub[gA], fmt,timeDifference(slot.time,baseSlot.time))}
+                ${renderSplitHalf(p, d, slot.id, gB, entry.sub[gB], fmt,timeDifference(slot.time,baseSlot.time))}
               </div>
             </td>`;
           } else {
@@ -1403,8 +1416,8 @@
               onclick="selectCell('${d}','${slot.id}','merged')"
               ondblclick="openCellModal('${d}','${slot.id}','merged')"
               class="px-2 py-1.5 h-[72px] cursor-pointer ${selClass}" style="background:${p.lessonShape!=='fill'?'transparent':bg}">
-              <div class="lesson-card h-full flex flex-col items-center justify-center ${fmt.bold ? 'font-bold' : ''} ${fmt.italic ? 'italic' : ''} ${fmt.underline ? 'underline' : ''}" style="background:${bg};--lesson-text:${blockAppearance(p,'subject',c.subjectName).textColor};font-size:${fmt.fontSize}px;text-align:${fmt.textAlign}">
-                ${c.subjectName ? `<div class="font-bold text-[#1D1D1F]">${studentField(p,c,'subjectName')}</div>` : ''}
+              <div data-populated="${!!c.subjectName}" class="lesson-card h-full flex flex-col items-center justify-center ${fmt.bold ? 'font-bold' : ''} ${fmt.italic ? 'italic' : ''} ${fmt.underline ? 'underline' : ''}" style="background:${bg};--lesson-text:${blockAppearance(p,'subject',c.subjectName).textColor};font-size:${fmt.fontSize}px;text-align:${fmt.textAlign}">
+                ${timeDifference(slot.time,baseSlot.time)?`<div class="pattern-time">${escapeHtml(slot.time)}</div>`:''}${c.subjectName ? `<div class="font-bold text-[#1D1D1F]">${studentField(p,c,'subjectName')}</div>` : ''}
                 ${c.topic ? `<div class="text-[11px] text-[#374151] leading-tight">${studentField(p,c,'topic')}</div>` : ''}
                 ${renderLessonItems(p, d, c)}
               </div>
@@ -1420,13 +1433,13 @@
       const disRow = document.getElementById('dismissal-row');
       disRow.style.gridTemplateColumns = `repeat(${dates.length}, minmax(0, 1fr))`;
       disRow.innerHTML = dates.map(d => {
-        const pat = SCHEDULE_PATTERNS[week.patterns[d] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+        const pat = schedulePattern(p,week.patterns[d]);
         const val = week.dismissals[d] || pat.dismissal || '15:40';
         return dismissalControls(d, val);
       }).join('');if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
     }
 
-    function renderSplitHalf(profile, dateISO, slotId, subKey, cell, fmt) {
+    function renderSplitHalf(profile, dateISO, slotId, subKey, cell, fmt,customTime='') {
       const c = cell || {};
       const selClass = selectedCell && selectedCell.dateISO === dateISO && selectedCell.slotId === slotId && selectedCell.subKey === subKey ? 'cell-selected' : '';
       const bg = c.subjectName ? lessonBackground(profile,c.subjectName) : 'transparent';
@@ -1438,8 +1451,8 @@
         ondrop="handleCellDrop(event,'${dateISO}','${slotId}','${subKey}')"
         onclick="selectCell('${dateISO}','${slotId}','${subKey}')"
         ondblclick="openCellModal('${dateISO}','${slotId}','${subKey}')"
-        class="h-full px-0.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${profile.lessonShape!=='fill'?'transparent':bg}"><div class="lesson-card" style="background:${bg};--lesson-text:${blockAppearance(profile,'subject',c.subjectName).textColor}">
-        ${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${studentField(profile,c,'subjectName')}</div>` : ''}
+        class="h-full px-0.5 py-1 flex flex-col items-center justify-center cursor-pointer ${selClass}" style="background:${profile.lessonShape!=='fill'?'transparent':bg}"><div class="lesson-card" data-populated="${!!c.subjectName}" style="background:${bg};--lesson-text:${blockAppearance(profile,'subject',c.subjectName).textColor}">
+        ${customTime?`<div class="pattern-time">${escapeHtml(customTime)}</div>`:''}${c.subjectName ? `<div class="font-bold text-[#1D1D1F] ${fmt.bold ? 'font-bold' : ''}" style="font-size:${Math.max(11, fmt.fontSize - 1)}px">${studentField(profile,c,'subjectName')}</div>` : ''}
         ${c.topic ? `<div class="cell-topic text-[11px] text-[#374151] leading-snug text-center">${studentField(profile,c,'topic')}</div>` : ''}
         ${renderLessonItems(profile, dateISO, c)}
       </div></div>`;
@@ -1458,7 +1471,7 @@
 
     function handlePaletteDragStart(e,encodedName,color,kind) {
       e.stopPropagation();dragPayload={source:'palette',name:decodeURIComponent(encodedName),color,kind};
-      e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',dragPayload.name);
+      e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain',dragPayload.name);
     }
 
     function handleCellDragStart(e,dateISO,slotId,subKey) {
@@ -1699,7 +1712,8 @@
     }
 
     function updateDayPattern(dateISO,patKey) {
-      if(patKey!=='holiday'&&!SCHEDULE_PATTERNS[patKey])return;
+      if(patKey==='__manage__'){switchMainTab('settings');document.getElementById('school-pattern-editor').scrollIntoView({block:'center'});return;}
+      if(patKey!=='holiday'&&!schedulePatterns(getActiveProfile())[patKey])return;
       const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday);pushHistory();week.dayTypes||={};week.dayTypes[dateISO]=patKey==='holiday'?'holiday':'school';
       if(patKey!=='holiday')week.patterns[dateISO]=patKey;
       delete week.dismissals[dateISO];clearCellSelection();saveStateToStorage();renderEditorView();renderPalette();
@@ -1805,7 +1819,7 @@
 
     function renderAnnualView() {
       const sel = document.getElementById('annual-default-pattern');
-      sel.innerHTML = Object.entries(SCHEDULE_PATTERNS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+      sel.innerHTML = Object.entries(schedulePatterns(getActiveProfile())).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
     }
     function generateAnnualTemplates() {
       const p = getActiveProfile();
@@ -1928,14 +1942,7 @@
       const p = getActiveProfile();applyTheme();document.getElementById('settings-text-mode').value=p.textMode||'kanji';
       document.getElementById('setting-short-ratio').value = p.shortRatio || 0.9;
       document.getElementById('setting-module-ratio').value = p.moduleRatio || 0.35;
-      document.getElementById('settings-subject-colors').innerHTML = activeSubjectDefs(p).map(s => {
-        const col = (p.subjectColors && p.subjectColors[s.id]) || s.color;
-        const recent=(p.subjectColorHistory?.[s.id]||[]).filter(color=>/^#[0-9a-f]{6}$/i.test(color));
-        return `<div class="subject-color-card"><div class="subject-color-current">
-          <button type="button" class="subject-edit-link" onclick="openSubjectEditor('${encodeInlineName(s.name)}')">${escapeHtml(s.name)}</button>
-          <input type="color" aria-label="${escapeHtml(s.name)}の色" value="${col}" onchange="updateSubjectColor('${s.id}', this.value)" />
-        </div><div class="subject-color-recent">${recent.map(color=>`<button class="color-history-swatch" style="background:${color}" aria-label="${escapeHtml(s.name)}を${color}に戻す" data-hover-tip="${color}" onclick="updateSubjectColor('${s.id}','${color}')"></button>`).join('')}<button class="color-default-reset" onclick="updateSubjectColor('${s.id}','${s.color}')">標準色</button></div></div>`;
-      }).join('');
+      renderCatalogSettings();renderSchoolSettings();
       updateUndoRedoButtons();
     }
     function updateProfileSetting(key,val) {
@@ -1949,7 +1956,7 @@
       pushHistory();
       p.subjectColorHistory||={};p.subjectColorHistory[id]=[...new Set([color,previous,...(p.subjectColorHistory[id]||[])])].slice(0,12);
       p.subjectColors||={};
-      p.subjectColors[id] = color;
+      p.subjectColors[id] = color;applyCatalogColor(p,'subject',subject.name,color);
       saveStateToStorage();
       renderPalette();
       renderEditorView();
@@ -1958,7 +1965,8 @@
 
     function restoreStateWithColorHistory(serialized) {
       const restored=JSON.parse(serialized);
-      for(const profile of restored.profiles){const recent=state.profiles.find(p=>p.id===profile.id)?.subjectColorHistory;if(!recent)continue;profile.subjectColorHistory||={};for(const [id,colors] of Object.entries(recent)){if(!subjectDefs(profile).some(s=>s.id===id))continue;profile.subjectColorHistory[id]=[...new Set([...colors,...(profile.subjectColorHistory[id]||[])])].slice(0,12);}}
+      for(const profile of restored.profiles){const previous=state.profiles.find(p=>p.id===profile.id);if(!previous)continue;if(previous.subjectColorHistory){profile.subjectColorHistory||={};for(const [id,colors] of Object.entries(previous.subjectColorHistory)){if(!subjectDefs(profile).some(s=>s.id===id))continue;profile.subjectColorHistory[id]=[...new Set([...colors,...(profile.subjectColorHistory[id]||[])])].slice(0,12);}}
+        if(previous.catalogColorHistory){profile.catalogColorHistory||={};for(const [kind,rows] of Object.entries(previous.catalogColorHistory)){profile.catalogColorHistory[kind]||={};for(const [name,colors] of Object.entries(rows))if(blockNames(profile,kind,true).includes(name))profile.catalogColorHistory[kind][name]=[...new Set([...colors,...(profile.catalogColorHistory[kind][name]||[])])].slice(0,12);}}}
       return restored;
     }
 
@@ -1971,22 +1979,23 @@
       let html=`<div class="print-heading"><div><h1 ${printCellAttributes(design,'title','表題')}>${text('title:text','表題',week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${text('heading:period','期間',dates[0].slice(0,4)+'/'+displayDate(dates[0])+' 〜 '+displayDate(dates.at(-1)))}</div>`:''}</div><div>${opts.date!==false?`<div>${text('heading:issue','発行日','発行：'+toISO(new Date()).replaceAll('-','/'))}</div>`:''}${opts.teacher!==false?`<div>${text('heading:teacher','担任','担任：'+p.teacher)}</div>`:''}</div></div>`;
       const labelWidth=p.printOrientation==='portrait'?88:92,layoutKey=printColumnLayoutKey(p,dates);
       html+=`<table class="print-clean-table" data-column-layout="${layoutKey}" data-label-width="${labelWidth}"><colgroup><col style="width:${labelWidth}px">${dates.map(()=>'<col>').join('')}</colgroup><thead><tr><th>${text('heading:clock','校時の見出し','校時')}</th>${dates.map(date=>{const day=parseISO(date).getDay(),holiday=dayOffLabel(p,date),weekend=isWeekendHoliday(p,date),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+day]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);return `<th data-weekday="${day}" data-holiday="${!!holiday}" data-holiday-size="${show?size:0}" class="${holiday?'print-day-off-heading '+(design.holidayFill==='body'||design.holidayFill==='none'?'':'holiday-'+(p.holidayDisplayStyle||'gray')):''}">${opts.dayDates!==false?`<span class="print-date">${text('heading:date:'+day,'日付',displayDate(date))}</span> `:''}<span class="print-weekday">${text('heading:day:'+day,'曜日','('+dayNames[day]+')')}</span>${p.type==='multi'&&!holiday?`<div class="print-grades print-grade-columns" style="grid-template-columns:repeat(${p.grades.length},minmax(0,1fr))">${p.grades.map(g=>text('heading:grade:'+day+':'+g,'学年',g+'年')).join('')}</div>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
-      const slots=SCHEDULE_PATTERNS.normal6.slots.filter(slot=>slot.isClass||opts.routines!==false);if(opts.item!==false&&(p.itemDisplay||'both')!=='lesson')slots.push({id:'items',label:'持ち物',isClass:false});
+      const slots=weekScheduleSlots(p,week,dates).filter(slot=>slot.isClass||opts.routines!==false);if(opts.item!==false&&(p.itemDisplay||'both')!=='lesson')slots.push({id:'items',label:'持ち物',isClass:false});
       slots.forEach((base,row)=>{
         html+=`<tr ${base.isClass?'data-print-class="true"':''}><th ${printCellAttributes(design,'row:'+base.id,base.label)}>${text('row:'+base.id+':label',base.label,base.label)}${base.time&&opts.times!==false?`<div class="print-time">${text('row:'+base.id+':time','校時時刻',base.time)}</div>`:''}</th>`;
         dates.forEach(date=>{
           const day=parseISO(date).getDay(),holiday=dayOffLabel(p,date);
           if(holiday){const weekend=isWeekendHoliday(p,date),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+day]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);if(row===0)html+=`<td rowspan="${slots.length}" class="holiday-${design.holidayFill==='none'?'none':p.holidayDisplayStyle||'gray'}">${show?`<span class="vertical-holiday-label" data-print-key="holiday:${day}" data-print-label="${escapeHtml(holiday)}" style="font-size:${size}px">${text('holiday:'+day+':text','休日名',holiday)}</span>`:''}</td>`;return;}
-          const pattern=SCHEDULE_PATTERNS[week.patterns[date]||'normal6']||SCHEDULE_PATTERNS.normal6,slot=base.id==='items'?base:pattern.slots.find(s=>s.id===base.id);if(!slot){html+='<td>—</td>';return;}
+          const pattern=schedulePattern(p,week.patterns[date]),slot=base.id==='items'?base:pattern.slots.find(s=>s.id===base.id);if(!slot){html+='<td>—</td>';return;}
+          const customTime=opts.times!==false?timeDifference(slot.time,base.time):'',timeHTML=customTime?`<div class="print-time">${text(key(date,base.id)+':customTime','校時の時刻',customTime,{mode:'kanji'})}</div>`:'';
           const cellKey=key(date,base.id),attrs=printCellAttributes(design,cellKey,`${displayDate(date)} ${base.label}`);
           if(base.id==='items'){html+=`<td ${attrs}>${dailyItemSummary(p,date).map(item=>text(cellKey+':item:'+encodeInlineName(item.name),'持ち物',item.label)).join('、')}</td>`;return;}
-          if(!base.isClass){html+=`<td ${attrs}>${getList(p,date,slot.id).map(name=>`<span class="routine-label">${text(cellKey+':routine:'+encodeInlineName(name),'日課',name)}</span>`).join('・')}</td>`;return;}
+          if(!base.isClass){html+=`<td ${attrs}>${timeHTML}${getList(p,date,slot.id).map(name=>`<span class="routine-label">${text(cellKey+':routine:'+encodeInlineName(name),'日課',name)}</span>`).join('・')}</td>`;return;}
           const entry=getSlotEntry(p,p.currentWeekMonday,date,slot.id);
-          if(p.type==='multi'&&entry.isSplit)html+=`<td><div class="print-split-wrap">${p.grades.map(grade=>`<div class="print-split-half" ${printCellAttributes(design,key(date,slot.id,String(grade)),`${displayDate(date)} ${slot.label} ${grade}年`)}>${renderCell(entry.sub[String(grade)],key(date,slot.id,String(grade)),date)}</div>`).join('')}</div></td>`;
-          else html+=`<td ${attrs}>${renderCell(entry.merged||{},cellKey,date)}</td>`;
+          if(p.type==='multi'&&entry.isSplit)html+=`<td>${timeHTML}<div class="print-split-wrap">${p.grades.map(grade=>`<div class="print-split-half" ${printCellAttributes(design,key(date,slot.id,String(grade)),`${displayDate(date)} ${slot.label} ${grade}年`)}>${renderCell(entry.sub[String(grade)],key(date,slot.id,String(grade)),date)}</div>`).join('')}</div></td>`;
+          else html+=`<td ${attrs}>${timeHTML}${renderCell(entry.merged||{},cellKey,date)}</td>`;
         });html+='</tr>';
       });
-      if(opts.dismissal!==false){html+=`<tr><th>${text('row:dismissal:label','下校時刻','下校時刻')}</th>`;dates.forEach(date=>{const pattern=SCHEDULE_PATTERNS[week.patterns[date]||'normal6']||SCHEDULE_PATTERNS.normal6;html+=`<td class="${dayOffLabel(p,date)&&!['body','none'].includes(design.holidayFill)?'holiday-'+(p.holidayDisplayStyle||'gray'):''}" ${printCellAttributes(design,key(date,'dismissal'),`${displayDate(date)} 下校時刻`)}>${text(key(date,'dismissal')+':text','下校時刻',slotKind(p,date,'items')?week.dismissals[date]||pattern.dismissal:'—')}</td>`;});html+='</tr>';}
+      if(opts.dismissal!==false){html+=`<tr><th>${text('row:dismissal:label','下校時刻','下校時刻')}</th>`;dates.forEach(date=>{const pattern=schedulePattern(p,week.patterns[date]);html+=`<td class="${dayOffLabel(p,date)&&!['body','none'].includes(design.holidayFill)?'holiday-'+(p.holidayDisplayStyle||'gray'):''}" ${printCellAttributes(design,key(date,'dismissal'),`${displayDate(date)} 下校時刻`)}>${text(key(date,'dismissal')+':text','下校時刻',slotKind(p,date,'items')?week.dismissals[date]||pattern.dismissal:'—')}</td>`;});html+='</tr>';}
       html+='</tbody></table>';if(opts.notice!==false)html+=`<div class="print-notice" ${printCellAttributes(design,'notice','お知らせ')}><strong>${text('notice:caption','お知らせの見出し','お知らせ・ご家庭への連絡')}</strong><div>${text('notice:text','お知らせ本文',week.notice||'')}</div></div>`;return html;
     }
 
@@ -2092,7 +2101,7 @@
       e.preventDefault();g.ghost.style.left=e.clientX+12+'px';g.ghost.style.top=e.clientY+12+'px';
       const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       if(g.target&&g.target!==target)g.target.classList.remove('drag-over-cell','drag-over-shift');g.target=target;
-      g.outside=!hit?.closest('#timetable-table,#cell-item-drop');refreshBlockDragFeedback(e);
+      document.querySelectorAll('.palette-drop-target').forEach(el=>el.classList.remove('palette-drop-target'));const paletteTarget=hit?.closest('#palette-list [data-palette-name]');if(dragPayload?.source==='palette'&&paletteTarget?.dataset.paletteKind===dragPayload.kind)paletteTarget.classList.add('palette-drop-target');g.outside=!hit?.closest('#timetable-table,#cell-item-drop,#palette-list');refreshBlockDragFeedback(e);
       document.getElementById('cell-item-drop').classList.toggle('item-drop-active',!!hit?.closest('#cell-item-drop')&&dragPayload.kind==='item');
       if(target)handleCellDragOver({preventDefault(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,dataTransfer:{}});
     }
@@ -2104,7 +2113,9 @@
       if(!g.active){if(!cancel&&g.source.closest('#palette-list')&&Date.now()-g.downAt<paletteDoubleClickDelay())consumePaletteTap(g.source,e);else lastPaletteTap=null;return;}e.preventDefault();g.ghost?.remove();suppressBlockClick=true;
       const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       g.target?.classList.remove('drag-over-cell','drag-over-shift');
-      if(!cancel&&hit?.closest('#cell-item-drop')&&dragPayload?.kind==='item')acceptCellItemDrop(e);
+      document.querySelectorAll('.palette-drop-target').forEach(el=>el.classList.remove('palette-drop-target'));const paletteTarget=hit?.closest('#palette-list [data-palette-name]');
+      if(!cancel&&dragPayload?.source==='palette'&&paletteTarget?.dataset.paletteKind===dragPayload.kind){reorderCatalog(dragPayload.kind,dragPayload.name,decodeURIComponent(paletteTarget.dataset.paletteName));dragPayload=null;}
+      else if(!cancel&&hit?.closest('#cell-item-drop')&&dragPayload?.kind==='item')acceptCellItemDrop(e);
       else if(!cancel&&target)handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,clientX:e.clientX,clientY:e.clientY},target.dataset.date,target.dataset.slot,target.dataset.sub);
       else{const payload=dragPayload;dragPayload=null;if(!cancel&&!hit?.closest('#timetable-table')&&interactionSettings().outsideDrop==='delete'&&!modifierHeld(e,'copyModifier'))removeTimetableBlock(payload);}
       document.getElementById('cell-item-drop').classList.remove('item-drop-active');setTimeout(()=>{suppressBlockClick=false;},0);
@@ -2121,7 +2132,7 @@
       if (dayOffLabel(profile,date)) return null;
       if (slotId === 'items') return 'item';
       const week = ensureWeekData(profile, profile.currentWeekMonday);
-      const slot = (SCHEDULE_PATTERNS[week.patterns[date] || 'normal6'] || SCHEDULE_PATTERNS.normal6).slots.find(s => s.id === slotId);
+      const slot = schedulePattern(profile,week.patterns[date]).slots.find(s => s.id === slotId);
       return slot ? (slot.isClass ? 'subject' : 'routine') : null;
     }
 
@@ -2131,8 +2142,8 @@
       if (!Array.isArray(entry.list)) {
         const slot = SCHEDULE_PATTERNS.normal6.slots.find(s => s.id === slotId);
         const week = ensureWeekData(profile, profile.currentWeekMonday);
-        const patternSlot = (SCHEDULE_PATTERNS[week.patterns[date] || 'normal6'] || SCHEDULE_PATTERNS.normal6).slots.find(s => s.id === slotId);
-        entry.list = entry.merged.subjectName ? [entry.merged.subjectName] : ((patternSlot || slot)?.defaultText || '').split('・').filter(Boolean);
+        const patternSlot = schedulePattern(profile,week.patterns[date]).slots.find(s => s.id === slotId);
+        entry.list = entry.merged.subjectName ? [entry.merged.subjectName] : ((patternSlot || slot)?.defaultText || '').split('・').filter(Boolean).map(name=>profile.routineRenames?.[name]||name);
       }
       return entry.list;
     }
@@ -2146,7 +2157,7 @@
     function dailyItemSummary(profile, date) {
       const week = ensureWeekData(profile, profile.currentWeekMonday);
       const items = new Map(getList(profile, date, 'items').map(name => [name, new Set(profile.grades)]));
-      const pat = SCHEDULE_PATTERNS[week.patterns[date] || 'normal6'] || SCHEDULE_PATTERNS.normal6;
+      const pat = schedulePattern(profile,week.patterns[date]);
       for (const slot of pat.slots.filter(s => s.isClass)) {
         const entry = getSlotEntry(profile, profile.currentWeekMonday, date, slot.id);
         const entries = entry.isSplit ? profile.grades.map(g => [g,entry.sub[String(g)]]) : [[null,entry.merged]];
@@ -2173,11 +2184,11 @@
     }
 
 
-    function renderListCell(profile,date,slot,entry) {
+    function renderListCell(profile,date,slot,entry,baseTime=slot.time) {
       const names=getList(profile,date,slot.id),kind=slot.id==='items'?'item':'routine';
       const chip=(name,label,index,derived)=>`<span style="--entry-text:${blockAppearance(profile,kind,name).textColor};--entry-bg:${lessonBackground(profile,name,kind)}" class="list-chip quiet-list-entry ${derived?'derived-item':''}" ${derived?'data-derived="true"':''} data-item-name="${encodeInlineName(name)}" ${derived?'':'data-list-index="'+index+'" draggable="true" ondragstart="handleListDragStart(event,\''+date+'\',\''+slot.id+'\','+index+')"'} onclick="${kind==='item'?`selectItemRow(event,'${date}','${encodeInlineName(name)}')`:`selectListBlock(event,'${date}','${slot.id}',${index})`}"><span>${renderStudentText(profile,label)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();${kind==='item'?`requestItemRemoval('${date}','${encodeInlineName(name)}')`:`removeListItem('${date}','${slot.id}',${index})`}">×</button></span>`;
       const direct=names.map((name,i)=>chip(name,name,i,false)).join(''),summary=kind==='item'&&(profile.itemDisplay||'both')!=='lesson'?dailyItemSummary(profile,date).filter(item=>!names.includes(item.name)).map(item=>chip(item.name,item.label,-1,true)).join(''):'';
-      return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" onclick="selectListTarget(event,'${date}','${slot.id}')" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell"><div class="list-chips">${direct}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind==='item'?'持ち物':'日課'}</button></td>`;
+      return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" onclick="selectListTarget(event,'${date}','${slot.id}')" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell">${timeDifference(slot.time,baseTime)?`<div class="pattern-time">${escapeHtml(slot.time)}</div>`:''}<div class="list-chips">${direct}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind==='item'?'持ち物':'日課'}</button></td>`;
     }
 
     function openListEditor(date, slotId) {
@@ -2217,7 +2228,7 @@
 
     function setDismissalPart(date,part,value) {
       if(dayOffLabel(getActiveProfile(),date))return;
-      const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday),pat=SCHEDULE_PATTERNS[week.patterns[date]||'normal6']||SCHEDULE_PATTERNS.normal6;
+      const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday),pat=schedulePattern(p,week.patterns[date]);
       const values=(week.dismissals[date]||pat.dismissal||'15:40').split(':');
       const n=Number(value);if(!Number.isInteger(n)||n<0||n>(part==='hour'?23:59))return;
       values[part==='hour'?0:1]=String(n).padStart(2,'0');pushHistory();week.dismissals[date]=values.join(':');saveStateToStorage();
@@ -2886,7 +2897,7 @@
 
     function dayPatternOptions(profile,week,date) {
       const selected=dayOffLabel(profile,date,week)?'holiday':week.patterns[date]||'normal6';
-      return Object.entries(SCHEDULE_PATTERNS).map(([key,value])=>`<option value="${key}" ${selected===key?'selected':''}>${value.name}</option>`).join('')+`<option value="holiday" ${selected==='holiday'?'selected':''}>休日</option>`;
+      return Object.entries(schedulePatterns(profile)).map(([key,value])=>`<option value="${key}" ${selected===key?'selected':''}>${escapeHtml(value.name)}</option>`).join('')+`<option value="holiday" ${selected==='holiday'?'selected':''}>休日</option><option value="__manage__">＋ 校時パターンを編集…</option>`;
     }
 
     function printColumnLayoutKey(profile,dates) {
@@ -3192,7 +3203,10 @@
       if(profile.hiddenBlocks?.[kind])profile.hiddenBlocks[kind]=profile.hiddenBlocks[kind].map(name=>name===oldName?newName:name);
       const changeSubjects=node=>{if(!node||typeof node!=='object')return;for(const [key,value] of Object.entries(node)){if(key==='subjectName'&&value===oldName)node[key]=newName;else if(value&&typeof value==='object')changeSubjects(value);}};
       const changeItems=node=>{if(!node||typeof node!=='object')return;for(const [key,value] of Object.entries(node)){if(key==='item'&&typeof value==='string')node[key]=splitItemNames(value).map(name=>name===oldName?newName:name).join('、');else if(value&&typeof value==='object')changeItems(value);}};
-      for(const week of Object.values(profile.weeks||{}))for(const slots of Object.values(week.cells||{}))for(const [slot,entry] of Object.entries(slots)){
+      if(profile.paletteOrder?.[kind])profile.paletteOrder[kind]=profile.paletteOrder[kind].map(name=>name===oldName?newName:name);
+      if(profile.catalogColorHistory?.[kind]?.[oldName]){profile.catalogColorHistory[kind][newName]=profile.catalogColorHistory[kind][oldName];delete profile.catalogColorHistory[kind][oldName];}
+      if(kind==='routine'){profile.routineRenames||={};for(const key of Object.keys(profile.routineRenames))if(profile.routineRenames[key]===oldName)profile.routineRenames[key]=newName;profile.routineRenames[oldName]=newName;}
+      for(const week of [...Object.values(profile.weeks||{}),profile.weekClipboard?.week].filter(Boolean))for(const slots of Object.values(week.cells||{}))for(const [slot,entry] of Object.entries(slots)){
         if(kind==='subject'&&/^p\d+$/.test(slot))changeSubjects(entry);
         if(kind==='routine'&&['mod','lunch'].includes(slot)||kind==='item'&&slot==='items'){if(entry.list)entry.list=[...new Set(entry.list.map(name=>name===oldName?newName:name))];if(entry.merged?.subjectName===oldName)entry.merged.subjectName=newName;}
         if(kind==='item'&&/^p\d+$/.test(slot))changeItems(entry);
@@ -3304,7 +3318,7 @@
     }
 
     function currentTerm(profile=getActiveProfile()) {
-      const month=parseISO(profile.currentWeekMonday||toISO(new Date())).getMonth()+1;return month>=4&&month<=8?'term1':month>=9?'term2':'term3';
+      const date=profile.currentWeekMonday||toISO(new Date());return termForDate(profile,date)||Object.entries(termRanges(profile,fiscalYear(date))).find(([,range])=>date<=range.end)?.[0]||'term3';
     }
 
     function goCurrentWeek() {
@@ -3661,6 +3675,96 @@
       const start=modalPointerStart;if(!start||e.target!==start.modal||e.type==='click'&&e.detail===0)return;
       if(!start.backdrop||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6){e.preventDefault();e.stopImmediatePropagation();}
     }
+
+    function fiscalYear(date) {const year=Number(date.slice(0,4));return Number(date.slice(5,7))<4?year-1:year;}
+    function termRanges(profile,year=fiscalYear(profile.currentWeekMonday||toISO(new Date()))) {
+      const defaults={term1:{start:'04-01',end:'08-31'},term2:{start:'09-01',end:'12-31'},term3:{start:'01-01',end:'03-31'}},ranges={};
+      for(const [key,fallback] of Object.entries(defaults)){const saved=profile.termCalendar?.[key]||fallback;const date=md=>`${Number(md.slice(0,2))<4?year+1:year}-${md}`;ranges[key]={start:date(saved.start),end:date(saved.end)};}return ranges;
+    }
+    function termForDate(profile,date) {return Object.entries(termRanges(profile,fiscalYear(date))).find(([,range])=>date>=range.start&&date<=range.end)?.[0]||null;}
+    function renderSchoolSettings() {
+      const p=getActiveProfile();document.getElementById('term-settings').innerHTML=Object.entries(termRanges(p)).map(([key,range],i)=>`<fieldset><legend>${i+1}学期</legend><label>開始<input id="${key}-start" type="date" value="${range.start}"></label><label>終了<input id="${key}-end" type="date" value="${range.end}"></label></fieldset>`).join('');
+      document.getElementById('term-settings-error').textContent='';if(!schoolPatternDraft||schoolPatternOwner!==p.id)loadSchoolPattern('normal6');else renderSchoolPatternChoices();
+    }
+    function saveTermSettings() {
+      const ranges=['term1','term2','term3'].map(key=>({key,start:document.getElementById(key+'-start').value,end:document.getElementById(key+'-end').value})),year=fiscalYear(getActiveProfile().currentWeekMonday);
+      if(ranges.some(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r.start)||!/^\d{4}-\d{2}-\d{2}$/.test(r.end)||r.start>r.end||fiscalYear(r.start)!==year||fiscalYear(r.end)!==year)||ranges.some((r,i)=>i&&r.start<=ranges[i-1].end)){document.getElementById('term-settings-error').textContent='同じ年度内で、学期の期間が重ならないように指定してください。';return false;}
+      pushHistory();getActiveProfile().termCalendar=Object.fromEntries(ranges.map(r=>[r.key,{start:r.start.slice(5),end:r.end.slice(5)}]));saveStateToStorage();renderAll();showToast('学期の期間を保存しました（毎年度に適用）');return true;
+    }
+    function schedulePatterns(profile) {return {...SCHEDULE_PATTERNS,...profile?.schedulePatterns};}
+    function timeDifference(value,base) {const normalize=text=>String(text||'').split('-').map(t=>t.padStart(5,'0')).join('-');return normalize(value)===normalize(base)?'':value||'';}
+    function schedulePattern(profile,key) {const patterns=schedulePatterns(profile);return patterns[key]||patterns.normal6;}
+    function weekScheduleSlots(profile,week,dates) {
+      const patterns=dates.filter(d=>!dayOffLabel(profile,d,week)).map(d=>schedulePattern(profile,week.patterns[d])).sort((a,b)=>b.slots.length-a.slots.length),slots=[];
+      for(const pattern of patterns.length?patterns:[schedulePattern(profile,'normal6')])for(const slot of pattern.slots)if(!slots.some(s=>s.id===slot.id))slots.push({...slot});
+      const primary=patterns[0]||schedulePattern(profile,'normal6'),lunch=primary.slots.findIndex(s=>s.id==='lunch'),after=lunch<0?4:primary.slots.slice(0,lunch).filter(s=>s.isClass).length,rank=s=>s.id==='mod'?0:s.id==='lunch'?after+.5:Number(s.id.slice(1));return slots.sort((a,b)=>rank(a)-rank(b));
+    }
+    function renderSchoolPatternChoices() {document.getElementById('school-pattern-choice').innerHTML=Object.entries(schedulePatterns(getActiveProfile())).map(([id,p])=>`<option value="${id}" ${id===schoolPatternId?'selected':''}>${escapeHtml(p.name)}</option>`).join('')+(!schoolPatternId?'<option value="" selected>新しいパターン</option>':'');}
+    function loadSchoolPattern(id) {
+      schoolPatternOwner=getActiveProfile().id;schoolPatternId=id;schoolPatternDraft=cloneData(schedulePattern(getActiveProfile(),id));
+      for(const base of SCHEDULE_PATTERNS.normal6.slots.filter(s=>!s.isClass))if(!schoolPatternDraft.slots.some(s=>s.id===base.id))schoolPatternDraft.slots.push({...base,enabled:false});for(const slot of schoolPatternDraft.slots)slot.time=slot.time.split('-').map(t=>t.padStart(5,'0')).join('-');renderSchoolPatternChoices();renderSchoolPatternEditor();
+    }
+    function newSchoolPattern() {readSchoolPatternForm();schoolPatternId='';schoolPatternDraft.name='新しいパターン';renderSchoolPatternChoices();renderSchoolPatternEditor();document.getElementById('school-pattern-name').focus();}
+    function readSchoolPatternForm() {
+      if(!schoolPatternDraft||!document.getElementById('school-pattern-name'))return;
+      schoolPatternDraft.name=document.getElementById('school-pattern-name').value;schoolPatternDraft.dismissal=document.getElementById('school-pattern-dismissal').value;
+      schoolPatternDraft.lunchAfter=Number(document.getElementById('school-lunch-after').value);
+      for(const slot of schoolPatternDraft.slots){slot.label=document.getElementById('schedule-label-'+slot.id).value;slot.time=document.getElementById('schedule-start-'+slot.id).value+'-'+document.getElementById('schedule-end-'+slot.id).value;slot.ratioKey=document.getElementById('schedule-ratio-'+slot.id).value;if(!slot.isClass){slot.enabled=document.getElementById('schedule-enabled-'+slot.id).checked;slot.defaultText=document.getElementById('schedule-text-'+slot.id).value;}}
+    }
+    function resizeSchoolPattern(delta) {
+      readSchoolPatternForm();const slots=schoolPatternDraft.slots,count=slots.filter(s=>s.isClass).length;if(count+delta<1||count+delta>12)return;
+      if(delta<0)schoolPatternDraft.slots=slots.filter(s=>s.id!=='p'+count);else{const previous=slots.find(s=>s.id==='p'+count),end=(previous?.time||'14:40-15:25').split('-')[1],minutes=Number(end.slice(0,2))*60+Number(end.slice(3))+5,time=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');slots.push({id:'p'+(count+1),label:(count+1)+'校時',time:time(minutes)+'-'+time(minutes+45),isClass:true,ratioKey:'normal'});}renderSchoolPatternEditor();
+    }
+    function renderSchoolPatternEditor() {
+      const p=schoolPatternDraft;if(!p)return;const classes=p.slots.filter(s=>s.isClass),lunchIndex=p.slots.findIndex(s=>s.id==='lunch'),after=p.lunchAfter??p.slots.slice(0,lunchIndex<0?p.slots.length:lunchIndex).filter(s=>s.isClass).length;
+      document.getElementById('school-pattern-editor').innerHTML=`<div class="school-pattern-meta"><label>名前<input id="school-pattern-name" value="${escapeHtml(p.name)}" maxlength="60"></label><label>下校時刻<input id="school-pattern-dismissal" type="time" value="${p.dismissal}"></label><label>給食・昼の位置<select id="school-lunch-after">${Array.from({length:classes.length+1},(_,i)=>`<option value="${i}" ${i===Math.min(after,classes.length)?'selected':''}>${i?i+'校時の後':'授業の前'}</option>`).join('')}</select></label></div><div class="school-period-count"><button class="config-secondary" onclick="resizeSchoolPattern(-1)" ${classes.length===1?'disabled':''}>− 校時を減らす</button><strong>${classes.length}校時</strong><button class="config-secondary" onclick="resizeSchoolPattern(1)" ${classes.length===12?'disabled':''}>＋ 校時を追加</button></div><div class="school-slot-list">${[...p.slots].sort((a,b)=>(a.id==='mod'?0:a.id==='lunch'?after+.5:Number(a.id.slice(1)))-(b.id==='mod'?0:b.id==='lunch'?after+.5:Number(b.id.slice(1)))).map(s=>{const [start,end]=s.time.split('-');return `<div class="school-slot-row"><label>${!s.isClass?`<input type="checkbox" id="schedule-enabled-${s.id}" ${s.enabled!==false?'checked':''}>`:''}<input id="schedule-label-${s.id}" aria-label="${s.id}の表示名" value="${escapeHtml(s.label)}" maxlength="40"></label><input id="schedule-start-${s.id}" aria-label="${s.id}の開始時刻" type="time" value="${start}"><span>〜</span><input id="schedule-end-${s.id}" aria-label="${s.id}の終了時刻" type="time" value="${end}"><select id="schedule-ratio-${s.id}" aria-label="${s.id}の時数換算">${[['normal','通常授業'],['short','短縮授業'],['module','朝モジュール'],['none','集計しない']].map(([key,label])=>`<option value="${key}" ${s.ratioKey===key?'selected':''}>${label}</option>`).join('')}</select>${!s.isClass?`<input id="schedule-text-${s.id}" aria-label="${s.id}の日課" value="${escapeHtml(s.defaultText||'')}" placeholder="日課を・で区切る">`:''}</div>`;}).join('')}</div>`;
+      document.getElementById('school-pattern-error').textContent='';
+    }
+    function saveSchoolPattern() {
+      readSchoolPatternForm();const p=schoolPatternDraft;if(!p)return false;const slots=p.slots.filter(s=>s.isClass||s.enabled!==false),time=/^([01]\d|2[0-3]):[0-5]\d$/;
+      if(!p.name.trim()||!time.test(p.dismissal)||slots.some(s=>!s.label.trim()||!time.test(s.time.split('-')[0])||!time.test(s.time.split('-')[1])||s.time.split('-')[0]>=s.time.split('-')[1])){document.getElementById('school-pattern-error').textContent='名前と、開始より後の終了時刻を指定してください。';return false;}
+      if(Object.entries(schedulePatterns(getActiveProfile())).some(([id,pattern])=>id!==schoolPatternId&&pattern.name===p.name.trim())){document.getElementById('school-pattern-error').textContent='別のパターンと違う名前を指定してください。';return false;}
+      const rank=s=>s.id==='mod'?0:s.id==='lunch'?p.lunchAfter+.5:Number(s.id.slice(1));slots.sort((a,b)=>rank(a)-rank(b));
+      if(slots.some((s,i)=>i&&slots[i-1].time.split('-')[1]>s.time.split('-')[0])||p.dismissal<slots.at(-1).time.split('-')[1]){document.getElementById('school-pattern-error').textContent='校時の時刻が重ならず、最後の校時より後に下校するよう指定してください。';return false;}
+      pushHistory();const profile=getActiveProfile();profile.schedulePatterns||={};schoolPatternId||='custom-'+crypto.randomUUID();profile.schedulePatterns[schoolPatternId]={name:p.name.trim(),dismissal:p.dismissal,slots:cloneData(slots)};saveStateToStorage();renderEditorView();renderPalette();renderSchoolPatternChoices();showToast('校時パターンを保存しました');return true;
+    }
+    function catalogLabel(profile,kind) {return profile.catalogLabels?.[kind]||{subject:'教科',routine:'日課',item:'持ち物'}[kind];}
+    function orderedCatalogNames(profile,kind) {
+      const names=blockNames(profile,kind),order=profile.paletteOrder?.[kind]||[];
+      if(kind==='subject'&&profile.paletteSort!=='manual'){const stats=computeSubjectStats(profile,priorityGrade,priorityScope==='term'?currentTerm(profile):'year');return [...names].sort((a,b)=>{const left=subjectForName(profile,a),right=subjectForName(profile,b);return ((stats.planned[right.id]||0)-(stats.actual[right.id]||0))-((stats.planned[left.id]||0)-(stats.actual[left.id]||0));});}
+      return [...names].sort((a,b)=>(order.includes(a)?order.indexOf(a):1e6+names.indexOf(a))-(order.includes(b)?order.indexOf(b):1e6+names.indexOf(b)));
+    }
+    function setPaletteSort(value) {pushHistory();getActiveProfile().paletteSort=value==='manual'?'manual':'remaining';saveStateToStorage();renderPalette();}
+    function reorderCatalog(kind,source,target) {
+      if(source===target)return false;const p=getActiveProfile(),order=orderedCatalogNames(p,kind);if(!order.includes(source)||!order.includes(target))return false;pushHistory();const from=order.indexOf(source),to=order.indexOf(target);order.splice(from,1);order.splice(to,0,source);p.paletteOrder||={};p.paletteOrder[kind]=order;if(kind==='subject')p.paletteSort='manual';saveStateToStorage();renderPalette();return true;
+    }
+    function saveCatalogLabel(kind,value) {value=String(value).trim().slice(0,20);if(!value)return renderCatalogSettings();pushHistory();const p=getActiveProfile();p.catalogLabels||={};p.catalogLabels[kind]=value;saveStateToStorage();renderPalette();renderCatalogSettings();}
+    function renameCatalogInput(kind,encoded,value) {
+      const oldName=decodeURIComponent(encoded),name=String(value).trim().slice(0,80);if(name===oldName)return;if(!name||blockNames(getActiveProfile(),kind,true).includes(name)){showToast('空欄や重複した名前は使用できません');renderPalette();renderCatalogSettings();return;}
+      pushHistory();if(!renameCatalogBlock(getActiveProfile(),kind,oldName,name)){historyStack.pop();renderPalette();return;}saveStateToStorage();renderAll();
+    }
+    function beginPaletteRename(kind,encoded,button) {
+      const name=decodeURIComponent(encoded),source=button.closest('[data-palette-name]'),label=source.querySelector('.palette-name'),input=document.createElement('input');let finished=false;source.draggable=false;input.value=name;input.className='palette-name-input';input.setAttribute('aria-label',name+'の新しい名前');label.replaceChildren(input);button.hidden=true;
+      const finish=cancel=>{if(finished)return;finished=true;if(cancel||input.value.trim()===name){renderPalette();return;}renameCatalogInput(kind,encoded,input.value);};input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();finish(false);}if(e.key==='Escape'){e.preventDefault();finish(true);}};input.onblur=()=>finish(false);input.focus();input.select();
+    }
+    function readableBlockInk(color) {const channels=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722>.179?'#152c25':'#ffffff';}
+    function applyCatalogColor(profile,kind,name,color) {
+      const theme=profile.theme||'light';let bucket=profile;if(theme!=='light'){profile.blockThemes||={};bucket=profile.blockThemes[theme]||={};}bucket.blockLooks||={};bucket.blockLooks[kind]||={};bucket.blockLooks[kind][name]={...bucket.blockLooks[kind][name],color,lessonColor:color,fill:'match',textColor:readableBlockInk(color),matchText:true};
+    }
+    function setCatalogColor(kind,encoded,color) {
+      const p=getActiveProfile(),name=decodeURIComponent(encoded);if(!blockNames(p,kind).includes(name)||!/^#[0-9a-f]{6}$/i.test(color))return;if(kind==='subject'){const def=subjectForName(p,name);if((p.theme||'light')==='light'&&(p.subjectColors?.[def.id]||def.color).toLowerCase()!==color.toLowerCase()){updateSubjectColor(def.id,color);return;}pushHistory();p.subjectColorHistory||={};p.subjectColorHistory[def.id]=[...new Set([color,lessonBackground(p,name),...(p.subjectColorHistory[def.id]||[])])].slice(0,12);applyCatalogColor(p,kind,name,color);saveStateToStorage();renderAll();return;}
+      pushHistory();const old=lessonBackground(p,name,kind);p.catalogColorHistory||={};p.catalogColorHistory[kind]||={};p.catalogColorHistory[kind][name]=[...new Set([color,old,...(p.catalogColorHistory[kind][name]||[])])].slice(0,12);applyCatalogColor(p,kind,name,color);saveStateToStorage();renderAll();
+    }
+    function resetCatalogColor(kind,encoded) {
+      const p=getActiveProfile(),name=decodeURIComponent(encoded),theme=p.theme||'light',hex=kind==='subject'?subjectForName(p,name)?.color||'#64748b':kind==='routine'?'#639784':'#6a8fa9';setCatalogColor(kind,encoded,blendBlockColor(hex,theme==='dark'?'#26343d':'#ffffff',theme==='contrast'?.08:theme==='dark'?.26:.14));
+    }
+
+    function renderCatalogSettings() {
+      const p=getActiveProfile(),kind=settingsCatalogKind;document.getElementById('settings-catalog-kind').value=kind;
+      document.getElementById('settings-subject-colors').innerHTML=`<label class="catalog-label-input">一覧の名前<input aria-label="一覧の名前" value="${escapeHtml(catalogLabel(p,kind))}" onchange="saveCatalogLabel('${kind}',this.value)"></label>`+orderedCatalogNames(p,kind).map(name=>{const def=kind==='subject'?subjectForName(p,name):null,col=lessonBackground(p,name,kind),recent=def?p.subjectColorHistory?.[def.id]||[]:p.catalogColorHistory?.[kind]?.[name]||[];return `<div class="subject-color-card"><div class="subject-color-current"><input class="catalog-name-input" aria-label="${escapeHtml(name)}の名前" value="${escapeHtml(name)}" maxlength="80" onchange="renameCatalogInput('${kind}','${encodeInlineName(name)}',this.value)"><input type="color" aria-label="${escapeHtml(name)}の色" value="${col}" onchange="setCatalogColor('${kind}','${encodeInlineName(name)}',this.value)"></div><div class="subject-color-recent">${recent.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).map(c=>`<button class="color-history-swatch" style="background:${c}" aria-label="${escapeHtml(name)}を${c}に戻す" onclick="setCatalogColor('${kind}','${encodeInlineName(name)}','${c}')"></button>`).join('')}<button class="color-default-reset" onclick="resetCatalogColor('${kind}','${encodeInlineName(name)}')">標準色</button><button class="color-default-reset" onclick="openPaletteBlock('${kind}','${encodeInlineName(name)}')">詳細</button></div></div>`;}).join('');
+    }
+    document.addEventListener('dragover',e=>{const target=e.target.closest('#palette-list [data-palette-name]');if(dragPayload?.source==='palette'&&target?.dataset.paletteKind===dragPayload.kind){e.preventDefault();e.dataTransfer.dropEffect='move';}});
+    document.addEventListener('drop',e=>{const target=e.target.closest('#palette-list [data-palette-name]');if(dragPayload?.source==='palette'&&target?.dataset.paletteKind===dragPayload.kind){e.preventDefault();reorderCatalog(dragPayload.kind,dragPayload.name,decodeURIComponent(target.dataset.paletteName));dragPayload=null;}});
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
