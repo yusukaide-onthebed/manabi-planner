@@ -16,6 +16,7 @@ Geminiで作成された単一HTMLの本体を引き継ぎ、GitHub Pagesで公�
 - [検査・公開の実行結果](https://github.com/yusukaide-onthebed/manabi-planner/actions)
 - [別PCでの利用と開発](docs/GITHUB.md)
 - [Codex向け引き継ぎメモ](docs/HANDOFF.md)
+- [共通開発理念の適用と本アプリの設計基準](docs/DESIGN.md)
 
 週案・時間割、複式、先生別のブロック追加・表示設定、ひらがな・ふりがな表記、時数配当表、休日設定、A4・B5印刷プレビューのコードが含まれます。初回公開では元のデザイン・操作を維持しています。
 
