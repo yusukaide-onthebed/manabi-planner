@@ -861,4 +861,10 @@ test('校時パターンの保存失敗では入力を保持し、削除・復�
  reset();run("loadSchoolPattern('normal6')");patternFields();element('school-pattern-name').value='保存失敗検証';const before=run('JSON.stringify(state)');run('originalPatternSave=saveStateToStorage;saveStateToStorage=()=>false');try{assert.equal(run('saveSchoolPattern()'),false);assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('schoolPatternId'),'normal6');assert.equal(run('schoolPatternDraft.name'),'保存失敗検証');run('deleteSchoolPattern();restoreDefaultSchoolPatterns()');assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('historyStack.length'),0);}finally{run('saveStateToStorage=originalPatternSave');}
 });
 
-console.log('時間割の回帰検証が完了しました（146グループ）。');
+test('教科の丸は背景と同色・淡色でも識別でき、既存の配色・表記・先生別設定を変更しない',()=>{
+ const luminance=c=>{const channels=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;};
+ for(const theme of ['light','dark','contrast'])for(const color of ['#e6efeb','#283740','#ffffff','#000000','#bbbbbb']){reset();run(`getActiveProfile().theme='${theme}';applyCatalogColor(getActiveProfile(),'subject','理科','${color}')`);const before=run('JSON.stringify(state)'),marker=run("paletteMarkerColor(getActiveProfile(),'理科')"),bg=run("blockAppearance(getActiveProfile(),'subject','理科').background");const a=luminance(marker),b=luminance(bg);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=3);assert.equal(run('JSON.stringify(state)'),before);run("getActiveProfile().textMode='hiragana'");assert.equal(run("paletteMarkerColor(getActiveProfile(),'理科')"),marker);}
+ reset();assert.equal(run("paletteMarkerColor(getActiveProfile(),'理科')"),run("getSubjectColorByName(getActiveProfile(),'理科')"));run("getActiveProfile().blockLooks={subject:{'理科':{color:'invalid'}}}");assert.match(run("paletteMarkerColor(getActiveProfile(),'理科')"),/^#[0-9a-f]{6}$/i);
+});
+
+console.log('時間割の回帰検証が完了しました（147グループ）。');

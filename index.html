@@ -1293,7 +1293,7 @@
         const stats = computeSubjectStats(p, priorityGrade, priorityScope === 'term' ? currentTerm(p) : 'year');
         const rows = subjectDefs(p).filter(s=>!isCatalogHidden(p,'subject',s.name)).map(s => {
           const rem = Math.max(0, Math.round((stats.planned[s.id] || 0) - (stats.actual[s.id] || 0)));
-          const color = blockAppearance(p,'subject',s.name).color;
+          const color = paletteMarkerColor(p,s.name);
           return { ...s, rem, color };
         }).sort((a,b)=>orderedCatalogNames(p,'subject').indexOf(a.name)-orderedCatalogNames(p,'subject').indexOf(b.name));
 
@@ -3118,6 +3118,15 @@
       const spec={fontSize:14,height:48,...base,...themeAppearance(profile,theme,kind),...themeBlockLook(profile,kind,name,theme)};
       const color=spec.color||(kind==='subject'?getSubjectColorByName(profile,name):kind==='routine'?'#71998d':'#658b9e');
       return {...spec,color,listTextColor:spec.matchText!==false?spec.textColor:spec.listTextColor||spec.textColor,background:spec.fill==='match'?lessonBackground(profile,name,kind,theme):spec.fill==='white'?(theme==='dark'?'#293740':'#ffffff'):validBlockColor(spec.background,base.background)};
+    }
+
+    function paletteMarkerColor(profile,name) {
+      const spec=blockAppearance(profile,'subject',name),background=validBlockColor(spec.background,'#ffffff'),original=validBlockColor(spec.color,subjectForName(profile,name)?.color||'#64748b');
+      const luminance=color=>{const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
+      const bg=luminance(background),visible=color=>{const value=luminance(color);return (Math.max(bg,value)+.05)/(Math.min(bg,value)+.05)>=3;};
+      if(visible(original))return original;
+      // Adjust only the rendered marker; saved colors and the lesson/list backgrounds stay intact.
+      const ink=readableBlockInk(background);for(let step=1;step<=20;step++){const color=blendBlockColor(original,ink,1-step/20);if(visible(color))return color;}return ink;
     }
 
 
