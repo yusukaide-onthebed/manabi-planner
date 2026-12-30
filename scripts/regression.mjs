@@ -498,7 +498,7 @@ test('直接入力はテンプレートだけへ保存し、元文章が変わ�
 
 test('直接入力のHTMLを文字として扱い、変更前の文章の読みを引き継がない',()=>{
  reset();run("var directDesign=getPrintDesign(getActiveProfile());storePrintTextOverride(directDesign,'custom:test','元の文章','<img src=x onerror=alert(1)>')");const out=run("printTextField(getActiveProfile(),directDesign,'custom:test','見出し','元の文章')");assert.ok(!out.includes('<img src'));assert.ok(out.includes('&lt;img'));
- run("storePrintTextOverride(directDesign,'custom:reading','分数','国語')");const ruby=run("printTextField(getActiveProfile(),directDesign,'custom:reading','教科','分数',{mode:'ruby',reading:'ぶんすう'})");assert.ok(ruby.includes('<ruby>国語<rt>こくご</rt></ruby>'));assert.ok(!ruby.includes('<rt>ぶんすう</rt>'));
+ run("storePrintTextOverride(directDesign,'custom:reading','分数','国語')");const literal=run("printTextField(getActiveProfile(),directDesign,'custom:reading','教科','分数',{mode:'ruby',reading:'ぶんすう'})");assert.ok(literal.endsWith('>国語</span>'));assert.ok(!literal.includes('<ruby>'));run("directDesign.textFormats['custom:reading'].literalText=false;directDesign.textFormats['custom:reading'].mode='ruby'");const ruby=run("printTextField(getActiveProfile(),directDesign,'custom:reading','教科','分数',{mode:'ruby',reading:'ぶんすう'})");assert.ok(ruby.includes('<ruby>国語<rt>こくご</rt></ruby>'));assert.ok(!ruby.includes('<rt>ぶんすう</rt>'));
 });
 
 test('B5縦横とA4の寸法・印刷設定・列幅を分けて保存する',()=>{
@@ -961,4 +961,26 @@ test('校時一覧は削除済みを独立表示し、新規と標準の選択�
  reset();run("newSchoolPattern(false);setSchoolPatternTab('deleted')");assert.match(element('school-pattern-list').innerHTML,/削除済みのパターンはありません/);run("setSchoolPatternTab('active');loadSchoolPattern('wed5')");assert.match(element('school-pattern-list').innerHTML,/data-pattern-id="wed5" aria-current="true"/);run("deleteSchoolPattern();setSchoolPatternTab('deleted')");assert.match(element('school-pattern-list').innerHTML,/完全削除/);assert.ok(!element('school-pattern-list').innerHTML.includes('<details'));run('newSchoolPattern(false)');assert.equal(run('schoolPatternId'),'');assert.equal(run('schoolPatternTab'),'active');
 });
 
-console.log('時間割の回帰検証が完了しました（167グループ）。');
+test('手入力した混在表記は学級・単語・以前の個別ひらがな設定より優先する',()=>{
+ reset();run("getActiveProfile().textMode='hiragana';getActiveProfile().displayWords={'1年1組 しゅうかん予定表':{mode:'hiragana',reading:'いちねんいちくみ しゅうかんよていひょう'}};openTemplateEditor();getPrintDesign(getDesignProfile()).textFormats={'title:text':{mode:'hiragana',fontSize:19,bold:true}};storePrintTextOverride(getPrintDesign(getDesignProfile()),'title:text','元の見出し','1年1組 しゅうかん予定表')");
+ const output=run("printTextField(getDesignProfile(),getPrintDesign(getDesignProfile()),'title:text','表題','元の見出し')");assert.ok(output.endsWith('>1年1組 しゅうかん予定表</span>'));assert.match(output,/data-print-mode="kanji"/);assert.match(output,/font-size:19px;font-weight:700/);
+ run("storePrintTextOverride(getPrintDesign(getDesignProfile()),'heading:day:1','(月)','(月)')");assert.ok(run("printTextField(getDesignProfile(),getPrintDesign(getDesignProfile()),'heading:day:1','曜日','(月)')").endsWith('>(月)</span>'));
+ for(const mode of ['kanji','ruby','hiragana']){run(`getDesignProfile().textMode='${mode}'`);assert.ok(run("printTextField(getDesignProfile(),getPrintDesign(getDesignProfile()),'heading:day:1','曜日','(月)')").endsWith('>(月)</span>'));}
+});
+
+test('既存の手入力も再変換せず、明示した個別モードと変更後の週の自動表記を保持する',()=>{
+ reset();run("getActiveProfile().textMode='hiragana';getActiveProfile().printDesign={version:2,headerMm:0,footerMm:0,fontSize:13,fontFamily:'gothic',images:[],textFormats:{a:{textSource:'原文',textValue:'国語とさんすう'},b:{textSource:'原文',textValue:'国語',mode:'ruby'},c:{textSource:'原文',textValue:'国語',mode:'hiragana'}}}");
+ assert.ok(run("printTextField(getActiveProfile(),getPrintDesign(getActiveProfile()),'a','本文','原文')").endsWith('>国語とさんすう</span>'));assert.ok(run("printTextField(getActiveProfile(),getPrintDesign(getActiveProfile()),'b','本文','原文')").includes('<ruby>国語<rt>こくご</rt></ruby>'));assert.ok(run("printTextField(getActiveProfile(),getPrintDesign(getActiveProfile()),'c','本文','原文')").endsWith('>こくご</span>'));
+ run("storePrintTextOverride(getPrintDesign(getActiveProfile()),'a','原文','国語')");assert.ok(run("printTextField(getActiveProfile(),getPrintDesign(getActiveProfile()),'a','本文','算数')").endsWith('>さんすう</span>'));assert.ok(run("printTextField(getActiveProfile(),getPrintDesign(getActiveProfile()),'untouched','本文','国語')").endsWith('>こくご</span>'));
+});
+
+test('手入力の後に選んだ表記変更は反映し、再入力すると入力内容を優先する',()=>{
+ reset();run("getActiveProfile().textMode='hiragana';openTemplateEditor();storePrintTextOverride(getPrintDesign(getDesignProfile()),'heading:day:1','(月)','(月)');selectedPrintText='heading:day:1';selectedPrintTexts=['heading:day:1'];updateSelectedPrintTextMode('hiragana')");assert.ok(run("printTextField(getDesignProfile(),getPrintDesign(getDesignProfile()),'heading:day:1','曜日','(月)')").endsWith('>(げつ)</span>'));
+ run("updateSelectedPrintTextMode('ruby');storePrintTextOverride(getPrintDesign(getDesignProfile()),'heading:day:1','(月)','月よう日')");assert.ok(run("printTextField(getDesignProfile(),getPrintDesign(getDesignProfile()),'heading:day:1','曜日','(月)')").endsWith('>月よう日</span>'));
+});
+
+test('手入力を優先する設定は名前付き保存・再読込・Undo・Redoで維持する',()=>{
+ reset();const weeks=run('JSON.stringify(getActiveProfile().weeks)');run("getActiveProfile().textMode='hiragana';openTemplateEditor();pushDesignHistory();storePrintTextOverride(getPrintDesign(getDesignProfile()),'heading:day:1','(月)','月よう日');persistDesignChange();undoPrintDesign()");assert.equal(run("getPrintDesign(getDesignProfile()).textFormats?.['heading:day:1']"),undefined);run("undoPrintDesign(true);namePrintTemplate('手入力優先');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run("getPrintDesign(getActiveProfile()).textFormats['heading:day:1'].literalText"),true);assert.ok(run("printTextField(getActiveProfile(),getPrintDesign(getActiveProfile()),'heading:day:1','曜日','(月)')").endsWith('>月よう日</span>'));assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),weeks);
+});
+
+console.log('時間割の回帰検証が完了しました（171グループ）。');
