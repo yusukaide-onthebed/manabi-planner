@@ -842,7 +842,7 @@ test('深夜まで延びた場合も時間を循環させず授業時間を維�
 });
 
 test('校時の編集一覧には標準6校時と5校時を初期状態から含める',()=>{
- reset();run('newSchoolPattern(false)');const choices=element('school-pattern-choice').innerHTML;assert.match(choices,/value="normal6"/);assert.match(choices,/value="wed5"/);
+ reset();run('newSchoolPattern(false)');const choices=element('school-pattern-list').innerHTML;assert.match(choices,/data-pattern-id="normal6"/);assert.match(choices,/data-pattern-id="wed5"/);
 });
 
 test('時数換算と日課の変更を途中の校時追加・保存・再読込でも維持する',()=>{
@@ -937,4 +937,28 @@ test('全体の文字サイズ操作は個別文字サイズや欄の表示値�
  reset();run("openTemplateEditor();getPrintDesign(getDesignProfile()).cellFonts={'2:p1:3':20};getPrintDesign(getDesignProfile()).textFormats={'title:text':{fontSize:24}};");element('design-font-size').value=30;run('stepGlobalPrintSize(1)');assert.equal(run('getPrintDesign(getDesignProfile()).fontSize'),14);assert.equal(run("getPrintDesign(getDesignProfile()).cellFonts['2:p1:3']"),20);assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['title:text'].fontSize"),24);run('undoPrintDesign()');assert.equal(run('getPrintDesign(getDesignProfile()).fontSize'),13);
 });
 
-console.log('時間割の回帰検証が完了しました（161グループ）。');
+test('左右の印刷余白は画像座標・適用済み設定から独立し、保存・リセット・Undoに対応する',()=>{
+ reset();run("openTemplateEditor();getPrintDesign(getDesignProfile()).images=[{id:'fixed',x:20,y:24,width:30,height:20,rotation:0,zone:'page'}];updatePrintDesign('leftMm',12);updatePrintDesign('rightMm',18)");assert.equal(run('getPrintDesign(getActiveProfile()).leftMm'),undefined);assert.equal(run('getPrintDesign(getDesignProfile()).leftMm'),12);assert.equal(run("JSON.stringify(getPrintDesign(getDesignProfile()).images[0])"),JSON.stringify({id:'fixed',x:20,y:24,width:30,height:20,rotation:0,zone:'page'}));run("updatePrintDesign('headerMm',7);resetPrintMargins()");for(const key of ['headerMm','footerMm','leftMm','rightMm'])assert.equal(run(`getPrintDesign(getDesignProfile()).${key}`),0);run("undoPrintDesign();namePrintTemplate('左右余白');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run('getPrintDesign(getActiveProfile()).leftMm'),12);assert.equal(run('getPrintDesign(getActiveProfile()).rightMm'),18);
+});
+
+test('使用中の独自パターンを完全削除しても過去の7校時・時刻・集計・週コピーを保持する',()=>{
+ reset();run("getActiveProfile().schedulePatterns={seven:{...cloneData(SCHEDULE_PATTERNS.normal6),name:'完全削除テスト',dismissal:'16:30'}};getActiveProfile().schedulePatterns.seven.slots.push({id:'p7',label:'7校時',time:'15:30-16:15',isClass:true,ratioKey:'short'});updateDayPattern('2026-12-22','seven');getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-22','p7').isSplit=false;getSlotEntry(getActiveProfile(),'2026-12-21','2026-12-22','p7').merged={subjectName:'算数'};copyCurrentWeek();loadSchoolPattern('seven');deleteSchoolPattern()");const stats=run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'term2'))");run("requestPurgePattern('seven');confirmPurgePattern()");assert.equal(run('getActiveProfile().schedulePatterns.seven'),undefined);assert.equal(run("schoolPatternArchiveHTML().includes('完全削除テスト')"),false);assert.equal(run("slotKind(getActiveProfile(),'2026-12-22','p7')"),'subject');assert.equal(run("JSON.stringify(computeSubjectStats(getActiveProfile(),3,'term2'))"),stats);assert.equal(run("schedulePattern(getActiveProfile(),'seven',getActiveProfile().weeks['2026-12-21'],'2026-12-22').dismissal"),'16:30');assert.match(run("dayPatternOptions(getActiveProfile(),getActiveProfile().weeks['2026-12-21'],'2026-12-22')"),/完全削除テスト（保存済み）/);run("state=loadState();getActiveProfile().currentWeekMonday='2026-12-28';pasteCopiedWeek()");assert.equal(run("slotKind(getActiveProfile(),'2026-12-29','p7')"),'subject');const output=run("buildPrintSheetHTML(getActiveProfile(),getActiveProfile().weeks['2026-12-28'],getVisibleDates(getActiveProfile(),'2026-12-28'))");assert.match(output,/7校時/);assert.match(output,/16:30/);
+});
+
+test('完全削除は確認取消・Undo・Redoに対応し、他の先生と授業内容を変更しない',()=>{
+ reset();run("getActiveProfile().schedulePatterns={unused:{...cloneData(SCHEDULE_PATTERNS.wed5),name:'未使用'}};loadSchoolPattern('unused');deleteSchoolPattern();requestPurgePattern('unused');closePurgePattern()");assert.ok(run('getActiveProfile().schedulePatterns.unused'));const other=run('JSON.stringify(state.profiles[1])'),cells=run('JSON.stringify(getActiveProfile().weeks)');run("requestPurgePattern('unused');confirmPurgePattern()");assert.equal(run('getActiveProfile().schedulePatterns.unused'),undefined);assert.equal(run('JSON.stringify(state.profiles[1])'),other);assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),cells);run('undoAction()');assert.ok(run('getActiveProfile().schedulePatterns.unused'));assert.equal(run('availableSchedulePatterns(getActiveProfile()).unused'),undefined);run('redoAction()');assert.equal(run('getActiveProfile().schedulePatterns.unused'),undefined);
+});
+
+test('標準の完全削除後も原本を復元でき、適用済みの変更版は保持する',()=>{
+ reset();run("getActiveProfile().schedulePatterns={normal6:{...cloneData(SCHEDULE_PATTERNS.wed5),name:'以前の変更版'}};loadSchoolPattern('normal6');deleteSchoolPattern();requestPurgePattern('normal6');confirmPurgePattern()");assert.equal(run('availableSchedulePatterns(getActiveProfile()).normal6'),undefined);assert.equal(run("schoolPatternArchiveHTML().includes('以前の変更版')"),false);assert.equal(run("schedulePattern(getActiveProfile(),'normal6',getActiveProfile().weeks['2026-12-21'],'2026-12-22').name"),'以前の変更版');run('restoreDefaultSchoolPatterns()');assert.equal(run('availableSchedulePatterns(getActiveProfile()).normal6.name'),'通常6校時');assert.equal(run("schedulePattern(getActiveProfile(),'normal6',getActiveProfile().weeks['2026-12-21'],'2026-12-22').name"),'以前の変更版');run("updateDayPattern('2026-12-22','normal6')");assert.equal(run("schedulePattern(getActiveProfile(),'normal6',getActiveProfile().weeks['2026-12-21'],'2026-12-22').name"),'通常6校時');
+});
+
+test('完全削除の保存失敗では定義・参照・履歴を戻し、確認画面を維持する',()=>{
+ reset();run("getActiveProfile().schedulePatterns={failure:cloneData(SCHEDULE_PATTERNS.normal6)};loadSchoolPattern('failure');deleteSchoolPattern();requestPurgePattern('failure')");const before=run('JSON.stringify(state)'),history=run('JSON.stringify(historyStack)'),original=context.localStorage.setItem;context.localStorage.setItem=()=>{throw Error('quota')};try{run('confirmPurgePattern()');assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('JSON.stringify(historyStack)'),history);assert.equal(run('pendingPurgePattern.id'),'failure');assert.equal(element('purge-pattern-modal').classList.contains('hidden'),false);}finally{context.localStorage.setItem=original;run('closePurgePattern()');}
+});
+
+test('校時一覧は削除済みを独立表示し、新規と標準の選択を区別する',()=>{
+ reset();run("newSchoolPattern(false);setSchoolPatternTab('deleted')");assert.match(element('school-pattern-list').innerHTML,/削除済みのパターンはありません/);run("setSchoolPatternTab('active');loadSchoolPattern('wed5')");assert.match(element('school-pattern-list').innerHTML,/data-pattern-id="wed5" aria-current="true"/);run("deleteSchoolPattern();setSchoolPatternTab('deleted')");assert.match(element('school-pattern-list').innerHTML,/完全削除/);assert.ok(!element('school-pattern-list').innerHTML.includes('<details'));run('newSchoolPattern(false)');assert.equal(run('schoolPatternId'),'');assert.equal(run('schoolPatternTab'),'active');
+});
+
+console.log('時間割の回帰検証が完了しました（167グループ）。');
