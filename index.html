@@ -406,6 +406,11 @@
     .template-sidebar>select,.template-sidebar>input{width:100%;min-width:0;border:1px solid #cfdbd5;border-radius:7px;padding:8px;background:var(--bg-surface);color:var(--ink-primary);}
     .template-sidebar button,.template-sidebar .ribbon-upload{padding:8px 10px;border:1px solid var(--walnut-border);border-radius:7px;cursor:pointer;text-align:center;}
     .template-sidebar>button,.template-sidebar>.ribbon-upload{background:var(--bg-surface);color:var(--ink-primary);}
+    .print-layout-tools{border-top:1px solid var(--walnut-border);padding-top:10px;}
+    .print-layout-tools summary{cursor:pointer;font-weight:600;margin-bottom:8px;}
+    .print-layout-tools button{width:100%;margin:3px 0;background:var(--bg-surface);color:var(--ink-primary);}
+    .print-layout-tools label{display:flex;align-items:center;justify-content:space-between;margin-top:7px;}
+    .print-layout-tools input[type=range]{width:100%;accent-color:#39745e;}
     .template-library-heading,.template-save-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;}.template-library-heading>button{padding:2px 10px;font-size:18px;}.template-save-actions>button{flex:1;}.template-save-actions .primary-action{background:#1e3932;color:white;}.template-save-actions>button:disabled{opacity:.4;cursor:default;}
     .template-ribbon{flex-wrap:nowrap;gap:8px;padding:8px 14px;overflow-x:auto;}.template-ribbon>label{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;}.template-ribbon button,.template-ribbon input,.template-ribbon select{height:31px;border:1px solid #d4deda;border-radius:6px;padding:4px 9px;font-size:12px;background:var(--bg-surface);color:var(--ink-primary);}.template-ribbon button{min-width:33px;}.template-ribbon input{width:56px;text-align:center;}.template-ribbon #print-design-undo{margin-left:8px;}.template-ribbon button:disabled{opacity:.35;}
     .template-sidebar #print-options-popover{border:0;border-left:2px solid #c7d8cf;padding:2px 0 2px 9px;border-radius:0;box-shadow:none;margin:0;}.template-sidebar #print-options-grid{display:flex;flex-direction:column;gap:8px;}.template-sidebar #print-options-grid label{display:flex;gap:7px;align-items:center;font-size:12px;}.template-sidebar #print-options-popover button{margin-top:12px;font-size:11px;width:100%;}
@@ -803,7 +808,7 @@
       <div class="template-ribbon">
         <label>用紙<select id="design-orientation" aria-label="用紙" onchange="updatePrintDesign('orientation',this.value)"><option value="landscape">A4 横</option><option value="portrait">A4 縦</option><option value="b5-landscape">B5 横</option><option value="b5-portrait">B5 縦</option></select></label>
         <select id="design-font" aria-label="全体の字体" onchange="updatePrintDesign('fontFamily',this.value)"><option value="gothic">ゴシック</option><option value="maru">丸ゴシック</option><option value="mincho">明朝</option></select>
-        <span class="direct-font-toolbar"><button aria-label="全体の文字を小さく" onclick="stepGlobalPrintSize(-1)">−</button><input id="design-font-size" aria-label="全体の文字サイズ" type="number" min="10" max="36" onchange="updatePrintDesign('fontSize',this.value)"><button aria-label="全体の文字を大きく" onclick="stepGlobalPrintSize(1)">＋</button></span>
+        <span class="direct-font-toolbar" data-hover-tip="全体の基準サイズです。1枚に収まるよう自動縮小します。個別に指定した文字サイズは保持します"><button aria-label="全体の文字を小さく" onclick="stepGlobalPrintSize(-1)">−</button><input id="design-font-size" aria-label="全体の文字サイズ" type="number" min="10" max="36" onchange="updatePrintDesign('fontSize',this.value)"><button aria-label="全体の文字を大きく" onclick="stepGlobalPrintSize(1)">＋</button></span>
         <button id="print-design-undo" onclick="undoPrintDesign()" data-hover-tip="元に戻す（Ctrl / ⌘ + Z）" aria-label="元に戻す">↶</button><button id="print-design-redo" onclick="undoPrintDesign(true)" data-hover-tip="やり直す（Ctrl / ⌘ + Y）" aria-label="やり直す">↷</button>
       </div>
       <div class="template-layout">
@@ -815,7 +820,8 @@
           <label class="ribbon-upload">画像を挿入<input id="design-image-file" type="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange="addDesignImages(this.files)"></label>
           <button id="print-options-toggle" onclick="togglePrintOptionsPopover()" aria-expanded="false">配布表示項目</button>
           <div id="print-options-popover" class="hidden"><div id="print-options-grid"></div><button onclick="applyMinimalPrintPreset()">名前なしシンプル配布</button></div>
-          <button onclick="resetPrintColumnWidths()" data-hover-tip="ドラッグして調整した列幅を標準へ戻します">列幅をリセット</button>
+          <details class="print-layout-tools" open><summary>列幅</summary><button onclick="equalizePrintColumns('weekdays')">月～金を等間隔</button><button onclick="equalizePrintColumns('all')">日～土を等間隔</button><button onclick="resetPrintColumnWidths()" data-hover-tip="ドラッグして調整した列幅を標準へ戻します">列幅をリセット</button></details>
+          <details class="print-layout-tools" open><summary>上下の余白</summary><label for="print-margin-top">上 <output id="print-margin-top-value"></output></label><input id="print-margin-top" type="range" min="0" max="80" step="1" oninput="document.getElementById('print-margin-top-value').textContent=(8+Number(this.value))+' mm'" onchange="updatePrintDesign('headerMm',this.value)"><label for="print-margin-bottom">下 <output id="print-margin-bottom-value"></output></label><input id="print-margin-bottom" type="range" min="0" max="80" step="1" oninput="document.getElementById('print-margin-bottom-value').textContent=(8+Number(this.value))+' mm'" onchange="updatePrintDesign('footerMm',this.value)"><button onclick="resetPrintMargins()">余白をリセット</button></details>
           <label class="print-position-choice">用紙内の位置<select id="print-vertical-align" onchange="setPrintVerticalAlign(this.value)"><option value="top">上寄せ</option><option value="center">上下中央</option></select></label><button onclick="requestResetPrintTemplate()">初期設定に戻す</button>
         </aside>
         <div id="template-canvas-viewport" class="template-canvas-viewport"><div id="template-stage"><div id="template-page" class="a4-sheet" tabindex="0" aria-label="テンプレートのページ" onpointerdown="templateCanvasPointer(event)" oncontextmenu="templateCanvasContext(event)"></div></div></div>
@@ -1052,7 +1058,7 @@
             delete parsed.holidays['2026-12-23'];
             parsed.holidays['2026-02-23'] = '天皇誕生日';
           }
-          for(const p of parsed.profiles||[]){normalizeCatalogHidden(p);normalizeTemplateNames(p);if(!p.holidayStyleVersion){if(!p.holidayDisplayStyle||p.holidayDisplayStyle==='hatch')p.holidayDisplayStyle='gray';p.holidayStyleVersion=2;}}
+          for(const p of parsed.profiles||[]){normalizeCatalogHidden(p);normalizeTemplateNames(p);getEditorFormat(p);if(!p.holidayStyleVersion){if(!p.holidayDisplayStyle||p.holidayDisplayStyle==='hatch')p.holidayDisplayStyle='gray';p.holidayStyleVersion=2;}}
           const years=[new Date().getFullYear(),new Date().getFullYear()+1];for(const p of parsed.profiles||[])for(const monday of Object.keys(p.weeks||{}))years.push(Number(monday.slice(0,4)));ensureHolidayYears(parsed,years);return parsed;
         }
       } catch (e) { console.warn(e); }
@@ -1352,6 +1358,7 @@
     function renderEditorView() {
       const p = getActiveProfile();renderHoursSidebar();updateWeekPasteButton();
       const week = ensureWeekData(p, p.currentWeekMonday);
+      if(!p.editorFormat){p.editorFormat=getEditorFormat(p);saveStateToStorage();}
       const dates = getVisibleDates(p, p.currentWeekMonday);
       if(ensureHolidayYears(state,dates.map(d=>Number(d.slice(0,4)))))saveStateToStorage();
       const isMulti = p.type === 'multi';
@@ -1367,7 +1374,7 @@
       document.getElementById('shortcut-hints').textContent=`前週：${bindingHint('previousWeek')}　翌週：${bindingHint('nextWeek')}　今週：${bindingHint('currentWeek')}　一覧：${bindingHint('subjects')} / ${bindingHint('routines')} / ${bindingHint('items')}`;
 
 
-      const fmt = week.format || { fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center' };
+      const fmt = { fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center', ...week.format, ...getEditorFormat(p) };
       document.getElementById('fmt-font').value = fmt.fontFamily;
       document.getElementById('fmt-size').value = String(fmt.fontSize);
       document.getElementById('lesson-shape-select').value=p.lessonShape||'rounded';document.getElementById('timetable-table').dataset.lessonShape=p.lessonShape||'rounded';
@@ -1770,10 +1777,21 @@
       ensureWeekData(p, p.currentWeekMonday).notice = val;
       saveStateToStorage();
     }
+    function getEditorFormat(profile) {
+      if(!profile.editorFormat){
+        const previous=profile.weeks?.[profile.currentWeekMonday]?.format;
+        if(!previous)return {fontFamily:'gothic',fontSize:13};
+        profile.editorFormat={fontFamily:['gothic','maru','mincho'].includes(previous.fontFamily)?previous.fontFamily:'gothic',fontSize:[11,13,15].includes(Number(previous.fontSize))?Number(previous.fontSize):13};
+      }
+      return profile.editorFormat;
+    }
     function updateFormat(key, val) {
       const p = getActiveProfile();
       const w = ensureWeekData(p, p.currentWeekMonday);
-      w.format = Object.assign({ fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center' }, w.format, { [key]: val });
+      if(key==='fontFamily'||key==='fontSize'){
+        if(key==='fontFamily'&&!['gothic','maru','mincho'].includes(val)||key==='fontSize'&&![11,13,15].includes(Number(val)))return;
+        p.editorFormat={...getEditorFormat(p),[key]:key==='fontSize'?Number(val):val};
+      }else w.format = Object.assign({ fontFamily: 'gothic', fontSize: 13, bold: false, italic: false, underline: false, textAlign: 'center' }, w.format, { [key]: val });
       saveStateToStorage();
       renderEditorView();
     }
@@ -2072,7 +2090,11 @@
     });
     document.addEventListener('keydown', e => {
       if(blockPointer?.active&&['Control','Meta','Shift','Alt'].includes(e.key)){refreshBlockDragFeedback(e);return;}
-      if(e.isComposing)return;
+      if(e.isComposing||e.keyCode===229)return;
+      if(!document.getElementById('day-name-modal').classList.contains('hidden')){
+        if(e.key==='Enter'&&e.target.id==='day-name-value'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){e.preventDefault();saveDayNameEditor();}
+        else if(e.key==='Escape'){e.preventDefault();closeDayNameEditor();}return;
+      }
       if(!document.getElementById('item-remove-modal').classList.contains('hidden')){if(e.key==='Escape')closeItemRemoval();return;}
       if(!document.getElementById('purge-subject-modal').classList.contains('hidden')){if(e.key==='Escape')closePurgeSubject();return;}if(!document.getElementById('template-action-modal').classList.contains('hidden')){if(e.key==='Escape')closeTemplateAction();return;}
       if(templateDraft&&['Escape','Enter'].includes(e.key)&&cropImageId){e.preventDefault();finishImageCrop();return;}if(templateDraft&&e.key==='Escape'&&!document.getElementById('text-context-menu').classList.contains('hidden')){e.preventDefault();closeTextContextMenu();return;}
@@ -2340,6 +2362,7 @@
     function renderDesignControls() {
       document.getElementById('print-vertical-align').value=getPrintDesign(getDesignProfile()).verticalAlign||'top';
       const p=getDesignProfile(),d=getPrintDesign(p),owner=getActiveProfile();
+      for(const [side,key] of [['top','headerMm'],['bottom','footerMm']]){document.getElementById('print-margin-'+side).value=Number(d[key])||0;document.getElementById('print-margin-'+side+'-value').textContent=(8+(Number(d[key])||0))+' mm';}
       document.getElementById('template-delete').disabled=!templateDraft?.templateId;
       document.getElementById('print-design-undo').disabled=!designHistory.length;document.getElementById('print-design-redo').disabled=!designRedo.length;
       document.getElementById('template-name').value=templateDraft?.name||'';
@@ -2988,6 +3011,23 @@
       if(!templateDraft)return;const p=getDesignProfile(),dates=getVisibleDates(p,p.currentWeekMonday),d=getPrintDesign(p);pushDesignHistory();delete d.columnLayouts?.[printColumnLayoutKey(p,dates)];persistDesignChange();refreshPrintPreview();showToast('この曜日構成の列幅を標準に戻しました');
     }
 
+    function equalizedPrintWidths(widths,weekdays,scope) {
+      const indices=weekdays.map((day,i)=>scope==='all'||day>=1&&day<=5?i+1:-1).filter(i=>i>0);
+      const next=[...widths];if(indices.length<2)return next;
+      const average=indices.reduce((sum,i)=>sum+widths[i],0)/indices.length;indices.forEach(i=>next[i]=average);return next;
+    }
+    function equalizePrintColumns(scope) {
+      if(!templateDraft||!['weekdays','all'].includes(scope))return;
+      const table=document.getElementById('template-page').querySelector('.print-clean-table');if(!table)return;
+      const heads=[...table.querySelectorAll('thead th')],widths=heads.map(head=>head.getBoundingClientRect().width),days=heads.slice(1).map(head=>Number(head.dataset.weekday)),next=equalizedPrintWidths(widths,days,scope),total=widths.reduce((a,b)=>a+b,0);
+      if(!total||next.every((n,i)=>Math.abs(n-widths[i])<.01))return;
+      pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.columnLayouts||={};d.columnLayouts[table.dataset.columnLayout]=next.map(width=>width/total);persistDesignChange();refreshPrintPreview();renderDesignControls();
+    }
+    function resetPrintMargins() {
+      if(!templateDraft)return;const d=getPrintDesign(getDesignProfile());if(!d.headerMm&&!d.footerMm)return;
+      pushDesignHistory();d.headerMm=0;d.footerMm=0;persistDesignChange();renderDesignControls();refreshPrintPreview();
+    }
+
     function renderPrintSelection(sheet=document.getElementById('template-page')) {sheet.querySelectorAll('.print-font-handle').forEach(el=>el.remove());sheet.querySelectorAll('.print-cell-selected').forEach(el=>el.classList.remove('print-cell-selected'));}
 
     function printFontLimits(key=selectedPrintCell) {
@@ -3025,7 +3065,7 @@
         const delta=(e.clientX-g.startX)/g.scale;g.moved||=Math.abs(delta)>.5;const next=resizePrintColumnPair(g.widths,g.index,delta);d.columnLayouts||={};d.columnLayouts[g.key]=next.map(width=>width/g.total);
       }else{
         const size=fontSizeFromDrag(g.font,g.handle,g.startX,g.startY,e.clientX,e.clientY,g.cx,g.cy,printFontLimits(g.key).max);g.moved||=size!==g.font;d.cellFonts||={};d.cellFonts[g.key]=size;
-        const cell=sheet.querySelector('[data-print-key="'+g.key+'"]');if(cell){cell.style.fontSize=size+'px';cell.querySelectorAll('.print-course,.print-detail,.lesson-items').forEach(el=>el.style.fontSize='');}document.getElementById('design-font-size').value=size;
+        const cell=sheet.querySelector('[data-print-key="'+g.key+'"]');if(cell){cell.style.fontSize=size+'px';cell.querySelectorAll('.print-course,.print-detail,.lesson-items').forEach(el=>el.style.fontSize='');}
       }
       fitPrintPage(sheet);
     }

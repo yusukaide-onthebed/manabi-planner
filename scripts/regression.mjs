@@ -908,4 +908,33 @@ test('一覧の隙間・端とブロックの中央を異なるドロップ操�
  for(const y of [0,4,10])assert.deepEqual(position(y),{target:'国語',placement:'before'});assert.deepEqual(position(34),{target:'国語',placement:'swap'});assert.deepEqual(position(62),{target:'国語',placement:'after'});assert.deepEqual(position(67),{target:'算数',placement:'before'});assert.deepEqual(position(100),{target:'算数',placement:'swap'});for(const y of [195,196,250])assert.deepEqual(position(y),{target:'理科',placement:'after'});assert.equal(run('catalogDropPosition([],0)'),null);
 });
 
-console.log('時間割の回帰検証が完了しました（156グループ）。');
+test('休日名は入力欄のEnterで保存し、IME確定や修飾キーでは保存しない',()=>{
+ reset();for(const [id,e] of elements)if(id.endsWith('-modal'))e.classList.add('hidden');run("openDayNameEditor('2026-12-20')");element('day-name-value').value='学校休業日';
+ const press=extra=>listeners.get('keydown')[0]({key:'Enter',target:{id:'day-name-value'},preventDefault(){},...extra});
+ for(const extra of [{isComposing:true},{keyCode:229},{ctrlKey:true},{shiftKey:true},{target:{id:'cancel-button'}}]){press(extra);assert.equal(element('day-name-modal').classList.contains('hidden'),false);}
+ press({});assert.equal(run("ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday).holidayNames['2026-12-20']"),'学校休業日');assert.equal(element('day-name-modal').classList.contains('hidden'),true);
+ run("openDayNameEditor('2026-12-20')");element('day-name-value').value='未保存';press({key:'Escape'});assert.equal(run("ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday).holidayNames['2026-12-20']"),'学校休業日');
+});
+
+test('編集用の字体とサイズは先生別に全週で共有し、週のコピーや印刷設定から独立する',()=>{
+ reset();run("ensureWeekData(getActiveProfile(),'2026-12-21').format={fontFamily:'maru',fontSize:15,bold:true};saveStateToStorage();state=loadState()");assert.equal(run('getEditorFormat(getActiveProfile()).fontFamily'),'maru');
+ run("updateFormat('fontFamily','mincho');updateFormat('fontSize','11');getActiveProfile().currentWeekMonday='2026-12-28';ensureWeekData(getActiveProfile(),'2026-12-28').format={fontFamily:'gothic',fontSize:15};saveStateToStorage();state=loadState()");assert.equal(run('getEditorFormat(getActiveProfile()).fontFamily'),'mincho');assert.equal(run('getEditorFormat(getActiveProfile()).fontSize'),11);assert.equal(run('getPrintDesign(getActiveProfile()).fontSize'),13);assert.equal(run('getEditorFormat(state.profiles[1]).fontSize'),13);
+ run("updateFormat('fontSize',900);updateFormat('fontFamily','invalid')");assert.equal(run('getEditorFormat(getActiveProfile()).fontSize'),11);assert.equal(run('getEditorFormat(getActiveProfile()).fontFamily'),'mincho');assert.equal(run("getActiveProfile().weeks['2026-12-21'].format.bold"),true);
+});
+
+test('列幅の均等化は表示中の対象曜日だけをそろえ、校時列・対象外・総幅を保持する',()=>{
+ const widths=[90,50,110,140,180,100,120,70],days=[0,1,2,3,4,5,6];
+ const equal=(w,d,scope)=>Array.from(run(`equalizedPrintWidths(${JSON.stringify(w)},${JSON.stringify(d)},'${scope}')`));
+ assert.deepEqual(equal(widths,days,'weekdays'),[90,50,130,130,130,130,130,70]);assert.deepEqual(equal([90,100,300,200],[2,4,6],'weekdays'),[90,200,200,200]);assert.deepEqual(equal([90,100,300],[0,6],'weekdays'),[90,100,300]);assert.deepEqual(equal([90,100],[3],'all'),[90,100]);
+ const all=equal(widths,days,'all');assert.equal(all[0],90);assert.ok(all.slice(1).every(n=>Math.abs(n-110)<1e-9));assert.equal(all.reduce((a,b)=>a+b,0),widths.reduce((a,b)=>a+b,0));
+});
+
+test('上下余白は下書きと名前付きテンプレートに保存し、Undo・リセットに対応する',()=>{
+ reset();run("openTemplateEditor();updatePrintDesign('headerMm',12);updatePrintDesign('footerMm',20)");assert.equal(run('getPrintDesign(getActiveProfile()).headerMm'),0);assert.equal(run('getPrintDesign(getDesignProfile()).footerMm'),20);run('undoPrintDesign()');assert.equal(run('getPrintDesign(getDesignProfile()).footerMm'),0);run('undoPrintDesign(true);resetPrintMargins()');assert.equal(run('getPrintDesign(getDesignProfile()).headerMm'),0);run("undoPrintDesign();namePrintTemplate('余白テスト');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run('getPrintDesign(getActiveProfile()).headerMm'),12);assert.equal(run('getPrintDesign(getActiveProfile()).footerMm'),20);
+});
+
+test('全体の文字サイズ操作は個別文字サイズや欄の表示値から独立する',()=>{
+ reset();run("openTemplateEditor();getPrintDesign(getDesignProfile()).cellFonts={'2:p1:3':20};getPrintDesign(getDesignProfile()).textFormats={'title:text':{fontSize:24}};");element('design-font-size').value=30;run('stepGlobalPrintSize(1)');assert.equal(run('getPrintDesign(getDesignProfile()).fontSize'),14);assert.equal(run("getPrintDesign(getDesignProfile()).cellFonts['2:p1:3']"),20);assert.equal(run("getPrintDesign(getDesignProfile()).textFormats['title:text'].fontSize"),24);run('undoPrintDesign()');assert.equal(run('getPrintDesign(getDesignProfile()).fontSize'),13);
+});
+
+console.log('時間割の回帰検証が完了しました（161グループ）。');
