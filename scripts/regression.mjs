@@ -9,22 +9,22 @@ const listeners = new Map(), stored = new Map(), elements = new Map();
 const element = id => {
   if (!elements.has(id)) {
     const classes = new Set(id.endsWith('-modal') ? ['hidden'] : []);
-    elements.set(id, { value: '', textContent: '', style: {}, dataset: {}, focus() {},setAttribute(k,v){this[k]=v;},closest(){return {classList:{toggle(){},add(){},remove(){}}};},
+    elements.set(id, { id, before(node){node.parentNode=this.parentNode;},prepend(node){node.parentNode=this;}, value: '', textContent: '', style: {}, dataset: {}, focus() {},setAttribute(k,v){this[k]=v;},closest(){return {classList:{toggle(){},add(){},remove(){}}};},
       classList: { contains: c => classes.has(c), add: (...cs) => cs.forEach(c => classes.add(c)), toggle: (c,force) => {if(force??!classes.has(c))classes.add(c);else classes.delete(c);}, remove: (...cs) => cs.forEach(c => classes.delete(c)) } });
   }
   return elements.get(id);
 };
 let nextId=0;
-const context = vm.createContext({ console, setTimeout: () => 1, clearTimeout() {},crypto:{randomUUID:()=>`fixture-${++nextId}`},
+const context = vm.createContext({ console, requestAnimationFrame:()=>1, setTimeout: () => 1, clearTimeout() {},crypto:{randomUUID:()=>`fixture-${++nextId}`},
   localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k,v) => stored.set(k,v) },
-  document: { documentElement:{dataset:{}},addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelector: () => null, querySelectorAll: () => [] },
+  document: { createElement:()=>({setAttribute(){},replaceWith(node){node.parentNode=this.parentNode;}}), documentElement:{dataset:{}},addEventListener: (name,fn) => { if (!listeners.has(name)) listeners.set(name,[]); listeners.get(name).push(fn); }, getElementById: element, querySelector: () => null, querySelectorAll: () => [] },
   window: { addEventListener() {} },
 });
 vm.runInContext(code.replace(/    switchMainTab\('editor'\);\s*renderAll\(\);\s*$/, ''), context);
 const run = source => vm.runInContext(source, context, { timeout: 3000 });
 run(`renderEditorView=()=>{};renderPalette=()=>{};renderAll=()=>{};showToast=()=>{};updateUndoRedoButtons=()=>{};`);
 const test = (name, fn) => { fn(); console.log('OK', name); };
-const reset = () => run(`state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;selectedPrintText=null;selectedPrintTexts=[];printTextEdit=null;activeTab='editor';templateDraft=null;designHistory=[];designRedo=[];schoolPatternDraft=null;schoolPatternOwner=null;settingsCatalogKind='subject';`);
+const reset = () => run(`closeItemPalette(itemPaletteOwner);for(const id of ['cell-modal','list-edit-modal'])document.getElementById(id).classList.add('hidden');state=createInitialState();historyStack=[];redoStack=[];selectedCell=null;dragPayload=null;selectedPrintText=null;selectedPrintTexts=[];printTextEdit=null;activeTab='editor';templateDraft=null;designHistory=[];designRedo=[];schoolPatternDraft=null;schoolPatternOwner=null;settingsCatalogKind='subject';`);
 const drop = (date,slot,sub='3',extra='') => run(`handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:{classList:{remove(){}}},shiftKey:false,${extra}},'${date}','${slot}','${sub}');`);
 const start = (date,slot,sub='3',copy=false) => run(`handleCellDragStart({preventDefault(){},stopPropagation(){},ctrlKey:${copy},dataTransfer:{setData(){}}},'${date}','${slot}','${sub}');`);
 test('通常・Ctrlの同一位置ドロップは変更せず、Shiftは結合・分割できる', () => {
@@ -1027,4 +1027,37 @@ test('開閉イベントが届かない場合の監視は有限で、キー操�
  try{run('beginPointerSelect({target:{closest:()=>selectFixture},button:0})');while(queue.length&&count<20){queue.shift()();count++;}assert.equal(queue.length,0);assert.ok(count<20);assert.equal(blurs,0);assert.equal(context.document.documentElement.dataset.selectInput,'pointer');listeners.get('keydown')[0]({key:'ArrowDown',target:{closest:()=>context.selectFixture},preventDefault(){}});assert.equal(context.document.documentElement.dataset.selectInput,'keyboard');assert.equal(run('pointerSelect'),null);}finally{context.setTimeout=timeout;}
 });
 
-console.log('時間割の回帰検証が完了しました（177グループ）。');
+
+test('未登録の持ち物・日課は保存直後に一覧を更新し、登録オフでは追加しない',()=>{
+ const render=context.renderPalette;let paints=0;context.renderPalette=()=>paints++;
+ try{for(const slot of ['items','mod'])for(const registered of [true,false]){
+  reset();run("openListEditor('2026-12-22','"+slot+"')");element('list-edit-input').value='検証ハンカチ';element('list-register-blocks').checked=registered;const before=paints;
+  run('saveListEditor()');assert.equal(paints,before+1);assert.equal(run("blockNames(getActiveProfile(),'"+(slot==='items'?'item':'routine')+"').includes('検証ハンカチ')"),registered);
+  assert.equal(run("getList(getActiveProfile(),'2026-12-22','"+slot+"').includes('検証ハンカチ')"),true);
+ }}finally{context.renderPalette=render;}
+});
+test('授業詳細は持ち物一覧へ切り替え、教科・日課を押しても入力を保持する',()=>{
+ reset();element('palette-panel').parentNode=element('editor-workspace');run("paletteTab='subjects';openCellModal('2026-12-22','p1','3')");
+ assert.equal(run('paletteTab'),'items');assert.equal(element('palette-panel').parentNode,element('cell-modal'));
+ element('cell-topic-input').value='入力中の内容';const toast=context.showToast,messages=[];context.showToast=text=>messages.push(text);
+ try{run("switchPaletteTab('subjects');switchPaletteTab('routines')");assert.equal(messages.length,2);assert.equal(run('paletteTab'),'items');assert.equal(element('cell-topic-input').value,'入力中の内容');}finally{context.showToast=toast;}
+ run('closeCellModalDirect()');assert.equal(run('itemPaletteOwner'),null);assert.equal(element('palette-panel').parentNode,element('editor-workspace'));
+});
+test('編集中の一覧クリックは編集画面を開かず持ち物を重複なく追加する',()=>{
+ reset();run("openCellModal('2026-12-22','p1','3')");element('cell-item-input').value='習字セット';context.itemSource={dataset:{paletteKind:'item',paletteName:encodeURIComponent('絵の具セット')}};
+ run('consumePaletteTap(itemSource,{clientX:0,clientY:0},100);consumePaletteTap(itemSource,{clientX:0,clientY:0},200)');assert.equal(element('cell-item-input').value,'習字セット、絵の具セット');assert.equal(run('lastPaletteTap'),null);
+ run("dragPayload={source:'palette',kind:'item',name:'絵の具セット'}");assert.equal(run('paletteDropAt(0,0,{closest(){return true}})'),null);
+ const open=context.openBlockManager;let opens=0;context.openBlockManager=()=>opens++;try{run("openPaletteBlock('item',encodeInlineName('絵の具セット'))");assert.equal(opens,0);}finally{context.openBlockManager=open;}
+});
+test('持ち物の追加ウィンドウも左一覧を使い、取消時は週案と一覧を変更しない',()=>{
+ reset();run("paletteTab='subjects';openListEditor('2026-12-22','items')");const before=run('JSON.stringify(state)');run("appendEditorItem(encodeInlineName('タブレット'));appendEditorItem(encodeInlineName('タブレット'))");assert.equal(run('paletteTab'),'items');assert.equal(element('list-edit-input').value,'タブレット');
+ run("dragPayload={source:'palette',kind:'item',name:'習字セット'};acceptEditorItemDrop({preventDefault(){},stopPropagation(){}})");assert.equal(element('list-edit-input').value,'タブレット\n習字セット');run('closeListEditor()');assert.equal(run('itemPaletteOwner'),null);assert.equal(run('JSON.stringify(state)'),before);
+ run("paletteTab='routines';openListEditor('2026-12-22','mod')");assert.equal(run('itemPaletteOwner'),null);assert.equal(run('paletteTab'),'routines');run('closeListEditor()');
+});
+test('持ち物一覧のEnter・Spaceで追加でき、種類違いのドロップは拒否する',()=>{
+ reset();run("openCellModal('2026-12-22','p1','3')");element('cell-item-input').value='';context.itemSource={dataset:{paletteName:encodeURIComponent('体操服')}};let prevented=0;
+ context.itemKey={key:'Enter',target:{closest:()=>context.itemSource},preventDefault(){prevented++;},stopPropagation(){}};run('itemPaletteKey(itemKey)');assert.equal(element('cell-item-input').value,'体操服');assert.equal(prevented,1);
+ context.itemKey.key=' ';run('itemPaletteKey(itemKey)');assert.equal(element('cell-item-input').value,'体操服');run("dragPayload={kind:'subject',name:'国語'}");assert.equal(run('acceptEditorItemDrop({})'),false);
+ run('closeCellModalDirect()');assert.equal(run('acceptEditorItemDrop({})'),false);
+});
+console.log('時間割の回帰検証が完了しました（182グループ）。');
