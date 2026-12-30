@@ -411,6 +411,19 @@
     .print-layout-tools button{width:100%;margin:3px 0;background:var(--bg-surface);color:var(--ink-primary);}
     .print-layout-tools label{display:flex;align-items:center;justify-content:space-between;margin-top:7px;}
     .print-layout-tools input[type=range]{width:100%;accent-color:#39745e;}
+    .print-margin-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;}.print-margin-grid input[type=range]{min-width:0;}
+    #view-patterns{display:grid;grid-template-columns:248px minmax(0,1fr);gap:14px;height:calc(100dvh - 100px);min-height:420px;color:var(--ink-primary);}#view-patterns.hidden{display:none;}
+    .pattern-library{display:flex;flex-direction:column;min-height:0;border:1px solid var(--walnut-border);border-radius:18px;background:var(--bg-surface);overflow:hidden;}
+    .pattern-library>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px;}.pattern-library h2{font-size:14px;font-weight:700;}
+    .pattern-library-tabs{display:flex;gap:4px;padding:0 10px 10px;}.pattern-library-tabs button{flex:1;padding:7px;border-radius:10px;font-size:12px;background:var(--bg-canvas);color:var(--ink-secondary);}.pattern-library-tabs [aria-selected=true]{background:var(--primary-green,#1e3932);color:white;}
+    .pattern-library-list{flex:1;min-height:0;overflow:auto;padding:4px 10px;}.pattern-library-list>button,.pattern-archive-item{width:100%;border:1px solid var(--walnut-border);border-radius:12px;padding:11px 12px;margin-bottom:7px;background:var(--bg-surface);color:var(--ink-primary);text-align:left;}.pattern-library-list>button{cursor:pointer;}.pattern-library-list>button:hover{background:var(--bg-canvas);}.pattern-library-list>[aria-current=true]{border-color:#6d9985;box-shadow:inset 0 0 0 1px #6d9985;background:var(--bg-canvas);}.pattern-library-list strong{font-size:12px;font-weight:600;display:block;overflow-wrap:anywhere;}.pattern-library-list small{display:block;font-size:10px;margin-top:5px;color:var(--ink-secondary);}.pattern-archive-item>div{display:flex;gap:6px;margin-top:8px;}.pattern-archive-item button{font-size:11px;padding:5px 9px;}.pattern-library-list .pattern-empty{font-size:12px;padding:12px;color:var(--ink-secondary);}.pattern-library>footer{padding:12px;border-top:1px solid var(--walnut-border);}.pattern-library>footer button{width:100%;font-size:11px;padding:8px;}
+    #view-patterns .pattern-editor-card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px;}#view-patterns .pattern-editor-card>header{flex:none;margin-bottom:10px;}#view-patterns .pattern-editor-card>header button{padding:5px 10px;}
+    #school-pattern-editor{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden;}#view-patterns .school-pattern-meta{gap:12px;margin-bottom:10px;flex:none;}#view-patterns .school-pattern-meta label{gap:4px;}#view-patterns .school-slot-list{flex:1;min-height:0;gap:3px;}#view-patterns .school-slot-row{grid-template-columns:60px minmax(104px,1fr) 98px 12px 98px 118px minmax(115px,1fr);min-width:740px;padding:2px 0;gap:5px;}#view-patterns .school-slot-row :is(input:not([type=checkbox]),select){padding:5px 7px;height:32px;}#view-patterns .school-slot-head{position:sticky;top:0;background:var(--bg-surface);z-index:1;font-size:11px;}
+    #view-patterns .school-dismissal{padding:9px 0 0;margin-top:7px;flex:none;gap:8px;flex-wrap:wrap;}#view-patterns .school-dismissal label{font-size:12px;}#view-patterns .school-pattern-details{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}#view-patterns .school-pattern-details>label{margin:0;}#view-patterns .school-pattern-details button{padding:5px 8px;font-size:11px;}
+    .pattern-editor-footer{flex:none;border-top:1px solid var(--walnut-border);margin-top:10px;padding-top:10px;}.pattern-editor-footer>div{display:flex;justify-content:flex-end;gap:8px;}.pattern-editor-footer [role=status]:empty{display:none;}.pattern-editor-footer [role=status]{margin:0 0 8px;}.pattern-editor-footer .hidden{display:none;}
+    @media(max-width:1000px){#view-patterns{grid-template-columns:200px minmax(0,1fr);}.pattern-library>header{flex-wrap:wrap;}}
+    @media(max-width:700px){#view-patterns{grid-template-columns:1fr;grid-template-rows:190px minmax(0,1fr);height:calc(100dvh - 240px);min-height:560px;}.pattern-library>header{padding:8px 10px;}.pattern-library-tabs{padding:0 8px 5px;}.pattern-library>footer{padding:5px 8px;}#view-patterns .pattern-editor-card{padding:12px;}#view-patterns .pattern-editor-card>header>div{width:auto;}#view-patterns .school-pattern-meta{grid-template-columns:1fr 1fr;}#view-patterns .school-pattern-meta label:first-child{grid-column:auto;}}
+    @media(max-width:600px){body>header .main-tab-btn{white-space:nowrap;font-size:10px;padding:6px 8px;}}
     .template-library-heading,.template-save-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;}.template-library-heading>button{padding:2px 10px;font-size:18px;}.template-save-actions>button{flex:1;}.template-save-actions .primary-action{background:#1e3932;color:white;}.template-save-actions>button:disabled{opacity:.4;cursor:default;}
     .template-ribbon{flex-wrap:nowrap;gap:8px;padding:8px 14px;overflow-x:auto;}.template-ribbon>label{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;}.template-ribbon button,.template-ribbon input,.template-ribbon select{height:31px;border:1px solid #d4deda;border-radius:6px;padding:4px 9px;font-size:12px;background:var(--bg-surface);color:var(--ink-primary);}.template-ribbon button{min-width:33px;}.template-ribbon input{width:56px;text-align:center;}.template-ribbon #print-design-undo{margin-left:8px;}.template-ribbon button:disabled{opacity:.35;}
     .template-sidebar #print-options-popover{border:0;border-left:2px solid #c7d8cf;padding:2px 0 2px 9px;border-radius:0;box-shadow:none;margin:0;}.template-sidebar #print-options-grid{display:flex;flex-direction:column;gap:8px;}.template-sidebar #print-options-grid label{display:flex;gap:7px;align-items:center;font-size:12px;}.template-sidebar #print-options-popover button{margin-top:12px;font-size:11px;width:100%;}
@@ -545,6 +558,7 @@
         <button data-tab="editor" onclick="switchMainTab('editor')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">週案・時間割</button>
 
         <button data-tab="hours" onclick="switchMainTab('hours')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">時数・予定</button>
+        <button data-tab="patterns" onclick="switchMainTab('patterns')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">校時パターン</button>
         <button data-tab="settings" onclick="switchMainTab('settings')" class="main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">設定</button>
       </nav>
 
@@ -712,9 +726,14 @@
         <div id="settings-subject-colors" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
       </div>
       <section class="school-settings-card"><header><h3>学期の期間</h3><button class="config-secondary" onclick="saveTermSettings()">学期を保存</button></header><div id="term-settings" class="term-settings-grid"></div><p id="term-settings-error" role="status"></p></section>
-      <section class="school-settings-card"><header><h3>校時パターン</h3><div><select id="school-pattern-choice" class="config-input" aria-label="編集する校時パターン" onchange="loadSchoolPattern(this.value)"></select><button class="config-secondary" onclick="newSchoolPattern()">＋ パターンを追加</button></div></header><div id="school-pattern-editor"></div><p id="school-pattern-error" role="status"></p><button id="school-pattern-save" class="config-primary" onclick="saveSchoolPattern()">パターンを保存</button></section>
+    </section>
+    <section id="view-patterns" class="hidden pattern-workspace" aria-label="校時パターン">
+      <aside class="pattern-library"><header><h2>校時パターン</h2><button class="config-secondary" onclick="newSchoolPattern()">＋ 新規</button></header><div class="pattern-library-tabs" role="tablist" aria-label="パターンの一覧"><button id="pattern-tab-active" role="tab" onclick="setSchoolPatternTab('active')">使用中</button><button id="pattern-tab-deleted" role="tab" onclick="setSchoolPatternTab('deleted')">削除済み</button></div><div id="school-pattern-list" class="pattern-library-list" role="tabpanel" aria-label="パターン一覧"></div><footer><button class="config-secondary" onclick="restoreDefaultSchoolPatterns()">標準の6校時・5校時を復元</button></footer></aside>
+      <section class="school-settings-card pattern-editor-card"><header><h3 id="school-pattern-heading">パターンを編集</h3><div><button id="patterns-undo" class="config-secondary" onclick="undoAction()" aria-label="校時パターンの変更を元に戻す">↶</button><button id="patterns-redo" class="config-secondary" onclick="redoAction()" aria-label="校時パターンの変更をやり直す">↷</button></div></header><div id="school-pattern-editor"></div><footer class="pattern-editor-footer"><p id="school-pattern-error" role="status"></p><div><button id="school-pattern-delete" class="config-secondary" onclick="deleteSchoolPattern()">一覧から削除</button><button id="school-pattern-save" class="config-primary" onclick="saveSchoolPattern()">パターンを保存</button></div></footer></section>
     </section>
   </main>
+
+  <div id="purge-pattern-modal" role="dialog" aria-modal="true" aria-labelledby="purge-pattern-heading" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closePurgePattern()"><section class="bg-white rounded-2xl p-6 w-full max-w-md"><h2 id="purge-pattern-heading" class="font-bold mb-3">校時パターンを完全削除</h2><p id="purge-pattern-message" class="text-sm mb-5"></p><div class="flex justify-end gap-3"><button class="config-secondary" onclick="closePurgePattern()">キャンセル</button><button class="config-primary" onclick="confirmPurgePattern()">完全削除</button></div></section></div>
 
   <!-- コマ詳細編集モーダル -->
   <div id="cell-modal" onclick="handleBackdropClick('cell', event)" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
@@ -821,7 +840,7 @@
           <button id="print-options-toggle" onclick="togglePrintOptionsPopover()" aria-expanded="false">配布表示項目</button>
           <div id="print-options-popover" class="hidden"><div id="print-options-grid"></div><button onclick="applyMinimalPrintPreset()">名前なしシンプル配布</button></div>
           <details class="print-layout-tools" open><summary>列幅</summary><button onclick="equalizePrintColumns('weekdays')">月～金を等間隔</button><button onclick="equalizePrintColumns('all')">日～土を等間隔</button><button onclick="resetPrintColumnWidths()" data-hover-tip="ドラッグして調整した列幅を標準へ戻します">列幅をリセット</button></details>
-          <details class="print-layout-tools" open><summary>上下の余白</summary><label for="print-margin-top">上 <output id="print-margin-top-value"></output></label><input id="print-margin-top" type="range" min="0" max="80" step="1" oninput="document.getElementById('print-margin-top-value').textContent=(8+Number(this.value))+' mm'" onchange="updatePrintDesign('headerMm',this.value)"><label for="print-margin-bottom">下 <output id="print-margin-bottom-value"></output></label><input id="print-margin-bottom" type="range" min="0" max="80" step="1" oninput="document.getElementById('print-margin-bottom-value').textContent=(8+Number(this.value))+' mm'" onchange="updatePrintDesign('footerMm',this.value)"><button onclick="resetPrintMargins()">余白をリセット</button></details>
+          <details class="print-layout-tools" open><summary>用紙の余白</summary><div class="print-margin-grid"><div><label for="print-margin-top">上 <output id="print-margin-top-value"></output></label><input id="print-margin-top" type="range" min="0" max="80" step="1" oninput="previewPrintMargin('top',this.value)" onchange="updatePrintDesign('headerMm',this.value)"></div><div><label for="print-margin-bottom">下 <output id="print-margin-bottom-value"></output></label><input id="print-margin-bottom" type="range" min="0" max="80" step="1" oninput="previewPrintMargin('bottom',this.value)" onchange="updatePrintDesign('footerMm',this.value)"></div><div><label for="print-margin-left">左 <output id="print-margin-left-value"></output></label><input id="print-margin-left" type="range" min="0" max="60" step="1" oninput="previewPrintMargin('left',this.value)" onchange="updatePrintDesign('leftMm',this.value)"></div><div><label for="print-margin-right">右 <output id="print-margin-right-value"></output></label><input id="print-margin-right" type="range" min="0" max="60" step="1" oninput="previewPrintMargin('right',this.value)" onchange="updatePrintDesign('rightMm',this.value)"></div></div><button onclick="resetPrintMargins()">余白をリセット</button></details>
           <label class="print-position-choice">用紙内の位置<select id="print-vertical-align" onchange="setPrintVerticalAlign(this.value)"><option value="top">上寄せ</option><option value="center">上下中央</option></select></label><button onclick="requestResetPrintTemplate()">初期設定に戻す</button>
         </aside>
         <div id="template-canvas-viewport" class="template-canvas-viewport"><div id="template-stage"><div id="template-page" class="a4-sheet" tabindex="0" aria-label="テンプレートのページ" onpointerdown="templateCanvasPointer(event)" oncontextmenu="templateCanvasContext(event)"></div></div></div>
@@ -983,7 +1002,7 @@
     let selectedPrintText=null,printReadingDraft=null,pendingCatalogDelete=null;
     let interactionDraft = null;
     let interactionPage = 'main';
-    let schoolPatternDraft=null,schoolPatternId='',schoolPatternOwner=null,schoolPatternTemplate='normal6',settingsCatalogKind='subject';
+    let schoolPatternDraft=null,schoolPatternId='',schoolPatternOwner=null,schoolPatternTemplate='normal6',settingsCatalogKind='subject',schoolPatternTab='active',pendingPurgePattern=null;
     let modalPointerStart = null;
     let templateDraft = null;
     let templateZoomMode = 'fit';
@@ -1197,15 +1216,16 @@
     function updateUndoRedoButtons() {
       document.getElementById('btn-undo').disabled = !historyStack.length;
       document.getElementById('btn-redo').disabled = !redoStack.length;
-      for(const [id,stack] of [['settings-color-undo',historyStack],['settings-color-redo',redoStack]]){const button=document.getElementById(id);if(button)button.disabled=!stack.length;}
+      for(const [id,stack] of [['settings-color-undo',historyStack],['settings-color-redo',redoStack],['patterns-undo',historyStack],['patterns-redo',redoStack]]){const button=document.getElementById(id);if(button)button.disabled=!stack.length;}
     }
 
     function switchMainTab(tab) {
-      if(!['editor','hours','settings'].includes(tab))tab='editor';
+      if(!['editor','hours','settings','patterns'].includes(tab))tab='editor';
+      if(activeTab==='patterns'&&tab!=='patterns')readSchoolPatternForm();
       if(activeTab!==tab){saveStateToStorage();clearWorkspaceHistory();}
-      activeTab=tab;['editor','annual','hours','settings'].forEach(t=>document.getElementById('view-'+t).classList.toggle('hidden',t!==tab));
+      activeTab=tab;['editor','annual','hours','settings','patterns'].forEach(t=>document.getElementById('view-'+t).classList.toggle('hidden',t!==tab));
       document.querySelectorAll('.main-tab-btn').forEach(btn=>{const active=btn.dataset.tab===tab;btn.className=`main-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${active?'bg-[#1E3932] text-white':'text-[#6E6E73] hover:text-[#1D1D1F]'}`;});
-      if(tab==='hours')renderHoursView();else if(tab==='settings')renderSettingsView();else{renderEditorView();renderPalette();}
+      if(tab==='hours')renderHoursView();else if(tab==='settings')renderSettingsView();else if(tab==='patterns')renderSchoolPatternView();else{renderEditorView();renderPalette();}
     }
 
     function switchProfile(id) {
@@ -1234,7 +1254,7 @@
     function updateWeekPasteButton() {const clip=getActiveProfile().weekClipboard,button=document.getElementById('paste-week-button');button.disabled=!clip?.week;button.dataset.hoverTip=clip?.week?displayDate(clip.monday)+'の週を貼り付けます（元に戻すで取り消せます）':'先にコピーする週を開いてください';}
     function remapCopiedWeek(clipboard,monday) {
       const week=cloneData(clipboard.week),stamp=iso=>{const [y,m,d]=iso.split('-').map(Number);return Date.UTC(y,m-1,d);};
-      for(const key of ['patterns','dismissals','cells','dayTypes','holidayNames'])if(week[key])week[key]=Object.fromEntries(Object.entries(week[key]).map(([date,value])=>[/^\d{4}-\d{2}-\d{2}$/.test(date)?addDays(monday,Math.round((stamp(date)-stamp(clipboard.monday))/86400000)):date,value]));return week;
+      for(const key of ['patterns','dismissals','cells','dayTypes','holidayNames','patternSnapshots'])if(week[key])week[key]=Object.fromEntries(Object.entries(week[key]).map(([date,value])=>[/^\d{4}-\d{2}-\d{2}$/.test(date)?addDays(monday,Math.round((stamp(date)-stamp(clipboard.monday))/86400000)):date,value]));return week;
     }
     function pasteCopiedWeek() {
       const p=getActiveProfile(),clipboard=p.weekClipboard;if(!clipboard?.week)return showToast('先にコピーする週を開いてください');const copied=remapCopiedWeek(clipboard,p.currentWeekMonday);pushHistory();p.weeks[p.currentWeekMonday]=copied;clearCellSelection();saveStateToStorage();renderEditorView();renderPalette();showToast('週の内容を貼り付けました（元に戻すで取り消せます）');
@@ -1263,7 +1283,7 @@
       updateUndoRedoButtons();
       renderPalette();
       renderEditorView();
-      renderPrintOptionsGrid();if(activeTab==='hours')renderHoursView();if(activeTab==='settings')renderSettingsView();
+      renderPrintOptionsGrid();if(activeTab==='hours')renderHoursView();if(activeTab==='settings')renderSettingsView();if(activeTab==='patterns')renderSchoolPatternView();
     }
 
     function switchPaletteTab(tab) {
@@ -1290,7 +1310,7 @@
           if (dayOffLabel(profile,dateISO,week)) return;
           const term = termForDate(profile,dateISO);
           if (!terms.includes(term)) return;
-          const pat = schedulePattern(profile,week.patterns[dateISO]);
+          const pat = schedulePattern(profile,week.patterns[dateISO],week,dateISO);
           Object.entries(slots).forEach(([slotId, entry]) => {
             const slot = pat.slots.find(x => x.id === slotId);
             if (!slot || !slot.isClass) return;
@@ -1424,7 +1444,7 @@
             return;
           }
 
-          const pat = schedulePattern(p,week.patterns[d]);
+          const pat = schedulePattern(p,week.patterns[d],week,d);
           const slot = baseSlot.id === 'items' ? baseSlot : pat.slots.find(s => s.id === baseSlot.id);
           if (!slot) {
             tbody += `<td class="bg-[#FAFAFA] text-center text-[10px] text-[#9CA3AF]">—</td>`;
@@ -1476,7 +1496,7 @@
       const disRow = document.getElementById('dismissal-row');
       disRow.style.gridTemplateColumns = `repeat(${dates.length}, minmax(0, 1fr))`;
       disRow.innerHTML = dates.map(d => {
-        const pat = schedulePattern(p,week.patterns[d]);
+        const pat = schedulePattern(p,week.patterns[d],week,d);
         const val = week.dismissals[d] || pat.dismissal || '15:40';
         return dismissalControls(d, val);
       }).join('');if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncPaletteLayout);
@@ -1755,10 +1775,10 @@
     }
 
     function updateDayPattern(dateISO,patKey) {
-      if(patKey==='__manage__'){switchMainTab('settings');document.getElementById('school-pattern-editor').scrollIntoView({block:'center'});return;}
+      if(patKey==='__manage__'){switchMainTab('patterns');return;}
       if(patKey!=='holiday'&&!schedulePatterns(getActiveProfile())[patKey])return;
       const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday);pushHistory();week.dayTypes||={};week.dayTypes[dateISO]=patKey==='holiday'?'holiday':'school';
-      if(patKey!=='holiday')week.patterns[dateISO]=patKey;
+      if(patKey!=='holiday'){week.patterns[dateISO]=patKey;delete week.patternSnapshots?.[dateISO];}
       delete week.dismissals[dateISO];clearCellSelection();saveStateToStorage();renderEditorView();renderPalette();
     }
 
@@ -2039,7 +2059,7 @@
         dates.forEach(date=>{
           const day=parseISO(date).getDay(),holiday=dayOffLabel(p,date);
           if(holiday){const weekend=isWeekendHoliday(p,date),show=!weekend||design.showWeekendNames!==false,size=design.cellFonts?.['holiday:'+day]||(weekend?design.weekendFontSize||22:design.holidayFontSize||28);if(row===0)html+=`<td rowspan="${slots.length}" class="holiday-${design.holidayFill==='none'?'none':p.holidayDisplayStyle||'gray'}">${show?`<span class="vertical-holiday-label" data-print-key="holiday:${day}" data-print-label="${escapeHtml(holiday)}" style="font-size:${size}px">${text('holiday:'+day+':text','休日名',holiday)}</span>`:''}</td>`;return;}
-          const pattern=schedulePattern(p,week.patterns[date]),slot=base.id==='items'?base:pattern.slots.find(s=>s.id===base.id);if(!slot){html+='<td>—</td>';return;}
+          const pattern=schedulePattern(p,week.patterns[date],week,date),slot=base.id==='items'?base:pattern.slots.find(s=>s.id===base.id);if(!slot){html+='<td>—</td>';return;}
           const customTime=opts.times!==false?timeDifference(slot.time,base.time):'',timeHTML=customTime?`<div class="print-time">${text(key(date,base.id)+':customTime','校時の時刻',customTime,{mode:'kanji'})}</div>`:'';
           const cellKey=key(date,base.id),attrs=printCellAttributes(design,cellKey,`${displayDate(date)} ${base.label}`);
           if(base.id==='items'){html+=`<td ${attrs}>${dailyItemSummary(p,date).map(item=>text(cellKey+':item:'+encodeInlineName(item.name),'持ち物',item.label)).join('、')}</td>`;return;}
@@ -2049,7 +2069,7 @@
           else html+=`<td ${attrs}>${timeHTML}${renderCell(entry.merged||{},cellKey,date)}</td>`;
         });html+='</tr>';
       });
-      if(opts.dismissal!==false){html+=`<tr><th>${text('row:dismissal:label','下校時刻','下校時刻')}</th>`;dates.forEach(date=>{const pattern=schedulePattern(p,week.patterns[date]);html+=`<td class="${dayOffLabel(p,date)&&!['body','none'].includes(design.holidayFill)?'holiday-'+(p.holidayDisplayStyle||'gray'):''}" ${printCellAttributes(design,key(date,'dismissal'),`${displayDate(date)} 下校時刻`)}>${text(key(date,'dismissal')+':text','下校時刻',slotKind(p,date,'items')?week.dismissals[date]||pattern.dismissal:'—')}</td>`;});html+='</tr>';}
+      if(opts.dismissal!==false){html+=`<tr><th>${text('row:dismissal:label','下校時刻','下校時刻')}</th>`;dates.forEach(date=>{const pattern=schedulePattern(p,week.patterns[date],week,date);html+=`<td class="${dayOffLabel(p,date)&&!['body','none'].includes(design.holidayFill)?'holiday-'+(p.holidayDisplayStyle||'gray'):''}" ${printCellAttributes(design,key(date,'dismissal'),`${displayDate(date)} 下校時刻`)}>${text(key(date,'dismissal')+':text','下校時刻',slotKind(p,date,'items')?week.dismissals[date]||pattern.dismissal:'—')}</td>`;});html+='</tr>';}
       html+='</tbody></table>';if(opts.notice!==false)html+=`<div class="print-notice" ${printCellAttributes(design,'notice','お知らせ')}><strong>${text('notice:caption','お知らせの見出し','お知らせ・ご家庭への連絡')}</strong><div>${text('notice:text','お知らせ本文',week.notice||'')}</div></div>`;return html;
     }
 
@@ -2091,6 +2111,7 @@
     document.addEventListener('keydown', e => {
       if(blockPointer?.active&&['Control','Meta','Shift','Alt'].includes(e.key)){refreshBlockDragFeedback(e);return;}
       if(e.isComposing||e.keyCode===229)return;
+      if(!document.getElementById('purge-pattern-modal').classList.contains('hidden')){if(e.key==='Escape'){e.preventDefault();closePurgePattern();}return;}
       if(!document.getElementById('day-name-modal').classList.contains('hidden')){
         if(e.key==='Enter'&&e.target.id==='day-name-value'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){e.preventDefault();saveDayNameEditor();}
         else if(e.key==='Escape'){e.preventDefault();closeDayNameEditor();}return;
@@ -2190,7 +2211,7 @@
       if (dayOffLabel(profile,date)) return null;
       if (slotId === 'items') return 'item';
       const week = ensureWeekData(profile, profile.currentWeekMonday);
-      const slot = schedulePattern(profile,week.patterns[date]).slots.find(s => s.id === slotId);
+      const slot = schedulePattern(profile,week.patterns[date],week,date).slots.find(s => s.id === slotId);
       return slot ? (slot.isClass ? 'subject' : 'routine') : null;
     }
 
@@ -2200,7 +2221,7 @@
       if (!Array.isArray(entry.list)) {
         const slot = SCHEDULE_PATTERNS.normal6.slots.find(s => s.id === slotId);
         const week = ensureWeekData(profile, profile.currentWeekMonday);
-        const patternSlot = schedulePattern(profile,week.patterns[date]).slots.find(s => s.id === slotId);
+        const patternSlot = schedulePattern(profile,week.patterns[date],week,date).slots.find(s => s.id === slotId);
         entry.list = entry.merged.subjectName ? [entry.merged.subjectName] : ((patternSlot || slot)?.defaultText || '').split('・').filter(Boolean).map(name=>profile.routineRenames?.[name]||name);
       }
       return entry.list;
@@ -2215,7 +2236,7 @@
     function dailyItemSummary(profile, date) {
       const week = ensureWeekData(profile, profile.currentWeekMonday);
       const items = new Map(getList(profile, date, 'items').map(name => [name, new Set(profile.grades)]));
-      const pat = schedulePattern(profile,week.patterns[date]);
+      const pat = schedulePattern(profile,week.patterns[date],week,date);
       for (const slot of pat.slots.filter(s => s.isClass)) {
         const entry = getSlotEntry(profile, profile.currentWeekMonday, date, slot.id);
         const entries = entry.isSplit ? profile.grades.map(g => [g,entry.sub[String(g)]]) : [[null,entry.merged]];
@@ -2286,7 +2307,7 @@
 
     function setDismissalPart(date,part,value) {
       if(dayOffLabel(getActiveProfile(),date))return;
-      const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday),pat=schedulePattern(p,week.patterns[date]);
+      const p=getActiveProfile(),week=ensureWeekData(p,p.currentWeekMonday),pat=schedulePattern(p,week.patterns[date],week,date);
       const values=(week.dismissals[date]||pat.dismissal||'15:40').split(':');
       const n=Number(value);if(!Number.isInteger(n)||n<0||n>(part==='hour'?23:59))return;
       values[part==='hour'?0:1]=String(n).padStart(2,'0');pushHistory();week.dismissals[date]=values.join(':');saveStateToStorage();
@@ -2329,7 +2350,7 @@
     function fillPrintPage(sheet,interactive=false) {
       const p=getDesignProfile(),d=getPrintDesign(p),week=ensureWeekData(p,p.currentWeekMonday);
       sheet.className=`a4-sheet ${p.printOrientation==='portrait'?'is-portrait':'is-landscape'} ${interactive?'design-editing':''}`;
-      sheet.innerHTML=`<div class="page-spacer" style="height:${d.headerMm}mm"></div><div class="print-body"><div class="print-content ${d.fontFamily==='mincho'?'font-mincho':d.fontFamily==='maru'?'font-maru':'font-gothic'}" style="font-size:${d.fontSize}px">${buildPrintSheetHTML(p,week,getVisibleDates(p,p.currentWeekMonday))}</div></div><div class="page-spacer" style="height:${d.footerMm}mm"></div><div class="page-art">${d.images.map(i=>designImageHTML(i,interactive)).join('')}</div>`;
+      sheet.innerHTML=`<div class="page-spacer" style="height:${d.headerMm}mm"></div><div class="print-body" style="margin-left:${Number(d.leftMm)||0}mm;margin-right:${Number(d.rightMm)||0}mm"><div class="print-content ${d.fontFamily==='mincho'?'font-mincho':d.fontFamily==='maru'?'font-maru':'font-gothic'}" style="font-size:${d.fontSize}px">${buildPrintSheetHTML(p,week,getVisibleDates(p,p.currentWeekMonday))}</div></div><div class="page-spacer" style="height:${d.footerMm}mm"></div><div class="page-art">${d.images.map(i=>designImageHTML(i,interactive)).join('')}</div>`;
       const page=printPageSize(p);sheet.style.width=page.width+'mm';sheet.style.height=page.height+'mm';
       const result=fitPrintPage(sheet);if(interactive){enablePrintTextEditing(sheet);addPrintColumnHandles(sheet);renderPrintSelection(sheet);renderPrintTextSelection();bindHoverTooltips();}return result;
     }
@@ -2362,7 +2383,7 @@
     function renderDesignControls() {
       document.getElementById('print-vertical-align').value=getPrintDesign(getDesignProfile()).verticalAlign||'top';
       const p=getDesignProfile(),d=getPrintDesign(p),owner=getActiveProfile();
-      for(const [side,key] of [['top','headerMm'],['bottom','footerMm']]){document.getElementById('print-margin-'+side).value=Number(d[key])||0;document.getElementById('print-margin-'+side+'-value').textContent=(8+(Number(d[key])||0))+' mm';}
+      for(const [side,key] of [['top','headerMm'],['bottom','footerMm'],['left','leftMm'],['right','rightMm']]){document.getElementById('print-margin-'+side).value=Number(d[key])||0;previewPrintMargin(side,d[key]);}
       document.getElementById('template-delete').disabled=!templateDraft?.templateId;
       document.getElementById('print-design-undo').disabled=!designHistory.length;document.getElementById('print-design-redo').disabled=!designRedo.length;
       document.getElementById('template-name').value=templateDraft?.name||'';
@@ -2385,6 +2406,7 @@
       else if(key==='fontFamily'){if(!['gothic','maru','mincho'].includes(value))return;d.fontFamily=value;}
       else if(key==='fontSize')d.fontSize=Math.max(10,Math.min(36,Number(value)||13));
       else if(['headerMm','footerMm'].includes(key))d[key]=Math.max(0,Math.min(80,Number(value)||0));
+      else if(['leftMm','rightMm'].includes(key))d[key]=Math.max(0,Math.min(60,Number(value)||0));
       d.images.forEach(constrainDesignImage);persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
@@ -2569,7 +2591,7 @@
     }
 
     function anyWorkspaceModalOpen() {
-      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal','interaction-modal','week-layout-modal','day-name-modal','block-manager-modal','word-modal','catalog-delete-modal','print-reading-modal','item-remove-modal','purge-subject-modal','template-action-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+      return ['cell-modal','profile-modal','holiday-modal','print-preview-modal','template-editor-modal','list-edit-modal','confirm-modal','interaction-modal','week-layout-modal','day-name-modal','block-manager-modal','word-modal','catalog-delete-modal','print-reading-modal','item-remove-modal','purge-subject-modal','purge-pattern-modal','template-action-modal'].some(id=>!document.getElementById(id).classList.contains('hidden'));
     }
 
     function stepTimeDial(dial,step) {
@@ -2594,7 +2616,7 @@
 
     function workspaceFocusTrap(e) {
       if(e.key!=='Tab')return;
-      const modal=['confirm-modal','item-remove-modal','purge-subject-modal','template-action-modal','catalog-delete-modal','print-reading-modal','day-name-modal','block-manager-modal','word-modal','interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
+      const modal=['confirm-modal','item-remove-modal','purge-subject-modal','purge-pattern-modal','template-action-modal','catalog-delete-modal','print-reading-modal','day-name-modal','block-manager-modal','word-modal','interaction-modal','week-layout-modal','template-editor-modal','print-preview-modal'].map(id=>document.getElementById(id)).find(el=>!el.classList.contains('hidden'));if(!modal)return;
       const focusable=[...modal.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.matches(':disabled')&&el.tabIndex>=0&&el.getClientRects().length);
       if(!focusable.length)return;
       const first=focusable[0],last=focusable.at(-1),active=document.activeElement;
@@ -2956,7 +2978,8 @@
 
     function dayPatternOptions(profile,week,date) {
       const selected=dayOffLabel(profile,date,week)?'holiday':week.patterns[date]||'normal6';
-      return Object.entries(availableSchedulePatterns(profile,selected)).map(([key,value])=>`<option value="${key}" ${selected===key?'selected':''}>${escapeHtml(value.name)}</option>`).join('')+`<option value="holiday" ${selected==='holiday'?'selected':''}>休日</option><option value="__manage__">＋ 校時パターンを編集…</option>`;
+      const options=availableSchedulePatterns(profile,selected),snapshot=selected!=='holiday'&&!options[selected]?schedulePattern(profile,selected,week,date):null;
+      return (snapshot?`<option value="${escapeHtml(selected)}" selected disabled>${escapeHtml(snapshot.name)}（保存済み）</option>`:'')+Object.entries(options).map(([key,value])=>`<option value="${key}" ${selected===key?'selected':''}>${escapeHtml(value.name)}</option>`).join('')+`<option value="holiday" ${selected==='holiday'?'selected':''}>休日</option><option value="__manage__">＋ 校時パターンを編集…</option>`;
     }
 
     function printColumnLayoutKey(profile,dates) {
@@ -3024,9 +3047,10 @@
       pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.columnLayouts||={};d.columnLayouts[table.dataset.columnLayout]=next.map(width=>width/total);persistDesignChange();refreshPrintPreview();renderDesignControls();
     }
     function resetPrintMargins() {
-      if(!templateDraft)return;const d=getPrintDesign(getDesignProfile());if(!d.headerMm&&!d.footerMm)return;
-      pushDesignHistory();d.headerMm=0;d.footerMm=0;persistDesignChange();renderDesignControls();refreshPrintPreview();
+      if(!templateDraft)return;const d=getPrintDesign(getDesignProfile());if(!d.headerMm&&!d.footerMm&&!d.leftMm&&!d.rightMm)return;
+      pushDesignHistory();d.headerMm=0;d.footerMm=0;d.leftMm=0;d.rightMm=0;persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
+    function previewPrintMargin(side,value) {document.getElementById('print-margin-'+side+'-value').textContent=(8+(Number(value)||0))+' mm';}
 
     function renderPrintSelection(sheet=document.getElementById('template-page')) {sheet.querySelectorAll('.print-font-handle').forEach(el=>el.remove());sheet.querySelectorAll('.print-cell-selected').forEach(el=>el.classList.remove('print-cell-selected'));}
 
@@ -3770,8 +3794,12 @@
     function termForDate(profile,date) {return Object.entries(termRanges(profile,fiscalYear(date))).find(([,range])=>date>=range.start&&date<=range.end)?.[0]||null;}
     function renderSchoolSettings() {
       const p=getActiveProfile();document.getElementById('term-settings').innerHTML=Object.entries(termRanges(p)).map(([key,range],i)=>`<fieldset><legend>${i+1}学期</legend><label>開始<input id="${key}-start" type="date" value="${range.start}"></label><label>終了<input id="${key}-end" type="date" value="${range.end}"></label></fieldset>`).join('');
-      document.getElementById('term-settings-error').textContent='';if(!schoolPatternDraft||schoolPatternOwner!==p.id)newSchoolPattern(false);else renderSchoolPatternChoices();
+      document.getElementById('term-settings-error').textContent='';
     }
+    function renderSchoolPatternView() {
+      const p=getActiveProfile();applyTheme();if(!schoolPatternDraft||schoolPatternOwner!==p.id){const tab=schoolPatternOwner===p.id?schoolPatternTab:'active';newSchoolPattern(false);schoolPatternTab=tab;renderSchoolPatternChoices();}else{renderSchoolPatternChoices();renderSchoolPatternEditor();}updateUndoRedoButtons();
+    }
+    function setSchoolPatternTab(tab) {if(!['active','deleted'].includes(tab))return;schoolPatternTab=tab;renderSchoolPatternChoices();}
     function saveTermSettings() {
       const ranges=['term1','term2','term3'].map(key=>({key,start:document.getElementById(key+'-start').value,end:document.getElementById(key+'-end').value})),year=fiscalYear(getActiveProfile().currentWeekMonday);
       if(ranges.some(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r.start)||!/^\d{4}-\d{2}-\d{2}$/.test(r.end)||r.start>r.end||fiscalYear(r.start)!==year||fiscalYear(r.end)!==year)||ranges.some((r,i)=>i&&r.start<=ranges[i-1].end)){document.getElementById('term-settings-error').textContent='同じ年度内で、学期の期間が重ならないように指定してください。';return false;}
@@ -3779,11 +3807,11 @@
     }
     function schedulePatterns(profile) {return {...SCHEDULE_PATTERNS,...profile?.schedulePatterns};}
     // Removing a choice never removes the definition referenced by an existing week.
-    function availableSchedulePatterns(profile,selected='') {return Object.fromEntries(Object.entries(schedulePatterns(profile)).filter(([id])=>id===selected||!(profile.deletedSchedulePatterns||[]).includes(id)));}
+    function availableSchedulePatterns(profile,selected='') {return Object.fromEntries(Object.entries(schedulePatterns(profile)).filter(([id])=>!(profile.purgedSchedulePatterns||[]).includes(id)&&(id===selected||!(profile.deletedSchedulePatterns||[]).includes(id))));}
     function timeDifference(value,base) {const normalize=text=>String(text||'').split('-').map(t=>t.padStart(5,'0')).join('-');return normalize(value)===normalize(base)?'':value||'';}
-    function schedulePattern(profile,key) {const patterns=schedulePatterns(profile);return patterns[key]||patterns.normal6;}
+    function schedulePattern(profile,key,week=null,date=null) {const snapshot=week?.patternSnapshots?.[date];if(snapshot&&snapshot.id===key)return snapshot.pattern;const patterns=schedulePatterns(profile);return patterns[key]||patterns.normal6;}
     function weekScheduleSlots(profile,week,dates) {
-      const patterns=dates.filter(d=>!dayOffLabel(profile,d,week)).map(d=>schedulePattern(profile,week.patterns[d])).sort((a,b)=>b.slots.length-a.slots.length),slots=[];
+      const patterns=dates.filter(d=>!dayOffLabel(profile,d,week)).map(d=>schedulePattern(profile,week.patterns[d],week,d)).sort((a,b)=>b.slots.length-a.slots.length),slots=[];
       for(const pattern of patterns.length?patterns:[schedulePattern(profile,'normal6')])for(const slot of pattern.slots)if(!slots.some(s=>s.id===slot.id))slots.push({...slot});
       const primary=patterns[0]||schedulePattern(profile,'normal6'),lunch=primary.slots.findIndex(s=>s.id==='lunch'),after=lunch<0?4:primary.slots.slice(0,lunch).filter(s=>s.isClass).length,rank=s=>s.id==='mod'?0:s.id==='lunch'?after+.5:Number(s.id.slice(1));return slots.sort((a,b)=>rank(a)-rank(b));
     }
@@ -3811,13 +3839,16 @@
       for(const base of SCHEDULE_PATTERNS.normal6.slots.filter(s=>!s.isClass))if(!p.slots.some(s=>s.id===base.id))p.slots.push({...base,enabled:false});for(const s of p.slots)s.time=s.time.split('-').map(t=>t.padStart(5,'0')).join('-');rememberPatternTiming(p);return p;
     }
     function renderSchoolPatternChoices() {
-      const saved=availableSchedulePatterns(getActiveProfile());document.getElementById('school-pattern-choice').innerHTML='<option value="" '+(!schoolPatternId?'selected':'')+'>新規作成（テンプレートから）</option>'+Object.entries(saved).map(([id,p])=>`<option value="${id}" ${id===schoolPatternId?'selected':''}>${escapeHtml(p.name)}${SCHEDULE_PATTERNS[id]?(getActiveProfile().schedulePatterns?.[id]?'（標準・変更済み）':'（標準）'):''}</option>`).join('');
+      const profile=getActiveProfile(),saved=availableSchedulePatterns(profile);
+      for(const tab of ['active','deleted'])document.getElementById('pattern-tab-'+tab).setAttribute('aria-selected',String(schoolPatternTab===tab));
+      const rows=Object.entries(saved).map(([id,p])=>`<button data-pattern-id="${escapeHtml(id)}" aria-current="${id===schoolPatternId}" onclick="loadSchoolPattern(decodeURIComponent('${encodeInlineName(id)}'))"><strong>${escapeHtml(p.name)}</strong><small>${p.slots.filter(s=>s.isClass).length}校時 · 下校 ${escapeHtml(p.dismissal)}${SCHEDULE_PATTERNS[id]?' · 標準':''}</small></button>`).join('');
+      document.getElementById('school-pattern-list').innerHTML=schoolPatternTab==='deleted'?schoolPatternArchiveHTML():rows||'<p class="pattern-empty">パターンがありません</p>';
     }
     function loadSchoolPattern(id) {
-      if(!id){newSchoolPattern(false);return;}schoolPatternOwner=getActiveProfile().id;schoolPatternId=id;schoolPatternDraft=prepareSchoolPattern(schedulePattern(getActiveProfile(),id));renderSchoolPatternChoices();renderSchoolPatternEditor();
+      if(!id){newSchoolPattern(false);return;}if(!availableSchedulePatterns(getActiveProfile())[id])return;schoolPatternTab='active';schoolPatternOwner=getActiveProfile().id;schoolPatternId=id;schoolPatternDraft=prepareSchoolPattern(schedulePattern(getActiveProfile(),id));renderSchoolPatternChoices();renderSchoolPatternEditor();
     }
     function newSchoolPattern(focus=true,template='normal6') {
-      schoolPatternOwner=getActiveProfile().id;schoolPatternId='';schoolPatternTemplate=SCHEDULE_PATTERNS[template]?template:'normal6';schoolPatternDraft=prepareSchoolPattern(SCHEDULE_PATTERNS[schoolPatternTemplate]);schoolPatternDraft.name='新しいパターン';renderSchoolPatternChoices();renderSchoolPatternEditor();if(focus)document.getElementById('school-pattern-name').focus();
+      schoolPatternTab='active';schoolPatternOwner=getActiveProfile().id;schoolPatternId='';schoolPatternTemplate=SCHEDULE_PATTERNS[template]?template:'normal6';schoolPatternDraft=prepareSchoolPattern(SCHEDULE_PATTERNS[schoolPatternTemplate]);schoolPatternDraft.name='新しいパターン';renderSchoolPatternChoices();renderSchoolPatternEditor();if(focus)document.getElementById('school-pattern-name').focus();
     }
     function readSchoolPatternForm() {
       if(!schoolPatternDraft||!document.getElementById('school-pattern-name'))return;const p=schoolPatternDraft;p.name=document.getElementById('school-pattern-name').value;p.dismissal=document.getElementById('school-pattern-dismissal').value;p.lunchAfter=Number(document.getElementById('school-lunch-after').value);
@@ -3844,12 +3875,26 @@
       const p=schoolPatternDraft;if(!p)return;const classes=p.slots.filter(s=>s.isClass),after=Math.min(p.lunchAfter??4,classes.length);
       const template=schoolPatternId?'':`<label>テンプレート<select id="school-pattern-template" onchange="newSchoolPattern(false,this.value)">${Object.entries(SCHEDULE_PATTERNS).map(([id,base])=>`<option value="${id}" ${id===schoolPatternTemplate?'selected':''}>${escapeHtml(base.name)}</option>`).join('')}</select></label>`;
       const rows=orderedPatternSlots(p).map(s=>{const [start,end]=s.time.split('-');return `<div class="school-slot-row" data-schedule-row="${s.id}" data-enabled="${s.enabled!==false}"><div class="school-row-actions">${s.isClass?`<button type="button" aria-label="${escapeHtml(s.label)}を削除" onclick="editSchoolPeriod('${s.id}',-1)" ${classes.length===1?'disabled':''}>−</button><button type="button" aria-label="${escapeHtml(s.label)}の後に校時を追加" onclick="editSchoolPeriod('${s.id}',1)" ${classes.length===12?'disabled':''}>＋</button>`:''}</div><label>${!s.isClass?`<input type="checkbox" id="schedule-enabled-${s.id}" ${s.enabled!==false?'checked':''} onchange="changeSchoolRoutine()">`:''}<input id="schedule-label-${s.id}" aria-label="${s.id}の表示名" value="${escapeHtml(s.label)}" maxlength="40"></label><input id="schedule-start-${s.id}" aria-label="${s.id}の開始時刻" type="time" value="${start}" onchange="changeSchoolPatternTime('${s.id}','start',this.value)"><span>〜</span><input id="schedule-end-${s.id}" aria-label="${s.id}の終了時刻" type="time" value="${end}" onchange="changeSchoolPatternTime('${s.id}','end',this.value)"><select class="school-slot-extra" id="schedule-ratio-${s.id}" aria-label="${s.id}の時数換算" onchange="readSchoolPatternForm()">${[['normal','通常授業'],['short','短縮授業'],['module','朝モジュール'],['none','集計しない']].map(([key,label])=>`<option value="${key}" ${s.ratioKey===key?'selected':''}>${label}</option>`).join('')}</select>${!s.isClass?`<input class="school-slot-extra" id="schedule-text-${s.id}" aria-label="${s.id}の日課" value="${escapeHtml(s.defaultText||'')}" placeholder="日課を・で区切る" oninput="readSchoolPatternForm()">`:''}</div>`;}).join('');
-      document.getElementById('school-pattern-editor').innerHTML=`<div class="school-pattern-meta">${template}<label>${schoolPatternId?'編集中のパターン名':'新しいパターンの名前'}<input id="school-pattern-name" value="${escapeHtml(p.name)}" maxlength="60"></label></div><div class="school-slot-list"><div class="school-slot-row school-slot-head" aria-hidden="true"><span></span><span>校時</span><span>開始</span><span></span><span>終了</span><span>時数換算</span><span>日課</span></div>${rows}</div><div class="school-dismissal"><label>下校時刻<input id="school-pattern-dismissal" type="time" value="${p.dismissal}" onchange="changeSchoolDismissal(this.value)"></label><button type="button" class="workspace-help-icon" aria-label="校時の自動調整の説明" data-hover-tip="＋／−や時刻の変更に合わせて、後続の校時と下校時刻を調整します。授業の長さと休み時間は引き継ぎます。">？</button></div><div class="school-pattern-details"><label>給食・昼の位置<select id="school-lunch-after" onchange="changeSchoolLunchPosition()">${Array.from({length:classes.length+1},(_,i)=>`<option value="${i}" ${i===after?'selected':''}>${i?i+'校時の後':'授業の前'}</option>`).join('')}</select></label>${schoolPatternId&&SCHEDULE_PATTERNS[schoolPatternId]&&getActiveProfile().schedulePatterns?.[schoolPatternId]?`<button class="config-secondary" onclick="restoreBuiltinSchoolPattern()">${escapeHtml(SCHEDULE_PATTERNS[schoolPatternId].name)}を標準に戻す</button>`:''}</div><div class="school-pattern-tools">${schoolPatternId?'<button type="button" class="config-secondary" onclick="deleteSchoolPattern()">一覧から削除</button>':''}<button type="button" class="config-secondary" onclick="restoreDefaultSchoolPatterns()">標準の6校時・5校時を復元</button></div>${schoolPatternArchiveHTML()}`;
+      document.getElementById('school-pattern-editor').innerHTML=`<div class="school-pattern-meta">${template}<label>${schoolPatternId?'パターン名':'新しいパターンの名前'}<input id="school-pattern-name" value="${escapeHtml(p.name)}" maxlength="60"></label></div><div class="school-slot-list"><div class="school-slot-row school-slot-head" aria-hidden="true"><span></span><span>校時</span><span>開始</span><span></span><span>終了</span><span>時数換算</span><span>日課</span></div>${rows}</div><div class="school-dismissal"><label>下校時刻<input id="school-pattern-dismissal" type="time" value="${p.dismissal}" onchange="changeSchoolDismissal(this.value)"></label><div class="school-pattern-details"><label>給食・昼の位置<select id="school-lunch-after" onchange="changeSchoolLunchPosition()">${Array.from({length:classes.length+1},(_,i)=>`<option value="${i}" ${i===after?'selected':''}>${i?i+'校時の後':'授業の前'}</option>`).join('')}</select></label>${schoolPatternId&&SCHEDULE_PATTERNS[schoolPatternId]&&getActiveProfile().schedulePatterns?.[schoolPatternId]?`<button class="config-secondary" onclick="restoreBuiltinSchoolPattern()">標準に戻す</button>`:''}</div><button type="button" class="workspace-help-icon" aria-label="校時の自動調整の説明" data-hover-tip="＋／−や時刻の変更に合わせて、後続の校時と下校時刻を調整します。授業の長さと休み時間は引き継ぎます。">？</button></div>`;
+      document.getElementById('school-pattern-heading').textContent=schoolPatternId?'パターンを編集':'新しいパターン';document.getElementById('school-pattern-delete').classList.toggle('hidden',!schoolPatternId);
       document.getElementById('school-pattern-error').textContent='';document.getElementById('school-pattern-save').textContent=SCHEDULE_PATTERNS[schoolPatternId]?'複製して保存':'パターンを保存';
     }
     function schoolPatternArchiveHTML() {
-      const profile=getActiveProfile(),all=schedulePatterns(profile),deleted=(profile.deletedSchedulePatterns||[]).filter(id=>all[id]);
-      return deleted.length?'<details class="school-pattern-archive"><summary>削除したパターン</summary>'+deleted.map(id=>`<div><span>${escapeHtml(all[id].name)}</span><button type="button" class="config-secondary" onclick="restoreSchoolPattern('${encodeInlineName(id)}')">復元</button></div>`).join('')+'</details>':'';
+      const profile=getActiveProfile(),all=schedulePatterns(profile),deleted=(profile.deletedSchedulePatterns||[]).filter(id=>all[id]&&!(profile.purgedSchedulePatterns||[]).includes(id));
+      return deleted.length?deleted.map(id=>`<article class="pattern-archive-item"><strong>${escapeHtml(all[id].name)}</strong><div><button type="button" class="config-secondary" onclick="restoreSchoolPattern('${encodeInlineName(id)}')">復元</button><button type="button" class="config-secondary" onclick="requestPurgePattern('${encodeInlineName(id)}')">完全削除</button></div></article>`).join(''):'<p class="pattern-empty">削除済みのパターンはありません</p>';
+    }
+    function requestPurgePattern(encoded) {
+      const p=getActiveProfile(),id=decodeURIComponent(encoded),pattern=schedulePatterns(p)[id];if(!pattern||!(p.deletedSchedulePatterns||[]).includes(id)||(p.purgedSchedulePatterns||[]).includes(id))return;
+      pendingPurgePattern={profileId:p.id,id};document.getElementById('purge-pattern-message').textContent=`「${pattern.name}」を一覧から完全に削除します。適用済みの時間割・時刻・時数は保持します。`+(SCHEDULE_PATTERNS[id]?'標準パターンは「標準の6校時・5校時を復元」から再追加できます。':'');const modal=document.getElementById('purge-pattern-modal');modal.classList.remove('hidden');modal.classList.add('flex');modal.querySelector?.('button')?.focus();
+    }
+    function closePurgePattern() {pendingPurgePattern=null;const modal=document.getElementById('purge-pattern-modal');modal.classList.add('hidden');modal.classList.remove('flex');}
+    function confirmPurgePattern() {
+      const p=getActiveProfile(),target=pendingPurgePattern;if(!target||target.profileId!==p.id)return closePurgePattern();const id=target.id,pattern=schedulePatterns(p)[id];if(!pattern||!(p.deletedSchedulePatterns||[]).includes(id))return closePurgePattern();
+      if(!persistSchoolPatternChange(p,()=>{
+        for(const week of [...Object.values(p.weeks||{}),p.weekClipboard?.week].filter(Boolean))for(const [date,key] of Object.entries(week.patterns||{}))if(key===id){week.patternSnapshots||={};week.patternSnapshots[date]||={id,pattern:cloneData(pattern)};}
+        if(p.schedulePatterns)delete p.schedulePatterns[id];p.purgedSchedulePatterns=[...new Set([...(p.purgedSchedulePatterns||[]),id])];p.deletedSchedulePatterns=p.deletedSchedulePatterns.filter(key=>key!==id);
+      }))return;
+      closePurgePattern();if(schoolPatternId===id)newSchoolPattern(false);schoolPatternTab='deleted';renderSchoolPatternChoices();renderEditorView();renderPalette();showToast('校時パターンを完全削除しました');
     }
     function persistSchoolPatternChange(profile,change) {
       const previous=cloneData(profile),undoBefore=[...historyStack],redoBefore=[...redoStack];pushHistory();change();if(saveStateToStorage())return true;
@@ -3864,7 +3909,7 @@
       if(!persistSchoolPatternChange(p,()=>{p.deletedSchedulePatterns=p.deletedSchedulePatterns.filter(key=>key!==id);}))return;loadSchoolPattern(id);renderEditorView();renderPalette();showToast('校時パターンを復元しました');
     }
     function restoreDefaultSchoolPatterns() {
-      const p=getActiveProfile();if(!persistSchoolPatternChange(p,()=>{for(const id of Object.keys(SCHEDULE_PATTERNS))if(p.schedulePatterns)delete p.schedulePatterns[id];p.deletedSchedulePatterns=(p.deletedSchedulePatterns||[]).filter(id=>!SCHEDULE_PATTERNS[id]);}))return;loadSchoolPattern('normal6');renderEditorView();renderPalette();showToast('標準の6校時・5校時を復元しました（元に戻すで取り消せます）');
+      const p=getActiveProfile();if(!persistSchoolPatternChange(p,()=>{for(const id of Object.keys(SCHEDULE_PATTERNS))if(p.schedulePatterns)delete p.schedulePatterns[id];p.deletedSchedulePatterns=(p.deletedSchedulePatterns||[]).filter(id=>!SCHEDULE_PATTERNS[id]);p.purgedSchedulePatterns=(p.purgedSchedulePatterns||[]).filter(id=>!SCHEDULE_PATTERNS[id]);}))return;loadSchoolPattern('normal6');renderEditorView();renderPalette();showToast('標準の6校時・5校時を復元しました（元に戻すで取り消せます）');
     }
     function restoreBuiltinSchoolPattern() {if(!SCHEDULE_PATTERNS[schoolPatternId]||!getActiveProfile().schedulePatterns?.[schoolPatternId])return;const p=getActiveProfile();if(!persistSchoolPatternChange(p,()=>{delete p.schedulePatterns[schoolPatternId];}))return;newSchoolPattern(false);renderEditorView();renderPalette();showToast('標準の校時パターンへ戻しました（元に戻すで復元できます）');}
     function saveSchoolPattern() {
