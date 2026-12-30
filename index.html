@@ -3373,6 +3373,9 @@
 
     function printTextField(profile,design,key,label,source,fallback={}) {
       const text=printTextValue(design,key,source),spec=printTextSpec(design,key,text,text===source?fallback:{...fallback,reading:'',rubyParts:undefined}),meta=profile.displayWords?.[text]||Object.values(profile.blockLooks||{}).map(rows=>rows[text]).find(Boolean)||{};
+      const saved=design.textFormats?.[key];
+      // Direct input is literal. Legacy overrides without an explicit mode follow the same rule.
+      if(hasPrintTextOverride(design,key,source)&&(saved.literalText===true||saved.literalText!==false&&(!saved.mode||saved.mode==='inherit')))spec.mode='kanji';
       const mode=spec.mode&&spec.mode!=='inherit'?spec.mode:meta.mode&&meta.mode!=='inherit'?meta.mode:profile.textMode||'kanji',reading=spec.reading||meta.reading||readingDictionary(profile)[text]||'';
       const style=[spec.fontSize?'font-size:'+Math.max(9,Math.min(64,Number(spec.fontSize)))+'px':'',typeof spec.bold==='boolean'?'font-weight:'+(spec.bold?700:400):'',typeof spec.underline==='boolean'?'text-decoration:'+(spec.underline?'underline':'none'):''].filter(Boolean).join(';');
       return `<span class="${text?'':'print-empty-text'}" style="${style}" data-print-text="${key}" data-print-source="${encodeInlineName(source)}" data-print-base="${encodeInlineName(text)}" data-print-mode="${mode}" data-print-reading="${encodeInlineName(reading)}" data-print-text-label="${escapeHtml(label)}" data-reading-ready="true">${renderStudentText(profile,text,spec)}</span>`;
@@ -3387,7 +3390,7 @@
       const keys=printTextTargets();for(const key of keys){const el=document.querySelector('#template-page [data-print-text="'+key+'"]');el?.classList.add(keys.length>1?'print-multi-selected':'print-text-selected');}
     }
 
-    function updateSelectedPrintTextMode(mode) {if(!templateDraft||!selectedPrintText)return;pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.textFormats||={};for(const key of printTextTargets())d.textFormats[key]={...d.textFormats[key],mode};persistDesignChange();refreshPrintPreview();renderDesignControls();}
+    function updateSelectedPrintTextMode(mode) {if(!templateDraft||!selectedPrintText)return;pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.textFormats||={};for(const key of printTextTargets())d.textFormats[key]={...d.textFormats[key],mode,literalText:false};persistDesignChange();refreshPrintPreview();renderDesignControls();}
 
     function resetSelectedPrintText() {if(!templateDraft||!selectedPrintText)return;pushDesignHistory();for(const key of printTextTargets())delete getPrintDesign(getDesignProfile()).textFormats?.[key];persistDesignChange();refreshPrintPreview();renderDesignControls();}
 
@@ -3420,7 +3423,7 @@
     }
 
     function savePrintReadingEditor() {
-      if(!printReadingDraft)return;pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.textFormats||={};d.textFormats[printReadingDraft.key]={...d.textFormats[printReadingDraft.key],mode:document.getElementById('print-reading-mode').value,base:printReadingDraft.text,reading:document.getElementById('print-reading-full').value.trim(),rubyParts:readPrintRubyParts()};closePrintReadingEditor();persistDesignChange();refreshPrintPreview();renderDesignControls();
+      if(!printReadingDraft)return;pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.textFormats||={};d.textFormats[printReadingDraft.key]={...d.textFormats[printReadingDraft.key],mode:document.getElementById('print-reading-mode').value,literalText:false,base:printReadingDraft.text,reading:document.getElementById('print-reading-full').value.trim(),rubyParts:readPrintRubyParts()};closePrintReadingEditor();persistDesignChange();refreshPrintPreview();renderDesignControls();
     }
 
     function activeSubjectDefs(profile=getActiveProfile()) {
@@ -3574,7 +3577,8 @@
 
     function zoomFromWheel(zoom,delta) {return Math.max(.2,Math.min(2,zoom*Math.exp(-Math.max(-200,Math.min(200,delta))*.0018)));}
 
-    function printTextValue(design,key,source) {const saved=design.textFormats?.[key];return saved&&saved.textSource===source&&typeof saved.textValue==='string'?saved.textValue:source;}
+    function hasPrintTextOverride(design,key,source) {const saved=design.textFormats?.[key];return !!saved&&saved.textSource===source&&typeof saved.textValue==='string';}
+    function printTextValue(design,key,source) {return hasPrintTextOverride(design,key,source)?design.textFormats[key].textValue:source;}
 
     function visiblePrintText(element) {const clone=element.cloneNode(true);clone.querySelectorAll('rt').forEach(rt=>rt.remove());return clone.textContent;}
 
@@ -3586,7 +3590,7 @@
     }
 
     function storePrintTextOverride(design,key,source,value) {
-      design.textFormats||={};const spec={...design.textFormats[key]};spec.textSource=source;spec.textValue=value;delete spec.reading;delete spec.rubyParts;delete spec.base;design.textFormats[key]=spec;
+      design.textFormats||={};const spec={...design.textFormats[key]};spec.textSource=source;spec.textValue=value;spec.literalText=true;delete spec.reading;delete spec.rubyParts;delete spec.base;design.textFormats[key]=spec;
     }
 
     function commitPrintTextEdit(cancel=false) {
