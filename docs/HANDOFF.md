@@ -1,5 +1,11 @@
 # 開発引き継ぎ
 
+## 2026-12-30：同値選択のクリック依存を廃止し、枠表示を入力手段で制御
+
+- 前回のブラウザ検証は、ページ側のクリック後のactiveElementだけを見ており、OS標準メニューで同じ項目を確定する流れを十分に再現できていなかった。click後に1回だけ:openを見る処理を廃止し、Pointer開始から開いた状態→閉じた状態を監視してblurするwatchPointerSelectへ変更。選択後のclick/change通知は不要。開いた状態を観測できない場合は約320msで監視を終了する。
+- htmlの一時属性data-select-inputをPointer／キー操作で切り替え、マウス操作中は単一選択selectのoutline/box-shadowを抑制。ネイティブの開閉状態や通知が提供されず実フォーカスが残る環境でも、指摘の枠が残らないようにする。キー操作に切り替えると既存のフォーカス枠を復帰する。値・保存状態・選択項目・ネイティブメニューは変更しない。
+- check／回帰177グループ／build。利用可能なUI環境はin-app browserのみで、OS標準ピッカーの同一項目確定を完全に再現できない点を明確化。代わりにフォーカスが残る状態（activeElement=select）でoutlineStyle=noneを実測・画像確認し、キー操作でauto/solidへ復帰することを確認。ライト・ダーク・ハイコントラスト、字体・文字サイズ・印刷字体で確認し、値・印刷Undo履歴の変化なし、console errorなし。開閉監視・取消競合・有限監視は回帰検証。
+
 ## 2026-12-30：ドロップダウンの同値選択でもフォーカスを解除
 
 - changeだけでなく、マウスのclick確定後にも解除を確認するreleaseClosedPointerSelectを共通追加。ネイティブ選択欄の既定動作後に:openを確認し、同じPointer対象・同じactiveElement・DOM接続中・閉じた状態に限り既存releasePointerSelectを呼ぶ。値を再設定したり、changeイベントや履歴を作ったりしない。

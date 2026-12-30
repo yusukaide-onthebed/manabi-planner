@@ -537,6 +537,8 @@
     #editor-toolbar .editor-options>div{top:calc(100% + 8px);}
     @media(max-width:600px){#editor-toolbar{--toolbar-control-size:40px;position:relative;}#editor-toolbar .editor-options{position:static;}#editor-toolbar .editor-options>div{left:0;right:0;width:auto;}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
+    html[data-select-input="pointer"] select:not([multiple]):not([size]):focus,
+    html[data-select-input="pointer"] select:not([multiple])[size="1"]:focus {outline:none!important;box-shadow:none!important;}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -2102,23 +2104,24 @@
       if(select&&e.target===select&&!select.multiple&&!(select.size>1)&&document.activeElement===select)select.blur();
     }
     document.addEventListener('change',releasePointerSelect);
-    function releaseClosedPointerSelect(e) {
-      const select=e.target.closest?.('select');if(!select||select!==pointerSelect||e.detail===0)return;
-      // Let the native picker finish its click action before checking whether it is still open.
-      setTimeout(()=>{
-        if(pointerSelect!==select||document.activeElement!==select||!select.isConnected)return;
-        try{if(select.matches(':open'))return;}catch{return;}
-        releasePointerSelect({target:select});
-      },0);
+    function watchPointerSelect(select,seenOpen=false,attempts=0) {
+      if(pointerSelect!==select||document.activeElement!==select||!select.isConnected)return;
+      let open;try{open=select.matches(':open');}catch{return;}
+      if(seenOpen&&!open){releasePointerSelect({target:select});return;}
+      if(open||seenOpen||attempts<8)setTimeout(()=>watchPointerSelect(select,seenOpen||open,attempts+1),40);
     }
-    document.addEventListener('click',releaseClosedPointerSelect);
+    function beginPointerSelect(e) {
+      document.documentElement.dataset.selectInput='pointer';const select=e.target.closest?.('select');
+      pointerSelect=select&&!select.multiple&&!(select.size>1)&&(e.button===undefined||e.button===0)?select:null;
+      if(pointerSelect)setTimeout(()=>watchPointerSelect(select),0);
+    }
 
     function bindHoverTooltips() {
       document.querySelectorAll('[title]').forEach(el=>{const tip=el.getAttribute('title');if(tip&&!el.dataset.hoverTip)el.dataset.hoverTip=tip;el.removeAttribute('title');});
     }
 
     document.addEventListener('pointerdown',e=>{
-      pointerSelect=e.target.closest('select');
+      beginPointerSelect(e);
       hideHoverTooltip();if(!e.target.closest('#image-context-menu'))closeImageContextMenu();if(!e.target.closest('#text-context-menu,[data-print-text]'))closeTextContextMenu();if(cropImageId&&!e.target.closest('.design-image,#crop-mode-bar,#image-context-menu'))finishImageCrop();
       if(selectedCell&&!e.target.closest('[data-date][data-slot],#cell-modal,#confirm-modal'))clearCellSelection();
     });
@@ -2127,6 +2130,7 @@
       dragPayload=null;document.querySelectorAll('.drag-over-cell,.drag-over-shift').forEach(el=>el.classList.remove('drag-over-cell','drag-over-shift'));
     });
     document.addEventListener('keydown', e => {
+      document.documentElement.dataset.selectInput='keyboard';
       if(e.target?.closest?.('select'))pointerSelect=null;
       if(blockPointer?.active&&['Control','Meta','Shift','Alt'].includes(e.key)){refreshBlockDragFeedback(e);return;}
       if(e.isComposing||e.keyCode===229)return;

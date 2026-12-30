@@ -1005,21 +1005,26 @@ test('日付・曜日は幅が足りると基準サイズを保ち、狭い時�
 test('同じ値の選び直しは変更イベントなしでも閉じた後にフォーカスを解除する',()=>{
  reset();const timeout=context.setTimeout,queue=[];let blurs=0,open=true;context.selectFixture={value:'gothic',multiple:false,size:0,isConnected:true,matches:()=>open,blur(){blurs++;}};context.document.activeElement=context.selectFixture;context.setTimeout=fn=>{queue.push(fn);return 1;};
  try{
-  run('pointerSelect=selectFixture;releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:1})');assert.equal(blurs,0);queue.shift()();assert.equal(blurs,0);assert.ok(run('pointerSelect'));
-  open=false;run('releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:1})');queue.shift()();assert.equal(blurs,1);assert.equal(context.selectFixture.value,'gothic');assert.equal(run('pointerSelect'),null);
+  run('beginPointerSelect({target:{closest:()=>selectFixture},button:0})');assert.equal(blurs,0);queue.shift()();assert.equal(blurs,0);assert.ok(run('pointerSelect'));assert.equal(context.document.documentElement.dataset.selectInput,'pointer');
+  open=false;queue.shift()();assert.equal(blurs,1);assert.equal(context.selectFixture.value,'gothic');assert.equal(run('pointerSelect'),null);
  }finally{context.setTimeout=timeout;}
 });
 
 test('遅延した選択解除はキー操作・別の入力欄・DOMの入替へ干渉しない',()=>{
  reset();const timeout=context.setTimeout,queue=[];let blurs=0;context.selectFixture={multiple:false,size:0,isConnected:true,matches:()=>false,blur(){blurs++;}};context.setTimeout=fn=>{queue.push(fn);return 1;};
- const schedule=()=>run('pointerSelect=selectFixture;releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:1})');
+ const schedule=()=>run('beginPointerSelect({target:{closest:()=>selectFixture},button:0})');
  try{
   context.document.activeElement=context.selectFixture;schedule();run('pointerSelect=null');queue.shift()();assert.equal(blurs,0);
   schedule();context.document.activeElement={};queue.shift()();assert.equal(blurs,0);
   context.document.activeElement=context.selectFixture;schedule();context.selectFixture.isConnected=false;queue.shift()();assert.equal(blurs,0);
   context.selectFixture.isConnected=true;context.selectFixture.matches=()=>{throw Error('unsupported')};schedule();queue.shift()();assert.equal(blurs,0);
-  run('pointerSelect=selectFixture;releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:0})');assert.equal(queue.length,0);run('pointerSelect=null');
+  run('beginPointerSelect({target:{closest:()=>selectFixture},button:2})');assert.equal(queue.length,0);assert.equal(run('pointerSelect'),null);
  }finally{context.setTimeout=timeout;}
 });
 
-console.log('時間割の回帰検証が完了しました（176グループ）。');
+test('開閉イベントが届かない場合の監視は有限で、キー操作へ切り替えると枠を復帰できる',()=>{
+ reset();for(const [id,e] of elements)if(id.endsWith('-modal'))e.classList.add('hidden');const timeout=context.setTimeout,queue=[];let blurs=0,count=0;context.selectFixture={multiple:false,size:0,isConnected:true,matches:()=>false,blur(){blurs++;}};context.document.activeElement=context.selectFixture;context.setTimeout=fn=>{queue.push(fn);return 1;};
+ try{run('beginPointerSelect({target:{closest:()=>selectFixture},button:0})');while(queue.length&&count<20){queue.shift()();count++;}assert.equal(queue.length,0);assert.ok(count<20);assert.equal(blurs,0);assert.equal(context.document.documentElement.dataset.selectInput,'pointer');listeners.get('keydown')[0]({key:'ArrowDown',target:{closest:()=>context.selectFixture},preventDefault(){}});assert.equal(context.document.documentElement.dataset.selectInput,'keyboard');assert.equal(run('pointerSelect'),null);}finally{context.setTimeout=timeout;}
+});
+
+console.log('時間割の回帰検証が完了しました（177グループ）。');
