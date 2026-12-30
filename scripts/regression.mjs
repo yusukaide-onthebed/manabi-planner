@@ -1002,4 +1002,24 @@ test('日付・曜日は幅が足りると基準サイズを保ち、狭い時�
  try{run('fitPrintDayHeadings(headerContent)');assert.equal(label.style.fontSize,'');head.clientWidth=40;run('fitPrintDayHeadings(headerContent)');assert.ok(parseFloat(label.style.fontSize)<13);head.clientWidth=65;run('fitPrintDayHeadings(headerContent)');assert.equal(label.style.fontSize,'');label.querySelector=()=>({});head.clientWidth=35;run('fitPrintDayHeadings(headerContent)');assert.equal(label.style.fontSize,'');}finally{context.document.createElement=create;context.getComputedStyle=computed;}
 });
 
-console.log('時間割の回帰検証が完了しました（174グループ）。');
+test('同じ値の選び直しは変更イベントなしでも閉じた後にフォーカスを解除する',()=>{
+ reset();const timeout=context.setTimeout,queue=[];let blurs=0,open=true;context.selectFixture={value:'gothic',multiple:false,size:0,isConnected:true,matches:()=>open,blur(){blurs++;}};context.document.activeElement=context.selectFixture;context.setTimeout=fn=>{queue.push(fn);return 1;};
+ try{
+  run('pointerSelect=selectFixture;releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:1})');assert.equal(blurs,0);queue.shift()();assert.equal(blurs,0);assert.ok(run('pointerSelect'));
+  open=false;run('releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:1})');queue.shift()();assert.equal(blurs,1);assert.equal(context.selectFixture.value,'gothic');assert.equal(run('pointerSelect'),null);
+ }finally{context.setTimeout=timeout;}
+});
+
+test('遅延した選択解除はキー操作・別の入力欄・DOMの入替へ干渉しない',()=>{
+ reset();const timeout=context.setTimeout,queue=[];let blurs=0;context.selectFixture={multiple:false,size:0,isConnected:true,matches:()=>false,blur(){blurs++;}};context.setTimeout=fn=>{queue.push(fn);return 1;};
+ const schedule=()=>run('pointerSelect=selectFixture;releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:1})');
+ try{
+  context.document.activeElement=context.selectFixture;schedule();run('pointerSelect=null');queue.shift()();assert.equal(blurs,0);
+  schedule();context.document.activeElement={};queue.shift()();assert.equal(blurs,0);
+  context.document.activeElement=context.selectFixture;schedule();context.selectFixture.isConnected=false;queue.shift()();assert.equal(blurs,0);
+  context.selectFixture.isConnected=true;context.selectFixture.matches=()=>{throw Error('unsupported')};schedule();queue.shift()();assert.equal(blurs,0);
+  run('pointerSelect=selectFixture;releaseClosedPointerSelect({target:{closest:()=>selectFixture},detail:0})');assert.equal(queue.length,0);run('pointerSelect=null');
+ }finally{context.setTimeout=timeout;}
+});
+
+console.log('時間割の回帰検証が完了しました（176グループ）。');

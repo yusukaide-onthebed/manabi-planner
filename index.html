@@ -2102,6 +2102,16 @@
       if(select&&e.target===select&&!select.multiple&&!(select.size>1)&&document.activeElement===select)select.blur();
     }
     document.addEventListener('change',releasePointerSelect);
+    function releaseClosedPointerSelect(e) {
+      const select=e.target.closest?.('select');if(!select||select!==pointerSelect||e.detail===0)return;
+      // Let the native picker finish its click action before checking whether it is still open.
+      setTimeout(()=>{
+        if(pointerSelect!==select||document.activeElement!==select||!select.isConnected)return;
+        try{if(select.matches(':open'))return;}catch{return;}
+        releasePointerSelect({target:select});
+      },0);
+    }
+    document.addEventListener('click',releaseClosedPointerSelect);
 
     function bindHoverTooltips() {
       document.querySelectorAll('[title]').forEach(el=>{const tip=el.getAttribute('title');if(tip&&!el.dataset.hoverTip)el.dataset.hoverTip=tip;el.removeAttribute('title');});
