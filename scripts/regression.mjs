@@ -983,4 +983,23 @@ test('手入力を優先する設定は名前付き保存・再読込・Undo・R
  reset();const weeks=run('JSON.stringify(getActiveProfile().weeks)');run("getActiveProfile().textMode='hiragana';openTemplateEditor();pushDesignHistory();storePrintTextOverride(getPrintDesign(getDesignProfile()),'heading:day:1','(月)','月よう日');persistDesignChange();undoPrintDesign()");assert.equal(run("getPrintDesign(getDesignProfile()).textFormats?.['heading:day:1']"),undefined);run("undoPrintDesign(true);namePrintTemplate('手入力優先');savePrintTemplate();closeTemplateEditor();state=loadState()");assert.equal(run("getPrintDesign(getActiveProfile()).textFormats['heading:day:1'].literalText"),true);assert.ok(run("printTextField(getActiveProfile(),getPrintDesign(getActiveProfile()),'heading:day:1','曜日','(月)')").endsWith('>月よう日</span>'));assert.equal(run('JSON.stringify(getActiveProfile().weeks)'),weeks);
 });
 
-console.log('時間割の回帰検証が完了しました（171グループ）。');
+test('マウスで選んだドロップダウンだけフォーカスを外し、別の入力欄へ移ったフォーカスは保つ',()=>{
+ reset();let blurs=0;context.selectFixture={multiple:false,size:0,blur(){blurs++;}};context.document.activeElement=context.selectFixture;
+ run('pointerSelect=selectFixture;releasePointerSelect({target:selectFixture})');assert.equal(blurs,1);assert.equal(run('pointerSelect'),null);
+ context.document.activeElement={};run('pointerSelect=selectFixture;releasePointerSelect({target:selectFixture})');assert.equal(blurs,1);
+ context.document.activeElement=context.selectFixture;context.selectFixture.multiple=true;run('pointerSelect=selectFixture;releasePointerSelect({target:selectFixture})');assert.equal(blurs,1);context.selectFixture.multiple=false;context.selectFixture.size=4;run('pointerSelect=selectFixture;releasePointerSelect({target:selectFixture})');assert.equal(blurs,1);
+});
+
+test('キーボードでのドロップダウン変更はフォーカスを保持する',()=>{
+ reset();for(const [id,el]of elements)if(id.endsWith('-modal'))el.classList.add('hidden');let blurs=0;context.selectFixture={multiple:false,size:0,blur(){blurs++;}};context.document.activeElement=context.selectFixture;run('pointerSelect=selectFixture');
+ listeners.get('keydown')[0]({key:'ArrowDown',target:{closest:()=>context.selectFixture},preventDefault(){}});run('releasePointerSelect({target:selectFixture})');assert.equal(blurs,0);assert.equal(run('pointerSelect'),null);
+});
+
+test('日付・曜日は幅が足りると基準サイズを保ち、狭い時だけ縮小して再拡大で戻す',()=>{
+ assert.equal(run('printHeadingFontSize(13,30,60)'),13);assert.equal(run('printHeadingFontSize(13,60,45)'),9.75);assert.equal(run('printHeadingFontSize(13,80,20)'),9);
+ const create=context.document.createElement,computed=context.getComputedStyle;const head={clientWidth:65},label={textContent:'12/26',parentElement:head,style:{fontSize:''},querySelector(){return null;}};
+ context.document.createElement=()=>({getContext:()=>({measureText:()=>({width:45})})});context.getComputedStyle=el=>el===head?{paddingLeft:'4px',paddingRight:'4px'}:{fontSize:'13px',fontWeight:'700',fontFamily:'sans-serif'};context.headerContent={querySelectorAll:()=>[label]};
+ try{run('fitPrintDayHeadings(headerContent)');assert.equal(label.style.fontSize,'');head.clientWidth=40;run('fitPrintDayHeadings(headerContent)');assert.ok(parseFloat(label.style.fontSize)<13);head.clientWidth=65;run('fitPrintDayHeadings(headerContent)');assert.equal(label.style.fontSize,'');label.querySelector=()=>({});head.clientWidth=35;run('fitPrintDayHeadings(headerContent)');assert.equal(label.style.fontSize,'');}finally{context.document.createElement=create;context.getComputedStyle=computed;}
+});
+
+console.log('時間割の回帰検証が完了しました（174グループ）。');

@@ -337,7 +337,7 @@
     #image-context-menu button {display:block;width:100%;text-align:left;padding:8px 10px;border-radius:6px;} #image-context-menu button:hover {background:#eaf1ed;} #image-context-menu button:disabled {opacity:.4;} #image-context-menu small {float:right;color:#6e6e73;}
     #image-context-menu label {display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 10px;} #image-context-menu input {border:1px solid #d2ddd7;border-radius:5px;padding:4px;width:75px;}
     .design-editing [data-print-key] {cursor:text;} .design-editing [data-print-key]:hover {outline:1px solid #7c9d90;outline-offset:-1px;} .design-editing .print-cell-selected {outline:2px solid #0071e3 !important;outline-offset:-2px;}
-    .print-date,.print-weekday {white-space:nowrap;} .print-day-off-heading .print-date {font-size:10.5px;} .print-day-off-heading .print-weekday {display:block;font-size:11px;}
+    .print-date,.print-weekday {white-space:nowrap;} .print-day-off-heading .print-weekday {display:block;}
     .print-clean-table th {overflow-wrap:normal;word-break:normal;} .print-detail,.lesson-items {word-break:auto-phrase;text-wrap:pretty;}
     .print-clean-table .print-time {font-size:min(11px,.82em) !important;white-space:nowrap;} .print-clean-table [data-print-key][style] .lesson-items {font-size:1em !important;} .print-clean-table [data-print-key][style] .print-time {font-size:min(11px,1em) !important;}
     @media print {.image-rotation-handle,#image-context-menu{display:none !important;}.print-cell-selected{outline:none !important;}}
@@ -1004,6 +1004,7 @@
     let interactionPage = 'main';
     let schoolPatternDraft=null,schoolPatternId='',schoolPatternOwner=null,schoolPatternTemplate='normal6',settingsCatalogKind='subject',schoolPatternTab='active',pendingPurgePattern=null;
     let modalPointerStart = null;
+    let pointerSelect = null;
     let templateDraft = null;
     let templateZoomMode = 'fit';
     let templateZoom = 1;
@@ -2096,11 +2097,18 @@
       window.print();
     }
 
+    function releasePointerSelect(e) {
+      const select=pointerSelect;pointerSelect=null;
+      if(select&&e.target===select&&!select.multiple&&!(select.size>1)&&document.activeElement===select)select.blur();
+    }
+    document.addEventListener('change',releasePointerSelect);
+
     function bindHoverTooltips() {
       document.querySelectorAll('[title]').forEach(el=>{const tip=el.getAttribute('title');if(tip&&!el.dataset.hoverTip)el.dataset.hoverTip=tip;el.removeAttribute('title');});
     }
 
     document.addEventListener('pointerdown',e=>{
+      pointerSelect=e.target.closest('select');
       hideHoverTooltip();if(!e.target.closest('#image-context-menu'))closeImageContextMenu();if(!e.target.closest('#text-context-menu,[data-print-text]'))closeTextContextMenu();if(cropImageId&&!e.target.closest('.design-image,#crop-mode-bar,#image-context-menu'))finishImageCrop();
       if(selectedCell&&!e.target.closest('[data-date][data-slot],#cell-modal,#confirm-modal'))clearCellSelection();
     });
@@ -2109,6 +2117,7 @@
       dragPayload=null;document.querySelectorAll('.drag-over-cell,.drag-over-shift').forEach(el=>el.classList.remove('drag-over-cell','drag-over-shift'));
     });
     document.addEventListener('keydown', e => {
+      if(e.target?.closest?.('select'))pointerSelect=null;
       if(blockPointer?.active&&['Control','Meta','Shift','Alt'].includes(e.key)){refreshBlockDragFeedback(e);return;}
       if(e.isComposing||e.keyCode===229)return;
       if(!document.getElementById('purge-pattern-modal').classList.contains('hidden')){if(e.key==='Escape'){e.preventDefault();closePurgePattern();}return;}
@@ -2358,7 +2367,7 @@
     function fitPrintPage(sheet) {
       const body=sheet.querySelector('.print-body'),content=sheet.querySelector('.print-content');if(!body||!body.clientWidth||!body.clientHeight)return {ok:false,scale:0,minFont:0};
       content.style.top='0';content.style.transform='none';content.style.left='0';content.style.width=body.clientWidth+'px';
-      applyPrintColumnWidths(content,body.clientWidth);fitPrintCellText(content);
+      applyPrintColumnWidths(content,body.clientWidth);fitPrintDayHeadings(content);fitPrintCellText(content);
       const rows=[...content.querySelectorAll('[data-print-class]')];rows.forEach(row=>row.style.height='');const height=Math.max(42,...rows.map(row=>row.offsetHeight));rows.forEach(row=>row.style.height=Math.ceil(height)+'px');
       const scale=Math.min(1,(body.clientHeight-2)/content.scrollHeight,(body.clientWidth-2)/content.scrollWidth);
       content.style.transform=`scale(${scale})`;content.style.left=Math.max(0,(body.clientWidth-content.scrollWidth*scale)/2)+'px';
@@ -2961,6 +2970,16 @@
       persistDesignChange();renderDesignControls();refreshPrintPreview();
     }
 
+    function printHeadingFontSize(font,width,available) {return width>available&&available>0?Math.max(9,Math.min(font,font*available/width)):font;}
+    function fitPrintDayHeadings(content) {
+      const headings=[...content.querySelectorAll('.print-date,.print-weekday')];if(!headings.length)return;
+      const ctx=document.createElement('canvas').getContext('2d');if(!ctx)return;
+      headings.forEach(el=>{
+        el.style.fontSize='';if(el.querySelector('[data-print-text][style*=font-size],ruby'))return;
+        const style=getComputedStyle(el),head=getComputedStyle(el.parentElement),font=Number.parseFloat(style.fontSize),available=el.parentElement.clientWidth-(parseFloat(head.paddingLeft)||0)-(parseFloat(head.paddingRight)||0)-1;
+        ctx.font=`${style.fontWeight} ${font}px ${style.fontFamily}`;const size=printHeadingFontSize(font,ctx.measureText(el.textContent).width,available);if(size<font)el.style.fontSize=size+'px';
+      });
+    }
     function fitPrintCellText(content) {
 
       const cells=[...content.querySelectorAll('.print-course,.print-detail,.lesson-items,.routine-label')];if(!cells.length)return;
@@ -3027,7 +3046,7 @@
     function printColumnKey(e,index) {
       if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();
       const table=e.currentTarget.closest('table'),scale=table.getBoundingClientRect().width/table.offsetWidth,widths=[...table.querySelectorAll('thead th')].map(head=>head.getBoundingClientRect().width/scale),total=widths.reduce((a,b)=>a+b,0),next=resizePrintColumnPair(widths,index,(e.key==='ArrowRight'?1:-1)*total*.01);
-      pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.columnLayouts||={};d.columnLayouts[table.dataset.columnLayout]=next.map(width=>width/total);persistDesignChange();refreshPrintPreview();
+      pushDesignHistory();const d=getPrintDesign(getDesignProfile());d.columnLayouts||={};d.columnLayouts[table.dataset.columnLayout]=next.map(width=>width/total);persistDesignChange();refreshPrintPreview();renderDesignControls();
     }
 
     function resetPrintColumnWidths() {
