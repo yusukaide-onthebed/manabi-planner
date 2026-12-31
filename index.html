@@ -482,7 +482,7 @@
 
     .palette-edit-actions{display:flex;gap:6px;flex:none;margin-top:8px;}.palette-edit-actions button{flex:1;border:1px solid var(--walnut-border);border-radius:18px;padding:7px;font-size:12px;}
     .block-design-toolbar{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid var(--walnut-border);}.block-design-toolbar label{display:flex;align-items:center;gap:8px;font-size:12px;}.block-design-toolbar select,.block-choice-label select{border:1px solid var(--walnut-border);border-radius:8px;padding:7px;background:var(--bg-surface);}.block-choice-label{display:flex;flex-direction:column;gap:6px;font-size:12px;}
-    .block-design-colors,.block-preview-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.block-design-colors fieldset{border:1px solid var(--walnut-border);border-radius:12px;padding:10px 14px;min-width:0;}.block-design-colors legend{font-size:12px;padding:0 6px;font-weight:600;}.block-design-colors label{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px;margin:6px 0;}.block-design-colors input[type=color]{width:62px;height:30px;border:1px solid var(--walnut-border);border-radius:6px;background:transparent;padding:2px;}.block-design-colors input:disabled{opacity:.4;}.block-design-colors .color-match{justify-content:flex-start;color:var(--ink-secondary);font-size:11px;}.block-preview-pair small{color:var(--ink-secondary);font-size:11px;}.block-preview-sample{display:flex;align-items:center;padding:8px 12px;border-radius:10px;margin-top:5px;overflow-wrap:anywhere;}.block-management-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 0;font-size:12px;}#block-management summary{cursor:pointer;font-size:12px;color:var(--ink-secondary);}
+    .block-design-colors,.block-preview-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.block-design-colors fieldset{border:1px solid var(--walnut-border);border-radius:12px;padding:10px 14px;min-width:0;}.block-design-colors legend{font-size:12px;padding:0 6px;font-weight:600;}.block-design-colors label{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px;margin:6px 0;}.block-design-colors input[type=color]{width:62px;height:30px;border:1px solid var(--walnut-border);border-radius:6px;background:transparent;padding:2px;}.block-design-colors input:disabled{opacity:.4;}.block-design-colors .color-match{justify-content:flex-start;color:var(--ink-secondary);font-size:11px;}.block-preview-pair small{color:var(--ink-secondary);font-size:11px;}.block-preview-sample{display:flex;align-items:center;padding:8px 12px;border-radius:10px;margin-top:5px;overflow-wrap:anywhere;}.block-management-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 0;font-size:12px;}
     .hours-stats-controls{max-width:1200px;margin:24px auto 12px;display:flex;align-items:center;justify-content:center;gap:20px;}.hours-stats-controls h3{font-size:14px;font-weight:700;}.hours-stats-controls details{font-size:12px;position:relative;}.hours-stats-controls summary{cursor:pointer;border:1px solid var(--walnut-border);border-radius:16px;padding:6px 12px;}.hours-stats-controls details>div{position:absolute;right:0;z-index:20;min-width:150px;background:var(--bg-surface);border:1px solid var(--walnut-border);border-radius:10px;padding:12px;box-shadow:0 6px 20px #0002;}.hours-stats-controls label{display:flex;gap:8px;margin:7px 0;}
     #hours-stats-table{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px;overflow:visible;}.hours-stat-card{min-width:0;border:1px solid var(--walnut-border);border-radius:12px;overflow:hidden;}.hours-stat-card header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg-canvas);font-size:13px;font-weight:600;}.hours-stat-card header button{font-size:16px;color:var(--ink-secondary);padding:0 5px;}.hours-stat-scroll{overflow:auto;}#hours-stats-table table{width:100%;font-size:12px;border-collapse:collapse;}#hours-stats-table th,#hours-stats-table td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--walnut-border);}#hours-stats-table th:first-child,#hours-stats-table td:first-child{text-align:left;min-width:65px;}#hours-stats-table input{width:62px;border:1px solid var(--walnut-border);border-radius:6px;padding:4px;background:var(--bg-surface);text-align:right;}
 
@@ -558,6 +558,23 @@
       .item-palette-modal #palette-list .palette-block{flex:none;margin:0;max-width:190px;white-space:nowrap;}
       .item-palette-modal>div{height:auto;max-height:100%!important;align-self:start;}
     }
+
+    :root{--danger-bg:#c74444;--danger-hover:#ae3333;}
+    html[data-theme=dark]{--danger-bg:#b93640;--danger-hover:#a32b35;}
+    html[data-theme=contrast]{--danger-bg:#960d20;--danger-hover:#700916;}
+    html body button.danger-action{background:var(--danger-bg)!important;color:#fff!important;border:1px solid var(--danger-bg)!important;}
+    html body button.danger-action:hover:not(:disabled){background:var(--danger-hover)!important;border-color:var(--danger-hover)!important;}
+    html body button.danger-action:focus-visible{outline:2px solid var(--ink-primary);outline-offset:3px;}
+    html body button.danger-action:disabled{opacity:.4;cursor:not-allowed;}
+    .item-token-editor{border:1px solid var(--walnut-border);border-radius:12px;padding:10px;background:var(--bg-surface);color:var(--ink-primary);}
+    .item-token-editor:focus-within{outline:2px solid var(--forest-dark);outline-offset:-1px;}
+    .item-token-list{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow-y:auto;}
+    .item-token{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--bg-canvas);border:1px solid var(--walnut-border);border-radius:9px;padding:4px 6px 4px 10px;font-size:13px;}
+    .item-token>span{overflow-wrap:anywhere;min-width:0;}
+    .item-token button{flex:none;border-radius:6px;width:23px;height:23px;font-size:15px;line-height:1;}
+    .item-token-draft{display:block;width:100%;min-width:0;background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;padding:9px 3px!important;font-size:14px;}
+    #list-item-editor{min-height:180px;}
+    #list-item-editor .item-token-list{max-height:230px;}
   </style>
   <style id="print-page-size">@page { size:A4 landscape; margin:0; }</style>
 </head>
@@ -750,11 +767,11 @@
     </section>
     <section id="view-patterns" class="hidden pattern-workspace" aria-label="校時パターン">
       <aside class="pattern-library"><header><h2>校時パターン</h2><button class="config-secondary" onclick="newSchoolPattern()">＋ 新規</button></header><div class="pattern-library-tabs" role="tablist" aria-label="パターンの一覧"><button id="pattern-tab-active" role="tab" onclick="setSchoolPatternTab('active')">使用中</button><button id="pattern-tab-deleted" role="tab" onclick="setSchoolPatternTab('deleted')">削除済み</button></div><div id="school-pattern-list" class="pattern-library-list" role="tabpanel" aria-label="パターン一覧"></div><footer><button class="config-secondary" onclick="restoreDefaultSchoolPatterns()">標準の6校時・5校時を復元</button></footer></aside>
-      <section class="school-settings-card pattern-editor-card"><header><h3 id="school-pattern-heading">パターンを編集</h3><div><button id="patterns-undo" class="config-secondary" onclick="undoAction()" aria-label="校時パターンの変更を元に戻す">↶</button><button id="patterns-redo" class="config-secondary" onclick="redoAction()" aria-label="校時パターンの変更をやり直す">↷</button></div></header><div id="school-pattern-editor"></div><footer class="pattern-editor-footer"><p id="school-pattern-error" role="status"></p><div><button id="school-pattern-delete" class="config-secondary" onclick="deleteSchoolPattern()">一覧から削除</button><button id="school-pattern-save" class="config-primary" onclick="saveSchoolPattern()">パターンを保存</button></div></footer></section>
+      <section class="school-settings-card pattern-editor-card"><header><h3 id="school-pattern-heading">パターンを編集</h3><div><button id="patterns-undo" class="config-secondary" onclick="undoAction()" aria-label="校時パターンの変更を元に戻す">↶</button><button id="patterns-redo" class="config-secondary" onclick="redoAction()" aria-label="校時パターンの変更をやり直す">↷</button></div></header><div id="school-pattern-editor"></div><footer class="pattern-editor-footer"><p id="school-pattern-error" role="status"></p><div><button id="school-pattern-delete" class="danger-action config-secondary" onclick="deleteSchoolPattern()">一覧から削除</button><button id="school-pattern-save" class="config-primary" onclick="saveSchoolPattern()">パターンを保存</button></div></footer></section>
     </section>
   </main>
 
-  <div id="purge-pattern-modal" role="dialog" aria-modal="true" aria-labelledby="purge-pattern-heading" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closePurgePattern()"><section class="bg-white rounded-2xl p-6 w-full max-w-md"><h2 id="purge-pattern-heading" class="font-bold mb-3">校時パターンを完全削除</h2><p id="purge-pattern-message" class="text-sm mb-5"></p><div class="flex justify-end gap-3"><button class="config-secondary" onclick="closePurgePattern()">キャンセル</button><button class="config-primary" onclick="confirmPurgePattern()">完全削除</button></div></section></div>
+  <div id="purge-pattern-modal" role="dialog" aria-modal="true" aria-labelledby="purge-pattern-heading" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" onclick="if(event.target===this)closePurgePattern()"><section class="bg-white rounded-2xl p-6 w-full max-w-md"><h2 id="purge-pattern-heading" class="font-bold mb-3">校時パターンを完全削除</h2><p id="purge-pattern-message" class="text-sm mb-5"></p><div class="flex justify-end gap-3"><button class="config-secondary" onclick="closePurgePattern()">キャンセル</button><button class="danger-action config-primary" onclick="confirmPurgePattern()">完全削除</button></div></section></div>
 
   <!-- コマ詳細編集モーダル -->
   <div id="cell-modal" onclick="handleBackdropClick('cell', event)" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
@@ -768,11 +785,11 @@
         <label class="space-y-1"><span class="text-[#6E6E73]">時数集計先</span><select id="cell-count-subject" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"></select></label>
       </div>
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">単元・内容</span><input id="cell-topic-input" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2" /></label>
-      <div id="cell-item-drop" ondragover="if(dragPayload?.kind==='item'){event.preventDefault();this.classList.add('item-drop-active')}" ondragleave="this.classList.remove('item-drop-active')" ondrop="acceptCellItemDrop(event)"><label class="block text-xs">持ち物<input id="cell-item-input" class="config-input w-full" placeholder="ここへ持ち物リストからドラッグ" /></label><div id="cell-item-grades" class="text-xs flex gap-3 py-2"></div></div>
+      <div id="cell-item-drop" ondragover="if(dragPayload?.kind==='item'){event.preventDefault();this.classList.add('item-drop-active')}" ondragleave="this.classList.remove('item-drop-active')" ondrop="acceptCellItemDrop(event)"><div class="text-xs mb-1">持ち物</div><input id="cell-item-input" type="hidden"><div id="cell-item-editor" class="item-token-editor"><div id="cell-item-tokens" class="item-token-list" aria-live="polite"></div><input id="cell-item-draft" class="item-token-draft" aria-label="持ち物を入力" placeholder="持ち物を入力してEnter" onkeydown="itemDraftKey(event,'cell')" onpaste="pasteItemDraft(event,'cell')" /></div><div id="cell-item-grades" class="text-xs flex gap-3 py-2"></div></div>
       <label class="block space-y-1 text-xs"><span class="text-[#6E6E73]">教師用メモ（印刷時非表示）</span><textarea id="cell-note-input" rows="2" class="w-full border border-[#E5E5EA] rounded-xl px-3 py-2"></textarea></label>
       <details class="text-xs"><summary>部分ごとの表記・読み</summary><div class="space-y-2 pt-2"><label class="block">教科・活動名<select id="cell-mode-subjectName" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-subjectName" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">単元・内容<select id="cell-mode-topic" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-topic" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label><label class="block">持ち物<select id="cell-mode-item" class="config-input"><option value="inherit">学級に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select><input id="cell-reading-item" class="config-input w-full" placeholder="この部分の読み（自由入力）"></label></div></details><label class="text-xs flex gap-2"><input type="checkbox" id="cell-register-blocks" checked>未登録の教科・持ち物を自分の一覧にも追加する</label>
       <div class="flex items-center justify-between pt-2">
-        <button onclick="clearCellFromModal()" class="text-xs text-red-600 font-semibold">空にする（既定へ）</button>
+        <button onclick="clearCellFromModal()" class="danger-action config-secondary text-xs font-semibold">空にする（既定へ）</button>
         <div class="flex gap-2">
           <button onclick="requestCloseCellModal()" class="px-3.5 py-1.5 rounded-full border border-[#E5E5EA] text-xs">キャンセル</button>
           <button onclick="saveCellModal()" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white text-xs font-semibold">保存</button>
@@ -856,7 +873,7 @@
           <div class="template-library-heading"><label for="template-library">保存済み</label><button onclick="newPrintTemplate()" data-hover-tip="新しいテンプレートを作成" aria-label="新しいテンプレート">＋</button></div>
           <select id="template-library" aria-label="保存済みテンプレート" onchange="loadPrintTemplate(this.value)"></select>
           <input id="template-name" aria-label="テンプレート名" maxlength="60" oninput="if(templateDraft)templateDraft.name=this.value" onchange="namePrintTemplate(this.value)">
-          <div class="template-save-actions"><button class="primary-action" onclick="savePrintTemplate()">保存</button><button id="template-delete" onclick="deletePrintTemplate()" aria-label="保存済みテンプレートを削除">削除</button></div>
+          <div class="template-save-actions"><button class="primary-action" onclick="savePrintTemplate()">保存</button><button class="danger-action" id="template-delete" onclick="deletePrintTemplate()" aria-label="保存済みテンプレートを削除">削除</button></div>
           <label class="ribbon-upload">画像を挿入<input id="design-image-file" type="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange="addDesignImages(this.files)"></label>
           <button id="print-options-toggle" onclick="togglePrintOptionsPopover()" aria-expanded="false">配布表示項目</button>
           <div id="print-options-popover" class="hidden"><div id="print-options-grid"></div><button onclick="applyMinimalPrintPreset()">名前なしシンプル配布</button></div>
@@ -899,8 +916,8 @@
   <div id="list-edit-modal" onclick="if(event.target===this)closeListEditor()" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3">
       <h3 id="list-edit-title" class="font-bold"></h3>
-      <label class="block text-xs"><input type="checkbox" id="list-register-blocks" checked> 未登録の名前を自分の一覧にも追加する</label><textarea id="list-edit-input" ondragover="if(itemPaletteOwner==='list'&&dragPayload?.kind==='item'){event.preventDefault();this.classList.add('item-drop-active')}" ondragleave="this.classList.remove('item-drop-active')" ondrop="acceptEditorItemDrop(event)" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea>
-      <button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="1行に1つ入力。同じ名前は自動でまとめます。空欄で保存すると全て外します。">ⓘ</button>
+      <label class="block text-xs"><input type="checkbox" id="list-register-blocks" checked> 未登録の名前を自分の一覧にも追加する</label><textarea id="list-edit-input" ondragover="if(itemPaletteOwner==='list'&&dragPayload?.kind==='item'){event.preventDefault();this.classList.add('item-drop-active')}" ondragleave="this.classList.remove('item-drop-active')" ondrop="acceptEditorItemDrop(event)" aria-label="日課・持ち物の一覧" rows="7" class="border rounded-xl p-3 w-full"></textarea><div id="list-item-editor" ondragover="if(dragPayload?.kind==='item'){event.preventDefault();this.classList.add('item-drop-active')}" ondragleave="this.classList.remove('item-drop-active')" ondrop="acceptEditorItemDrop(event)" class="item-token-editor hidden"><div id="list-item-tokens" class="item-token-list" aria-live="polite"></div><input id="list-item-draft" class="item-token-draft" aria-label="持ち物を入力" placeholder="持ち物を入力してEnter" onkeydown="itemDraftKey(event,'list')" onpaste="pasteItemDraft(event,'list')" /></div>
+      <button type="button" id="list-edit-help" class="workspace-help-icon" aria-label="説明" data-hover-tip="1行に1つ入力。同じ名前は自動でまとめます。空欄で保存すると全て外します。">ⓘ</button>
       <div class="flex justify-end gap-3"><button onclick="closeListEditor()">キャンセル</button><button class="bg-[#1E3932] text-white rounded-full px-4 py-2" onclick="saveListEditor()">保存</button></div>
     </div>
   </div>
@@ -914,7 +931,7 @@
       <p class="text-[#6E6E73]">編集内容を保存しますか？（Enterで保存） <button type="button" class="workspace-help-icon" aria-label="保存確認の操作説明" data-hover-tip="保存確認の左クリック・右クリック・外側クリックは、操作・キー設定から変更できます。ボタンとEnter・Escも使えます。">？</button></p>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="resolveConfirm('cancel')" class="px-3 py-1.5 rounded-full border border-[#E5E5EA]">戻る</button>
-        <button onclick="resolveConfirm('discard')" class="px-3 py-1.5 rounded-full border border-red-200 text-red-600">破棄</button>
+        <button onclick="resolveConfirm('discard')" class="danger-action px-3 py-1.5 rounded-full border border-red-200 text-red-600">破棄</button>
         <button onclick="resolveConfirm('save')" class="px-4 py-1.5 rounded-full bg-[#1E3932] text-white font-semibold">保存</button>
       </div>
     </div>
@@ -935,19 +952,19 @@
  <select id="block-fill" hidden><option value="white">標準</option><option value="match">時間割と同じ背景色</option><option value="custom">色を指定</option></select>
  <div class="space-y-2"><div class="flex justify-end"><button type="button" class="config-secondary" onclick="resetBlockSize()" data-hover-tip="文字の大きさとブロックの高さを標準に戻します。保存すると反映されます。">サイズをリセット</button></div><div class="config-grid" oninput="previewBlockForm()"><label>文字の大きさ<input id="block-font" type="range" min="10" max="24" value="14"></label><label>ブロックの高さ<input id="block-height" type="range" min="36" max="100" value="48"></label></div></div>
  <div class="block-preview-pair"><div><small>時間割</small><div id="block-lesson-preview" class="block-preview-sample"></div></div><div><small>リスト</small><div id="block-preview" class="block-preview-sample"></div></div></div>
- <details id="block-management"><summary>名称・読み・一覧管理</summary><div class="block-management-actions"><button type="button" class="config-secondary" onclick="editBlockIdentity()">名前・読みを変更</button><label><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();selectStandardBlockForm()">削除した項目も表示</label><button id="block-delete" class="config-secondary" onclick="requestCatalogDelete()">一覧から削除</button></div></details>
+ <section id="block-management" aria-label="名称・読み・一覧管理"><div class="block-management-actions"><button type="button" class="config-secondary" onclick="editBlockIdentity()">名前・読みを変更</button><label><input type="checkbox" id="block-show-hidden" onchange="renderBlockChoices();selectStandardBlockForm()">削除した項目も表示</label><button id="block-delete" class="danger-action config-secondary" onclick="requestCatalogDelete()">一覧から削除</button></div></section>
  <footer class="flex justify-between items-center"><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="時間割とリストの色を別々に調整できます。チェックすると時間割と同じ色になります。標準表示の保存は個別指定を解除して一括反映します。設定は先生・配色ごとに保存します。">？</button><button id="block-add" class="hidden" onclick="newBlockForm()">追加</button><button class="config-primary" onclick="saveBlockForm()">保存</button></footer>
 </section></div>
 <div id="word-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="word-title" onclick="if(event.target===this)closeWordSettings()"><section class="bg-white rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="word-title" class="font-bold">この学級の表記・読み</h2><button onclick="closeWordSettings()">閉じる</button></header><label class="block text-sm">学級全体の標準<select id="word-profile-mode" class="config-input ml-3" onchange="saveClassTextMode(this.value)"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="時間割・一覧・配布プリントの表記を変更します。元の教科名や時数集計は変わりません。標準語には読みを用意しています。自由入力の文章・人名・独自名称は、正しい読みをここか授業詳細で指定してください。">ⓘ</button><div class="config-grid"><label>元の文字・文章<input id="word-original" placeholder="例：開校記念日"></label><label>読み<input id="word-reading" placeholder="例：かいこうきねんび"></label><label>この部分の表記<select id="word-mode"><option value="inherit">学級の設定に合わせる</option><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><button class="config-primary self-end" onclick="saveWord()">個別指定を保存</button></div><div id="word-list"></div></section></div>
 
-<div id="catalog-delete-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="catalog-delete-title" onclick="if(event.target===this)cancelCatalogDelete()"><section class="bg-white rounded-2xl p-5 max-w-lg space-y-4"><h2 id="catalog-delete-title" class="font-bold">使用中の項目を一覧から削除しますか？</h2><p id="catalog-delete-message" class="text-sm leading-relaxed"></p><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="削除済みの項目から戻すか、元に戻す操作で復元できます。">ⓘ</button><footer class="flex justify-end gap-3"><button onclick="cancelCatalogDelete()">キャンセル</button><button class="config-primary" onclick="confirmCatalogDelete()">一覧から削除</button></footer></section></div>
+<div id="catalog-delete-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="catalog-delete-title" onclick="if(event.target===this)cancelCatalogDelete()"><section class="bg-white rounded-2xl p-5 max-w-lg space-y-4"><h2 id="catalog-delete-title" class="font-bold">使用中の項目を一覧から削除しますか？</h2><p id="catalog-delete-message" class="text-sm leading-relaxed"></p><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="削除済みの項目から戻すか、元に戻す操作で復元できます。">ⓘ</button><footer class="flex justify-end gap-3"><button onclick="cancelCatalogDelete()">キャンセル</button><button class="danger-action config-primary" onclick="confirmCatalogDelete()">一覧から削除</button></footer></section></div>
 <div id="print-reading-modal" class="hidden fixed inset-0 z-[70] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="print-reading-title" onclick="if(event.target===this)closePrintReadingEditor()"><section class="bg-white rounded-2xl p-5 max-w-2xl w-full max-h-[90vh] overflow-auto space-y-4"><header class="flex justify-between"><h2 id="print-reading-title" class="font-bold">選択した文字の表記・ふりがな</h2><button onclick="closePrintReadingEditor()">閉じる</button></header><p id="print-reading-original" class="border rounded-lg p-3 whitespace-pre-wrap"></p><div class="config-grid"><label>この部分の表記<select id="print-reading-mode" onchange="previewPrintReading()"><option value="kanji">漢字</option><option value="hiragana">ひらがな</option><option value="ruby">ふりがな付き</option></select></label><label>文章全体の読み<input id="print-reading-full" placeholder="読みを入力して右下のボタンで分けます"></label></div><button class="config-secondary" onclick="splitPrintReading()">読みから漢字ごとに分ける</button><button type="button" class="workspace-help-icon" aria-label="説明" data-hover-tip="チェックした漢字だけにふりがなを付けます。かな・括弧・記号はそのまま残します。読みが不明な部分は入力してください。">ⓘ</button><div id="print-reading-parts"></div><div id="print-reading-preview" class="border rounded-xl p-4 leading-loose"></div><footer class="flex justify-end"><button class="config-primary" onclick="savePrintReadingEditor()">テンプレートに適用</button></footer></section></div>
 
   <div id="image-context-menu" role="menu" aria-label="画像の編集" class="hidden" onpointerdown="event.stopPropagation()"></div>
   <div id="text-context-menu" class="hidden text-context-menu" role="toolbar" aria-label="選択文字の編集"></div>
-<div id="purge-subject-modal" onclick="if(event.target===this)closePurgeSubject()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="教科の完全削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">教科を完全削除</h2><p id="purge-subject-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closePurgeSubject()">キャンセル</button><button class="config-primary" onclick="confirmPurgeSubject()">完全削除</button></div></section></div>
-<div id="template-action-modal" onclick="if(event.target===this)closeTemplateAction()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="テンプレートの変更確認"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><p id="template-action-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeTemplateAction()">キャンセル</button><button class="config-primary" onclick="confirmTemplateAction()">実行</button></div></section></div>
-<div id="item-remove-modal" onclick="if(event.target===this)closeItemRemoval()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="授業の持ち物を削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">持ち物を削除</h2><p id="item-remove-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeItemRemoval()">キャンセル</button><button class="config-primary" onclick="confirmItemRemoval()">授業内からも削除</button></div></section></div>
+<div id="purge-subject-modal" onclick="if(event.target===this)closePurgeSubject()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="教科の完全削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">教科を完全削除</h2><p id="purge-subject-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closePurgeSubject()">キャンセル</button><button class="danger-action config-primary" onclick="confirmPurgeSubject()">完全削除</button></div></section></div>
+<div id="template-action-modal" onclick="if(event.target===this)closeTemplateAction()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="テンプレートの変更確認"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><p id="template-action-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeTemplateAction()">キャンセル</button><button id="template-action-confirm" class="config-primary" onclick="confirmTemplateAction()">実行</button></div></section></div>
+<div id="item-remove-modal" onclick="if(event.target===this)closeItemRemoval()" class="hidden fixed inset-0 z-[80] bg-black/40 items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="授業の持ち物を削除"><section class="bg-white rounded-2xl p-5 max-w-md space-y-4"><h2 class="font-bold">持ち物を削除</h2><p id="item-remove-message"></p><div class="flex gap-3"><button class="config-secondary" onclick="closeItemRemoval()">キャンセル</button><button class="danger-action config-primary" onclick="confirmItemRemoval()">授業内からも削除</button></div></section></div>
 <div id="smart-hover-tooltip" role="tooltip"></div>
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[80] bg-[#1D1D1F] text-white text-xs px-4 py-2.5 rounded-full shadow-lg"></div>
 
@@ -1637,6 +1654,7 @@
       document.getElementById('cell-subject-input').value = c.subjectName || '';
       document.getElementById('cell-topic-input').value = c.topic || '';
       document.getElementById('cell-item-input').value = c.item || '';
+      document.getElementById('cell-item-draft').value='';renderItemTokens('cell');
       document.getElementById('cell-note-input').value = c.note || '';
 
       const sel = document.getElementById('cell-count-subject');
@@ -1653,7 +1671,7 @@
       return JSON.stringify({
         itemGrades:[...document.querySelectorAll('#cell-item-grades [data-item-grade]:checked')].map(el=>Number(el.dataset.itemGrade)),subjectName: document.getElementById('cell-subject-input').value.trim(),
         topic: document.getElementById('cell-topic-input').value.trim(),
-        item: document.getElementById('cell-item-input').value.trim(),
+        item: itemEditorValue('cell'),
         note: document.getElementById('cell-note-input').value, countSubjectId:document.getElementById('cell-count-subject').value,textStyles:cellTextStylesFromForm()
       });
     }
@@ -1686,6 +1704,7 @@
 
     function saveCellModal() {
       if (!modalEditContext) return;
+      commitItemDraft('cell');
       const p = getActiveProfile();
       const entry = getSlotEntry(p, p.currentWeekMonday, modalEditContext.dateISO, modalEditContext.slotId);
       pushHistory();
@@ -1913,7 +1932,7 @@
       document.getElementById('holiday-list').innerHTML = entries.map(([d, name]) => `
         <div class="flex items-center justify-between py-1.5">
           <span><strong class="mr-2">${d}</strong>${escapeHtml(name)}</span>
-          <button onclick="deleteHoliday('${d}')" class="text-red-600">削除</button>
+          <button onclick="deleteHoliday('${d}')" class="danger-action text-red-600">削除</button>
         </div>
       `).join('');
     }
@@ -2227,8 +2246,8 @@
       e.preventDefault();g.ghost.style.left=e.clientX+12+'px';g.ghost.style.top=e.clientY+12+'px';
       const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-date][data-slot][data-sub]');
       if(g.target&&g.target!==target)g.target.classList.remove('drag-over-cell','drag-over-shift');g.target=target;
-      g.paletteDrop=showPaletteDropFeedback(e.clientX,e.clientY,hit);g.outside=!hit?.closest('#timetable-table,#cell-item-drop,#palette-list');refreshBlockDragFeedback(e);
-      for(const id of ['cell-item-drop','list-edit-input'])document.getElementById(id).classList.toggle('item-drop-active',editorItemDropTarget(hit)?.id===id&&dragPayload.kind==='item');
+      g.paletteDrop=showPaletteDropFeedback(e.clientX,e.clientY,hit);g.outside=!hit?.closest('#timetable-table,#cell-item-drop,#list-item-editor,#palette-list');refreshBlockDragFeedback(e);
+      for(const id of ['cell-item-drop','list-item-editor'])document.getElementById(id).classList.toggle('item-drop-active',editorItemDropTarget(hit)?.id===id&&dragPayload.kind==='item');
       if(target&&!itemPaletteOwner)handleCellDragOver({preventDefault(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,dataTransfer:{}});
     }
 
@@ -2244,7 +2263,7 @@
       else if(!cancel&&editorItemDropTarget(hit)&&dragPayload?.kind==='item')acceptEditorItemDrop(e);
       else if(!cancel&&target&&!itemPaletteOwner)handleCellDrop({preventDefault(){},stopPropagation(){},currentTarget:target,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,clientX:e.clientX,clientY:e.clientY},target.dataset.date,target.dataset.slot,target.dataset.sub);
       else{const payload=dragPayload;dragPayload=null;if(!cancel&&!itemPaletteOwner&&!hit?.closest('#timetable-table')&&interactionSettings().outsideDrop==='delete'&&!modifierHeld(e,'copyModifier'))removeTimetableBlock(payload);}
-      for(const id of ['cell-item-drop','list-edit-input'])document.getElementById(id).classList.remove('item-drop-active');setTimeout(()=>{suppressBlockClick=false;},0);
+      for(const id of ['cell-item-drop','list-item-editor'])document.getElementById(id).classList.remove('item-drop-active');setTimeout(()=>{suppressBlockClick=false;},0);
     }
 
     function displayDate(iso) {
@@ -2312,22 +2331,26 @@
 
     function renderListCell(profile,date,slot,entry,baseTime=slot.time) {
       const names=getList(profile,date,slot.id),kind=slot.id==='items'?'item':'routine';
-      const chip=(name,label,index,derived)=>`<span style="--entry-text:${blockAppearance(profile,kind,name).textColor};--entry-bg:${lessonBackground(profile,name,kind)}" class="list-chip quiet-list-entry ${derived?'derived-item':''}" ${derived?'data-derived="true"':''} data-item-name="${encodeInlineName(name)}" ${derived?'':'data-list-index="'+index+'" draggable="true" ondragstart="handleListDragStart(event,\''+date+'\',\''+slot.id+'\','+index+')"'} onclick="${kind==='item'?`selectItemRow(event,'${date}','${encodeInlineName(name)}')`:`selectListBlock(event,'${date}','${slot.id}',${index})`}"><span>${renderStudentText(profile,label)}</span><button type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();${kind==='item'?`requestItemRemoval('${date}','${encodeInlineName(name)}')`:`removeListItem('${date}','${slot.id}',${index})`}">×</button></span>`;
+      const chip=(name,label,index,derived)=>`<span style="--entry-text:${blockAppearance(profile,kind,name).textColor};--entry-bg:${lessonBackground(profile,name,kind)}" class="list-chip quiet-list-entry ${derived?'derived-item':''}" ${derived?'data-derived="true"':''} data-item-name="${encodeInlineName(name)}" ${derived?'':'data-list-index="'+index+'" draggable="true" ondragstart="handleListDragStart(event,\''+date+'\',\''+slot.id+'\','+index+')"'} onclick="${kind==='item'?`selectItemRow(event,'${date}','${encodeInlineName(name)}')`:`selectListBlock(event,'${date}','${slot.id}',${index})`}"><span>${renderStudentText(profile,label)}</span><button class="danger-action" type="button" aria-label="${escapeHtml(name)}を削除" onclick="event.stopPropagation();${kind==='item'?`requestItemRemoval('${date}','${encodeInlineName(name)}')`:`removeListItem('${date}','${slot.id}',${index})`}">×</button></span>`;
       const direct=names.map((name,i)=>chip(name,name,i,false)).join(''),summary=kind==='item'&&(profile.itemDisplay||'both')!=='lesson'?dailyItemSummary(profile,date).filter(item=>!names.includes(item.name)).map(item=>chip(item.name,item.label,-1,true)).join(''):'';
       return `<td data-date="${date}" data-slot="${slot.id}" data-sub="list" onclick="selectListTarget(event,'${date}','${slot.id}')" ondragover="handleCellDragOver(event)" ondragleave="handleCellDragLeave(event)" ondrop="handleCellDrop(event,'${date}','${slot.id}','list')" class="list-drop-cell">${timeDifference(slot.time,baseTime)?`<div class="pattern-time">${escapeHtml(slot.time)}</div>`:''}<div class="list-chips">${direct}${summary}</div><button type="button" class="list-add" onclick="openListEditor('${date}','${slot.id}')">＋ ${kind==='item'?'持ち物':'日課'}</button></td>`;
     }
 
     function openListEditor(date, slotId) {
       const p=getActiveProfile();document.getElementById('list-register-blocks').checked=true;
-      document.getElementById('list-edit-title').textContent = `${displayDate(date)} ${slotId==='items'?'持ち物':'日課'}（1行に1つ）`;
+      document.getElementById('list-edit-title').textContent = `${displayDate(date)} ${slotId==='items'?'持ち物':'日課（1行に1つ）'}`;
       document.getElementById('list-edit-input').value = getList(p,date,slotId).join('\n');
       const modal=document.getElementById('list-edit-modal');modal.dataset.date=date;modal.dataset.slot=slotId;
-      modal.classList.remove('hidden');modal.classList.add('flex');if(slotId==='items')openItemPalette('list');document.getElementById('list-edit-input').focus();
+      document.getElementById('list-item-draft').value='';renderItemTokens('list');
+      document.getElementById('list-item-editor').classList.toggle('hidden',slotId!=='items');document.getElementById('list-edit-input').classList.toggle('hidden',slotId==='items');
+      document.getElementById('list-edit-help').dataset.hoverTip=slotId==='items'?'持ち物を入力してEnterで1つ確定します。左一覧からクリック・ドラッグでも追加できます。保存で確定します。':'1行に1つ入力。同じ名前は自動でまとめます。空欄で保存すると全て外します。';
+      modal.classList.remove('hidden');modal.classList.add('flex');if(slotId==='items')openItemPalette('list');document.getElementById(slotId==='items'?'list-item-draft':'list-edit-input').focus();
     }
 
 
     function saveListEditor() {
       const modal=document.getElementById('list-edit-modal');
+      if(modal.dataset.slot==='items')commitItemDraft('list');
       const names=[...new Set(document.getElementById('list-edit-input').value.split('\n').map(s=>s.trim()).filter(Boolean))];
       pushHistory();getSlotEntry(getActiveProfile(),getActiveProfile().currentWeekMonday,modal.dataset.date,modal.dataset.slot).list=names;
       if(document.getElementById('list-register-blocks').checked)for(const name of names)registerBlock(getActiveProfile(),modal.dataset.slot==='items'?'item':'routine',name);
@@ -2816,7 +2839,7 @@
     function renderInteractionSettings() {
       if(!interactionDraft)return;
       document.getElementById('interaction-owner').textContent=`${getActiveProfile().teacher}先生の操作設定`;
-      document.getElementById('binding-table-body').innerHTML=bindingActions().filter(a=>a.scope===interactionPage).map(a=>`<tr><th>${a.label}</th>${[0,1].map(i=>`<td><div class="binding-field"><input id="binding-${a.id}-${i}" readonly aria-label="${a.label} 割り当て${i+1}" value="${escapeHtml((interactionDraft.bindings[a.id]||[])[i]?displayBinding(interactionDraft.bindings[a.id][i]):'')}" placeholder="＋ 登録" onkeydown="captureBinding(event,'${a.id}',${i})"><button type="button" aria-label="${a.label} 割り当て${i+1}を消す" onclick="clearBinding('${a.id}',${i})">×</button></div></td>`).join('')}</tr>`).join('');
+      document.getElementById('binding-table-body').innerHTML=bindingActions().filter(a=>a.scope===interactionPage).map(a=>`<tr><th>${a.label}</th>${[0,1].map(i=>`<td><div class="binding-field"><input id="binding-${a.id}-${i}" readonly aria-label="${a.label} 割り当て${i+1}" value="${escapeHtml((interactionDraft.bindings[a.id]||[])[i]?displayBinding(interactionDraft.bindings[a.id][i]):'')}" placeholder="＋ 登録" onkeydown="captureBinding(event,'${a.id}',${i})"><button class="danger-action" type="button" aria-label="${a.label} 割り当て${i+1}を消す" onclick="clearBinding('${a.id}',${i})">×</button></div></td>`).join('')}</tr>`).join('');
       for(const key of ['copyModifier','shapeModifier','rightOccupied','rightEmpty','outsideDrop','dialDirection','dialWheelModifier','paletteEditGesture','paletteDoubleClickMs','confirmLeft','confirmRight','confirmOutside'])document.getElementById('operation-'+key).value=interactionDraft[key];
       document.getElementById('interaction-keys').classList.toggle('hidden',interactionPage==='pointer');
       document.getElementById('interaction-pointer').classList.toggle('hidden',interactionPage!=='pointer');
@@ -2905,7 +2928,7 @@
     }
 
     function renderCustomWeekLayouts() {
-      document.getElementById('custom-layout-list').innerHTML=(getActiveProfile().customWeekLayouts||[]).map(row=>`<div class="custom-layout-row"><strong>${escapeHtml(row.name)}</strong><span>${row.days.map(day=>['月','火','水','木','金','土','日'][day===-1?6:day]).join('・')}${row.weekendClasses?'（土日も授業欄）':''}</span><button onclick="applyCustomWeekLayout('${row.id}')">適用</button><button onclick="openWeekLayoutEditor('${row.id}')">編集</button><button onclick="deleteCustomWeekLayout('${row.id}')">削除</button></div>`).join('')||'<p class="text-sm text-gray-500">保存したパターンはここに並びます。</p>';
+      document.getElementById('custom-layout-list').innerHTML=(getActiveProfile().customWeekLayouts||[]).map(row=>`<div class="custom-layout-row"><strong>${escapeHtml(row.name)}</strong><span>${row.days.map(day=>['月','火','水','木','金','土','日'][day===-1?6:day]).join('・')}${row.weekendClasses?'（土日も授業欄）':''}</span><button onclick="applyCustomWeekLayout('${row.id}')">適用</button><button onclick="openWeekLayoutEditor('${row.id}')">編集</button><button class="danger-action" onclick="deleteCustomWeekLayout('${row.id}')">削除</button></div>`).join('')||'<p class="text-sm text-gray-500">保存したパターンはここに並びます。</p>';
     }
 
     function saveCustomWeekLayout() {
@@ -2957,7 +2980,7 @@
     function openImageContextMenu(e,id) {
       if(!templateDraft)return;e.preventDefault();e.stopPropagation();closeTextContextMenu();cropImageId=null;selectedDesignImage=id;selectedPrintText=null;selectedPrintTexts=[];renderPrintTextSelection();selectedPrintCell=null;renderDesignControls();refreshPrintPreview();
       const menu=document.getElementById('image-context-menu'),image=getPrintDesign(getDesignProfile()).images.find(row=>row.id===id);if(!image)return;
-      menu.innerHTML=`<button role="menuitem" onclick="beginImageCrop()">トリミング</button><button role="menuitem" onclick="copyDesignImage();closeImageContextMenu()">コピー <small>Ctrl / ⌘ + C</small></button><hr>${[['front','最前面へ移動'],['forward','一つ前面に移動'],['backward','一つ背面に移動'],['back','最背面に移動']].map(([dir,label])=>`<button role="menuitem" data-order="${dir}" onclick="arrangeDesignImage('${dir}')">${label}</button>`).join('')}<hr><button role="menuitem" onclick="updateImageRotation(0);closeImageContextMenu()">回転をリセット</button><hr><button role="menuitem" onclick="removeDesignImage();closeImageContextMenu()">削除</button>`;
+      menu.innerHTML=`<button role="menuitem" onclick="beginImageCrop()">トリミング</button><button role="menuitem" onclick="copyDesignImage();closeImageContextMenu()">コピー <small>Ctrl / ⌘ + C</small></button><hr>${[['front','最前面へ移動'],['forward','一つ前面に移動'],['backward','一つ背面に移動'],['back','最背面に移動']].map(([dir,label])=>`<button role="menuitem" data-order="${dir}" onclick="arrangeDesignImage('${dir}')">${label}</button>`).join('')}<hr><button role="menuitem" onclick="updateImageRotation(0);closeImageContextMenu()">回転をリセット</button><hr><button class="danger-action" role="menuitem" onclick="removeDesignImage();closeImageContextMenu()">削除</button>`;
       menu.classList.remove('hidden');positionFloatingMenu(menu,e.clientX,e.clientY);updateImageOrderButtons();
     }
 
@@ -3228,7 +3251,7 @@
     }
 
     function renderWordList() {
-      const p=getActiveProfile();document.getElementById('word-list').innerHTML=Object.entries(p.displayWords||{}).map(([word,spec])=>`<div class="custom-word-row"><strong>${escapeHtml(word)}</strong><span>${escapeHtml(spec.reading||'')} / ${spec.mode==='kanji'?'漢字':spec.mode==='ruby'?'ふりがな':spec.mode==='hiragana'?'ひらがな':'学級に合わせる'}</span><button onclick="editWord('${encodeInlineName(word)}')">編集</button><button onclick="removeWord('${encodeInlineName(word)}')">解除</button></div>`).join('')||'<p class="text-sm text-gray-500">個別の指定はまだありません。</p>';
+      const p=getActiveProfile();document.getElementById('word-list').innerHTML=Object.entries(p.displayWords||{}).map(([word,spec])=>`<div class="custom-word-row"><strong>${escapeHtml(word)}</strong><span>${escapeHtml(spec.reading||'')} / ${spec.mode==='kanji'?'漢字':spec.mode==='ruby'?'ふりがな':spec.mode==='hiragana'?'ひらがな':'学級に合わせる'}</span><button onclick="editWord('${encodeInlineName(word)}')">編集</button><button class="danger-action" onclick="removeWord('${encodeInlineName(word)}')">解除</button></div>`).join('')||'<p class="text-sm text-gray-500">個別の指定はまだありません。</p>';
     }
 
     function editWord(encoded) {
@@ -3301,7 +3324,7 @@
 
     function loadBlockForm() {
       const p=getActiveProfile(),kind=document.getElementById('block-kind').value,name=document.getElementById('block-existing').value,theme=document.getElementById('block-theme').value||p.theme||'light',all=name==='__all__',spec=all?themeAppearance(p,theme,kind):{...themeAppearance(p,theme,kind),...themeBlockLook(p,kind,name,theme)},resolved=blockAppearance(p,kind,name,theme);
-      document.getElementById('block-name').value=all?'全ブロック':name;document.getElementById('block-name').readOnly=all;document.getElementById('block-delete').disabled=!name||all;document.getElementById('block-delete').textContent=isCatalogHidden(p,kind,name)?'一覧へ戻す':'一覧から削除';
+      document.getElementById('block-name').value=all?'全ブロック':name;document.getElementById('block-name').readOnly=all;document.getElementById('block-delete').disabled=!name||all;document.getElementById('block-delete').textContent=isCatalogHidden(p,kind,name)?'一覧へ戻す':'一覧から削除';document.getElementById('block-delete').classList.toggle('danger-action',!isCatalogHidden(p,kind,name));
       for(const [id,value]of Object.entries({'block-reading':spec.reading||'','block-text-mode':spec.mode||'inherit','block-fill':spec.fill||'white','block-background':spec.background||(theme==='dark'?'#2b3941':'#eef3f0'),'block-font':spec.fontSize||14,'block-height':spec.height||48,'block-color':resolved.color,'block-text-color':resolved.textColor,'block-lesson-color':lessonBackground(p,name,kind,theme)}))document.getElementById(id).value=value;
       for(const id of ['block-name','block-reading'])document.getElementById(id).closest('label').classList.toggle('hidden',!!name);document.getElementById('block-color').closest('label').classList.add('hidden');
       for(const id of ['block-font','block-height'])document.getElementById(id).closest('label').classList.remove('hidden');
@@ -3521,7 +3544,7 @@
 
     function renderArchivedSubjects() {
       const p=getActiveProfile(),rows=subjectDefs(p).filter(s=>isCatalogHidden(p,'subject',s.name));
-      document.getElementById('hours-archive').innerHTML=`<p class="text-xs mb-3">一覧から削除した教科です。授業・配当・実施時数を保持しています。戻すと通常の表へ再表示します。</p>${rows.length?`<table class="archive-table"><thead><tr><th>教科</th><th>保存済み参照</th><th>操作</th></tr></thead><tbody>${rows.map(s=>{const u=catalogUsage(p,'subject',s.name);return `<tr><td>${escapeHtml(s.name)}</td><td>授業 ${u.lessons}件 / 配当 ${u.allocations}時間</td><td><button class="config-secondary" onclick="restoreArchivedSubject('${s.id}')">一覧へ戻す</button><button class="config-secondary danger" onclick="requestPurgeSubject('${s.id}')">完全削除</button></td></tr>`;}).join('')}</tbody></table>`:'<p>削除した教科はありません。</p>'}`;
+      document.getElementById('hours-archive').innerHTML=`<p class="text-xs mb-3">一覧から削除した教科です。授業・配当・実施時数を保持しています。戻すと通常の表へ再表示します。</p>${rows.length?`<table class="archive-table"><thead><tr><th>教科</th><th>保存済み参照</th><th>操作</th></tr></thead><tbody>${rows.map(s=>{const u=catalogUsage(p,'subject',s.name);return `<tr><td>${escapeHtml(s.name)}</td><td>授業 ${u.lessons}件 / 配当 ${u.allocations}時間</td><td><button class="config-secondary" onclick="restoreArchivedSubject('${s.id}')">一覧へ戻す</button><button class="danger-action config-secondary danger" onclick="requestPurgeSubject('${s.id}')">完全削除</button></td></tr>`;}).join('')}</tbody></table>`:'<p>削除した教科はありません。</p>'}`;
     }
 
     function restoreArchivedSubject(id) {const p=getActiveProfile(),s=subjectDefs(p).find(s=>s.id===id);if(!s)return;pushHistory();setCatalogHidden(p,'subject',s.name,false);saveStateToStorage();renderHoursView();renderPalette();renderHoursSidebar();}
@@ -3573,11 +3596,11 @@
     function appendEditorItem(encoded) {
       if(itemPaletteOwner==='cell')appendCellItem(encoded);
       else if(itemPaletteOwner==='list'){
-        const input=document.getElementById('list-edit-input');
-        input.value=[...new Set([...input.value.split('\n').map(s=>s.trim()).filter(Boolean),decodeURIComponent(encoded)])].join('\n');
+        commitItemDraft('list');const input=document.getElementById('list-edit-input');
+        input.value=[...new Set([...input.value.split('\n').map(s=>s.trim()).filter(Boolean),decodeURIComponent(encoded)])].join('\n');renderItemTokens('list');
       }
     }
-    function editorItemDropTarget(hit) {return itemPaletteOwner==='cell'?hit?.closest('#cell-item-drop'):itemPaletteOwner==='list'?hit?.closest('#list-edit-input'):null;}
+    function editorItemDropTarget(hit) {return itemPaletteOwner==='cell'?hit?.closest('#cell-item-drop'):itemPaletteOwner==='list'?hit?.closest('#list-item-editor'):null;}
     function acceptEditorItemDrop(e) {
       if(!itemPaletteOwner||dragPayload?.kind!=='item')return false;
       e.preventDefault?.();e.stopPropagation?.();appendEditorItem(encodeInlineName(dragPayload.name));dragPayload=null;
@@ -3590,7 +3613,36 @@
     }
     document.addEventListener('keydown',itemPaletteKey);
 
-    function appendCellItem(encoded) {const input=document.getElementById('cell-item-input');input.value=[...new Set([...splitItemNames(input.value),decodeURIComponent(encoded)])].join('、');}
+    function appendCellItem(encoded) {commitItemDraft('cell');const input=document.getElementById('cell-item-input');input.value=[...new Set([...splitItemNames(input.value),decodeURIComponent(encoded)])].join('、');renderItemTokens('cell');}
+
+    function itemEditorNames(owner,includeDraft=false) {
+      const value=document.getElementById(owner==='cell'?'cell-item-input':'list-edit-input').value;
+      const names=owner==='cell'?splitItemNames(value):value.split('\n').map(s=>s.trim()).filter(Boolean);
+      const draft=includeDraft?document.getElementById(owner+'-item-draft').value.trim():'';
+      return [...new Set([...names,...(draft?splitItemNames(draft):[])])];
+    }
+    function itemEditorValue(owner) {return itemEditorNames(owner,true).join(owner==='cell'?'、':'\n');}
+    function renderItemTokens(owner) {
+      document.getElementById(owner+'-item-tokens').innerHTML=itemEditorNames(owner).map((name,index)=>`<span class="item-token"><span>${escapeHtml(name)}</span><button type="button" class="danger-action" aria-label="${escapeHtml(name)}を入力から外す" onclick="removeItemToken('${owner}',${index})">×</button></span>`).join('');
+    }
+    function commitItemDraft(owner) {
+      const value=itemEditorValue(owner);document.getElementById(owner==='cell'?'cell-item-input':'list-edit-input').value=value;
+      document.getElementById(owner+'-item-draft').value='';renderItemTokens(owner);
+    }
+    function itemDraftKey(e,owner) {
+      if(e.key!=='Enter'||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+      e.preventDefault();e.stopPropagation();commitItemDraft(owner);
+    }
+    function pasteItemDraft(e,owner) {
+      const text=e.clipboardData?.getData('text/plain')||'';if(!/[\r\n]/.test(text))return;
+      const input=e.currentTarget,combined=input.value.slice(0,input.selectionStart)+text+input.value.slice(input.selectionEnd);
+      const names=[...new Set([...itemEditorNames(owner),...splitItemNames(combined)])];e.preventDefault();
+      document.getElementById(owner==='cell'?'cell-item-input':'list-edit-input').value=names.join(owner==='cell'?'、':'\n');input.value='';renderItemTokens(owner);
+    }
+    function removeItemToken(owner,index) {
+      const names=itemEditorNames(owner);names.splice(index,1);
+      document.getElementById(owner==='cell'?'cell-item-input':'list-edit-input').value=names.join(owner==='cell'?'、':'\n');renderItemTokens(owner);document.getElementById(owner+'-item-draft').focus();
+    }
 
     function acceptCellItemDrop(e) {if(dragPayload?.kind!=='item')return false;e.preventDefault?.();e.stopPropagation?.();appendCellItem(encodeInlineName(dragPayload.name));dragPayload=null;document.getElementById('cell-item-drop').classList.remove('item-drop-active');return true;}
 
@@ -3633,7 +3685,7 @@
 
     function requestResetPrintTemplate() {pendingTemplateAction='reset';document.getElementById('template-action-message').textContent='編集中のテンプレートを初期デザインに戻します。画像・個別の文字設定・列幅・配布表示項目を初期化します。保存すると名前付きテンプレートへ反映します。';showTemplateAction();}
 
-    function showTemplateAction() {document.getElementById('template-action-modal').classList.remove('hidden');document.getElementById('template-action-modal').classList.add('flex');}
+    function showTemplateAction() {const button=document.getElementById('template-action-confirm');button.classList.toggle('danger-action',pendingTemplateAction==='delete');button.textContent=pendingTemplateAction==='delete'?'削除':'初期設定に戻す';document.getElementById('template-action-modal').classList.remove('hidden');document.getElementById('template-action-modal').classList.add('flex');}
 
     function closeTemplateAction() {pendingTemplateAction=null;document.getElementById('template-action-modal').classList.add('hidden');document.getElementById('template-action-modal').classList.remove('flex');}
 
@@ -3969,14 +4021,14 @@
     function renderSchoolPatternEditor() {
       const p=schoolPatternDraft;if(!p)return;const classes=p.slots.filter(s=>s.isClass),after=Math.min(p.lunchAfter??4,classes.length);
       const template=schoolPatternId?'':`<label>テンプレート<select id="school-pattern-template" onchange="newSchoolPattern(false,this.value)">${Object.entries(SCHEDULE_PATTERNS).map(([id,base])=>`<option value="${id}" ${id===schoolPatternTemplate?'selected':''}>${escapeHtml(base.name)}</option>`).join('')}</select></label>`;
-      const rows=orderedPatternSlots(p).map(s=>{const [start,end]=s.time.split('-');return `<div class="school-slot-row" data-schedule-row="${s.id}" data-enabled="${s.enabled!==false}"><div class="school-row-actions">${s.isClass?`<button type="button" aria-label="${escapeHtml(s.label)}を削除" onclick="editSchoolPeriod('${s.id}',-1)" ${classes.length===1?'disabled':''}>−</button><button type="button" aria-label="${escapeHtml(s.label)}の後に校時を追加" onclick="editSchoolPeriod('${s.id}',1)" ${classes.length===12?'disabled':''}>＋</button>`:''}</div><label>${!s.isClass?`<input type="checkbox" id="schedule-enabled-${s.id}" ${s.enabled!==false?'checked':''} onchange="changeSchoolRoutine()">`:''}<input id="schedule-label-${s.id}" aria-label="${s.id}の表示名" value="${escapeHtml(s.label)}" maxlength="40"></label><input id="schedule-start-${s.id}" aria-label="${s.id}の開始時刻" type="time" value="${start}" onchange="changeSchoolPatternTime('${s.id}','start',this.value)"><span>〜</span><input id="schedule-end-${s.id}" aria-label="${s.id}の終了時刻" type="time" value="${end}" onchange="changeSchoolPatternTime('${s.id}','end',this.value)"><select class="school-slot-extra" id="schedule-ratio-${s.id}" aria-label="${s.id}の時数換算" onchange="readSchoolPatternForm()">${[['normal','通常授業'],['short','短縮授業'],['module','朝モジュール'],['none','集計しない']].map(([key,label])=>`<option value="${key}" ${s.ratioKey===key?'selected':''}>${label}</option>`).join('')}</select>${!s.isClass?`<input class="school-slot-extra" id="schedule-text-${s.id}" aria-label="${s.id}の日課" value="${escapeHtml(s.defaultText||'')}" placeholder="日課を・で区切る" oninput="readSchoolPatternForm()">`:''}</div>`;}).join('');
+      const rows=orderedPatternSlots(p).map(s=>{const [start,end]=s.time.split('-');return `<div class="school-slot-row" data-schedule-row="${s.id}" data-enabled="${s.enabled!==false}"><div class="school-row-actions">${s.isClass?`<button type="button" class="danger-action" aria-label="${escapeHtml(s.label)}を削除" onclick="editSchoolPeriod('${s.id}',-1)" ${classes.length===1?'disabled':''}>−</button><button type="button" aria-label="${escapeHtml(s.label)}の後に校時を追加" onclick="editSchoolPeriod('${s.id}',1)" ${classes.length===12?'disabled':''}>＋</button>`:''}</div><label>${!s.isClass?`<input type="checkbox" id="schedule-enabled-${s.id}" ${s.enabled!==false?'checked':''} onchange="changeSchoolRoutine()">`:''}<input id="schedule-label-${s.id}" aria-label="${s.id}の表示名" value="${escapeHtml(s.label)}" maxlength="40"></label><input id="schedule-start-${s.id}" aria-label="${s.id}の開始時刻" type="time" value="${start}" onchange="changeSchoolPatternTime('${s.id}','start',this.value)"><span>〜</span><input id="schedule-end-${s.id}" aria-label="${s.id}の終了時刻" type="time" value="${end}" onchange="changeSchoolPatternTime('${s.id}','end',this.value)"><select class="school-slot-extra" id="schedule-ratio-${s.id}" aria-label="${s.id}の時数換算" onchange="readSchoolPatternForm()">${[['normal','通常授業'],['short','短縮授業'],['module','朝モジュール'],['none','集計しない']].map(([key,label])=>`<option value="${key}" ${s.ratioKey===key?'selected':''}>${label}</option>`).join('')}</select>${!s.isClass?`<input class="school-slot-extra" id="schedule-text-${s.id}" aria-label="${s.id}の日課" value="${escapeHtml(s.defaultText||'')}" placeholder="日課を・で区切る" oninput="readSchoolPatternForm()">`:''}</div>`;}).join('');
       document.getElementById('school-pattern-editor').innerHTML=`<div class="school-pattern-meta">${template}<label>${schoolPatternId?'パターン名':'新しいパターンの名前'}<input id="school-pattern-name" value="${escapeHtml(p.name)}" maxlength="60"></label></div><div class="school-slot-list"><div class="school-slot-row school-slot-head" aria-hidden="true"><span></span><span>校時</span><span>開始</span><span></span><span>終了</span><span>時数換算</span><span>日課</span></div>${rows}</div><div class="school-dismissal"><label>下校時刻<input id="school-pattern-dismissal" type="time" value="${p.dismissal}" onchange="changeSchoolDismissal(this.value)"></label><div class="school-pattern-details"><label>給食・昼の位置<select id="school-lunch-after" onchange="changeSchoolLunchPosition()">${Array.from({length:classes.length+1},(_,i)=>`<option value="${i}" ${i===after?'selected':''}>${i?i+'校時の後':'授業の前'}</option>`).join('')}</select></label>${schoolPatternId&&SCHEDULE_PATTERNS[schoolPatternId]&&getActiveProfile().schedulePatterns?.[schoolPatternId]?`<button class="config-secondary" onclick="restoreBuiltinSchoolPattern()">標準に戻す</button>`:''}</div><button type="button" class="workspace-help-icon" aria-label="校時の自動調整の説明" data-hover-tip="＋／−や時刻の変更に合わせて、後続の校時と下校時刻を調整します。授業の長さと休み時間は引き継ぎます。">？</button></div>`;
       document.getElementById('school-pattern-heading').textContent=schoolPatternId?'パターンを編集':'新しいパターン';document.getElementById('school-pattern-delete').classList.toggle('hidden',!schoolPatternId);
       document.getElementById('school-pattern-error').textContent='';document.getElementById('school-pattern-save').textContent=SCHEDULE_PATTERNS[schoolPatternId]?'複製して保存':'パターンを保存';
     }
     function schoolPatternArchiveHTML() {
       const profile=getActiveProfile(),all=schedulePatterns(profile),deleted=(profile.deletedSchedulePatterns||[]).filter(id=>all[id]&&!(profile.purgedSchedulePatterns||[]).includes(id));
-      return deleted.length?deleted.map(id=>`<article class="pattern-archive-item"><strong>${escapeHtml(all[id].name)}</strong><div><button type="button" class="config-secondary" onclick="restoreSchoolPattern('${encodeInlineName(id)}')">復元</button><button type="button" class="config-secondary" onclick="requestPurgePattern('${encodeInlineName(id)}')">完全削除</button></div></article>`).join(''):'<p class="pattern-empty">削除済みのパターンはありません</p>';
+      return deleted.length?deleted.map(id=>`<article class="pattern-archive-item"><strong>${escapeHtml(all[id].name)}</strong><div><button type="button" class="config-secondary" onclick="restoreSchoolPattern('${encodeInlineName(id)}')">復元</button><button type="button" class="danger-action config-secondary" onclick="requestPurgePattern('${encodeInlineName(id)}')">完全削除</button></div></article>`).join(''):'<p class="pattern-empty">削除済みのパターンはありません</p>';
     }
     function requestPurgePattern(encoded) {
       const p=getActiveProfile(),id=decodeURIComponent(encoded),pattern=schedulePatterns(p)[id];if(!pattern||!(p.deletedSchedulePatterns||[]).includes(id)||(p.purgedSchedulePatterns||[]).includes(id))return;
