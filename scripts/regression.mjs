@@ -1094,4 +1094,18 @@ test('削除済みブロックの復元ボタンは削除色を外し、通常�
  reset();const preview=context.previewBlockForm;context.previewBlockForm=()=>{};
  try{run("registerBlock(getActiveProfile(),'item','検証用');setCatalogHidden(getActiveProfile(),'item','検証用',true)");element('block-kind').value='item';element('block-existing').value='検証用';element('block-theme').value='light';run('loadBlockForm()');assert.equal(element('block-delete').textContent,'一覧へ戻す');assert.equal(element('block-delete').classList.contains('danger-action'),false);run("setCatalogHidden(getActiveProfile(),'item','検証用',false);loadBlockForm()");assert.equal(element('block-delete').textContent,'一覧から削除');assert.equal(element('block-delete').classList.contains('danger-action'),true);}finally{context.previewBlockForm=preview;}
 });
-console.log('時間割の回帰検証が完了しました（190グループ）。');
+
+test('削除済み表示の切替は3種類の選択項目と保存前の入力・履歴を保持する',()=>{
+ for(const kind of ['subject','routine','item']){
+  reset();element('block-kind').value=kind;const name=run("blockNames(getActiveProfile(),'"+kind+"')[0]");element('block-existing').value=name;element('block-font').value='23';element('block-text-color').value='#123456';const before=run('JSON.stringify(state)'),history=run('historyStack.length');
+  const load=context.loadBlockForm;context.loadBlockForm=()=>{throw Error('must not reload form');};
+  try{for(const checked of [true,false,true]){element('block-show-hidden').checked=checked;run('toggleHiddenBlockChoices()');assert.equal(element('block-existing').value,name);assert.equal(element('block-font').value,'23');assert.equal(element('block-text-color').value,'#123456');assert.equal(run('JSON.stringify(state)'),before);assert.equal(run('historyStack.length'),history);}}finally{context.loadBlockForm=load;}
+ }
+});
+test('削除済みを編集中に非表示へ戻してもその項目だけを残し、別項目へ切り替えない',()=>{
+ reset();run("registerBlock(getActiveProfile(),'item','削除A');registerBlock(getActiveProfile(),'item','削除B');setCatalogHidden(getActiveProfile(),'item','削除A',true);setCatalogHidden(getActiveProfile(),'item','削除B',true)");element('block-kind').value='item';element('block-existing').value='削除A';element('block-show-hidden').checked=false;const before=run('JSON.stringify(state)');run('toggleHiddenBlockChoices()');assert.equal(element('block-existing').value,'削除A');assert.ok(element('block-existing').innerHTML.includes('［削除済み］ 削除A'));assert.ok(!element('block-existing').innerHTML.includes('削除B'));assert.equal(run('JSON.stringify(state)'),before);
+});
+test('全ブロックの標準表示もチェック切替で維持し、候補には削除済みの名称を付ける',()=>{
+ reset();run("registerBlock(getActiveProfile(),'item','削除済み検証');setCatalogHidden(getActiveProfile(),'item','削除済み検証',true)");element('block-kind').value='item';element('block-existing').value='__all__';element('block-show-hidden').checked=true;run('toggleHiddenBlockChoices()');assert.equal(element('block-existing').value,'__all__');assert.ok(element('block-existing').innerHTML.includes('［削除済み］ 削除済み検証'));element('block-show-hidden').checked=false;run('toggleHiddenBlockChoices()');assert.equal(element('block-existing').value,'__all__');assert.ok(!element('block-existing').innerHTML.includes('削除済み検証'));
+});
+console.log('時間割の回帰検証が完了しました（193グループ）。');
