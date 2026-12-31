@@ -1124,4 +1124,19 @@ test('空欄の印刷用手入力と明示的な空文字をダッシュで上�
  reset();run("{const p=getActiveProfile();p.defaultSplitMode='merged';const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p5');e.isSplit=false;e.merged={};storePrintTextOverride(getPrintDesign(p),'2:p5:merged:subjectName','','行事準備')}");let out=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");assert.match(out,/data-print-text="2:p5:merged:subjectName"[^>]*>行事準備/);
  run("storePrintTextOverride(getPrintDesign(getActiveProfile()),'2:p5:merged:subjectName','','')");out=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");assert.doesNotMatch(out,/data-print-text="2:p5:merged:subjectName"[^>]*>—/);
 });
-console.log('時間割の回帰検証が完了しました（197グループ）。');
+
+const splitPrintFixture=()=>run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");
+const splitPrintCell=html=>{const at=html.indexOf('data-print-key="2:p5:3"');assert.ok(at>=0);return html.slice(html.lastIndexOf('<td',at),html.indexOf('</td>',at)+5);};
+test('複式の両学年が未入力なら中央のダッシュを1つだけ表示し、学年別の編集先を保持する',()=>{
+ reset();run("{const p=getActiveProfile();const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p5');e.isSplit=true;e.sub={'3':{},'4':{note:'教師用'}};}");const before=run("JSON.stringify(getSlotEntry(getActiveProfile(),getActiveProfile().currentWeekMonday,'2026-12-22','p5'))");const cell=splitPrintCell(splitPrintFixture());assert.equal((cell.match(/class="print-shared-empty"/g)||[]).length,1);assert.ok(cell.includes('print-split-empty'));assert.ok(!cell.includes('print-empty-lesson'));assert.ok(cell.includes('data-print-key="2:p5:4"'));assert.ok(cell.includes('data-print-text="2:p5:3:subjectName"'));assert.ok(cell.includes('data-print-text="2:p5:4:subjectName"'));assert.equal(run("JSON.stringify(getSlotEntry(getActiveProfile(),getActiveProfile().currentWeekMonday,'2026-12-22','p5'))"),before);
+});
+test('片方だけ未入力なら左右それぞれの学年の欄にだけダッシュを表示する',()=>{
+ for(const filled of ['3','4']){
+  reset();run("{const p=getActiveProfile();const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p5');e.isSplit=true;e.sub={'3':{},'4':{}};e.sub['"+filled+"']={subjectName:'理科'};}");const cell=splitPrintCell(splitPrintFixture()),empty=filled==='3'?'4':'3';assert.ok(!cell.includes('print-shared-empty'));assert.match(cell,new RegExp('data-print-text="2:p5:'+empty+':subjectName"[^>]*>—'));assert.match(cell,new RegExp('data-print-text="2:p5:'+filled+':subjectName"[^>]*>理科'));
+ }
+});
+test('学年別の印刷手入力と明示的な空文字を共通ダッシュで上書きしない',()=>{
+ reset();run("{const p=getActiveProfile();const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p5');e.isSplit=true;e.sub={'3':{},'4':{}};storePrintTextOverride(getPrintDesign(p),'2:p5:3:subjectName','','行事準備');}");let cell=splitPrintCell(splitPrintFixture());assert.ok(!cell.includes('print-shared-empty'));assert.match(cell,/data-print-text="2:p5:3:subjectName"[^>]*>行事準備/);assert.match(cell,/data-print-text="2:p5:4:subjectName"[^>]*>—/);
+ run("{const d=getPrintDesign(getActiveProfile());storePrintTextOverride(d,'2:p5:3:subjectName','','');storePrintTextOverride(d,'2:p5:4:subjectName','','');}");cell=splitPrintCell(splitPrintFixture());assert.ok(!cell.includes('print-shared-empty'));assert.ok(!cell.includes('print-empty-lesson'));
+});
+console.log('時間割の回帰検証が完了しました（200グループ）。');
