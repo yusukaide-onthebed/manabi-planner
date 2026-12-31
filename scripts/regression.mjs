@@ -1108,4 +1108,20 @@ test('削除済みを編集中に非表示へ戻してもその項目だけを�
 test('全ブロックの標準表示もチェック切替で維持し、候補には削除済みの名称を付ける',()=>{
  reset();run("registerBlock(getActiveProfile(),'item','削除済み検証');setCatalogHidden(getActiveProfile(),'item','削除済み検証',true)");element('block-kind').value='item';element('block-existing').value='__all__';element('block-show-hidden').checked=true;run('toggleHiddenBlockChoices()');assert.equal(element('block-existing').value,'__all__');assert.ok(element('block-existing').innerHTML.includes('［削除済み］ 削除済み検証'));element('block-show-hidden').checked=false;run('toggleHiddenBlockChoices()');assert.equal(element('block-existing').value,'__all__');assert.ok(!element('block-existing').innerHTML.includes('削除済み検証'));
 });
-console.log('時間割の回帰検証が完了しました（193グループ）。');
+
+test('通常6校時の後半が未入力なら印刷時だけダッシュを表示する',()=>{
+ reset();run("{const p=getActiveProfile();p.defaultSplitMode='merged';const w=ensureWeekData(p,p.currentWeekMonday);w.patterns['2026-12-22']='normal6';for(let n=1;n<=6;n++){const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p'+n);e.isSplit=false;e.merged=n<=4?{subjectName:'算数'}:{};}globalThis.printFixtureWeek=w;}");const before=run("JSON.stringify([1,2,3,4,5,6].map(n=>printFixtureWeek.cells['2026-12-22']['p'+n]))");const out=run("buildPrintSheetHTML(getActiveProfile(),printFixtureWeek,getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");
+ for(const n of [5,6])assert.match(out,new RegExp('data-print-text="2:p'+n+':merged:subjectName"[^>]*>—</span>'));assert.match(out,/data-print-text="2:p4:merged:subjectName"[^>]*>算数/);assert.equal(run("JSON.stringify([1,2,3,4,5,6].map(n=>printFixtureWeek.cells['2026-12-22']['p'+n]))"),before);assert.equal(run("printFixtureWeek.patterns['2026-12-22']"),'normal6');
+});
+test('複式では未入力の学年だけをダッシュにし、教科・内容のある欄は維持する',()=>{
+ reset();run("{const p=getActiveProfile();const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p5');e.isSplit=true;e.sub={'3':{subjectName:'理科'},'4':{}};}");let out=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");assert.match(out,/data-print-text="2:p5:3:subjectName"[^>]*>理科/);assert.match(out,/data-print-text="2:p5:4:subjectName"[^>]*>—/);
+ run("getSlotEntry(getActiveProfile(),getActiveProfile().currentWeekMonday,'2026-12-22','p5').sub['4']={topic:'調べ学習'}");out=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");assert.doesNotMatch(out,/data-print-text="2:p5:4:subjectName"[^>]*>—/);assert.match(out,/data-print-text="2:p5:4:topic"[^>]*>調べ学習/);
+});
+test('単式の空欄と対象外校時はダッシュ、休日・持ち物・日課は元の表示を維持する',()=>{
+ reset();run("{const p=getActiveProfile();p.type='single';p.grades=[3];const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p6');e.isSplit=false;e.merged={note:'教師だけのメモ'}}");const out=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");assert.match(out,/data-print-text="2:p6:merged:subjectName"[^>]*>—/);assert.ok(out.includes('<td>—</td>'));assert.ok(!out.includes('教師だけのメモ'));assert.ok(!out.includes('data-print-text="2:items:merged:subjectName"'));
+});
+test('空欄の印刷用手入力と明示的な空文字をダッシュで上書きしない',()=>{
+ reset();run("{const p=getActiveProfile();p.defaultSplitMode='merged';const e=getSlotEntry(p,p.currentWeekMonday,'2026-12-22','p5');e.isSplit=false;e.merged={};storePrintTextOverride(getPrintDesign(p),'2:p5:merged:subjectName','','行事準備')}");let out=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");assert.match(out,/data-print-text="2:p5:merged:subjectName"[^>]*>行事準備/);
+ run("storePrintTextOverride(getPrintDesign(getActiveProfile()),'2:p5:merged:subjectName','','')");out=run("buildPrintSheetHTML(getActiveProfile(),ensureWeekData(getActiveProfile(),getActiveProfile().currentWeekMonday),getVisibleDates(getActiveProfile(),getActiveProfile().currentWeekMonday))");assert.doesNotMatch(out,/data-print-text="2:p5:merged:subjectName"[^>]*>—/);
+});
+console.log('時間割の回帰検証が完了しました（197グループ）。');
