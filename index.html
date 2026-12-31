@@ -575,6 +575,10 @@
     button.quiet-remove{background:transparent;border:0;color:var(--ink-secondary);}
     button.quiet-remove:hover{color:var(--ink-primary);}
     .print-course>.print-empty-lesson{font-weight:400;}
+    .print-split-empty{position:relative;}
+    .print-split-empty>.print-shared-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:400;pointer-events:none;}
+    .print-split-empty>.print-split-half+.print-split-half{border-left:0;}
+    .print-clean-table td:has(.print-split-empty)::after{display:none;}
     .item-token button{flex:none;border-radius:6px;width:23px;height:23px;font-size:15px;line-height:1;}
     .item-token-draft{display:block;width:100%;min-width:0;background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;padding:9px 3px!important;font-size:14px;}
     #list-item-editor{min-height:180px;}
@@ -2097,10 +2101,11 @@
     function buildPrintSheetHTML(p,week,dates) {
       const design=getPrintDesign(p),opts=design.printOptions||p.printOptions||{},dayNames=['日','月','火','水','木','金','土'],key=(date,slot,sub='merged')=>`${parseISO(date).getDay()}:${slot}:${sub}`;
       const text=(id,label,value,spec={},emptyMarker='')=>printTextField(p,design,id,label,String(value??''),spec,emptyMarker);
-      const renderCell=(cell,cellKey,date)=>{cell=cell||{};
-        const subject=cell.subjectName||'',topic=cell.topic||'',subjectKey=cellKey+':subjectName',topicKey=cellKey+':topic';
-        const empty=!String(subject).trim()&&!(opts.topic!==false&&String(topic).trim())&&!hasPrintTextOverride(design,subjectKey,subject)&&!(opts.topic!==false&&hasPrintTextOverride(design,topicKey,topic));
-        let html=`<div class="print-course">${text(subjectKey,'教科・活動名',subject,cell.textStyles?.subjectName,empty?'—':'')}</div>`;
+      const emptyCell=(cell,cellKey)=>{cell=cell||{};const subject=cell.subjectName||'',topic=cell.topic||'';
+        return !String(subject).trim()&&!(opts.topic!==false&&String(topic).trim())&&!hasPrintTextOverride(design,cellKey+':subjectName',subject)&&!(opts.topic!==false&&hasPrintTextOverride(design,cellKey+':topic',topic));};
+      const renderCell=(cell,cellKey,date,showEmptyMarker=true)=>{cell=cell||{};
+        const subject=cell.subjectName||'',subjectKey=cellKey+':subjectName';
+        let html=`<div class="print-course">${text(subjectKey,'教科・活動名',subject,cell.textStyles?.subjectName,showEmptyMarker&&emptyCell(cell,cellKey)?'—':'')}</div>`;
         if(opts.topic!==false)html+=`<div class="print-detail">${text(cellKey+':topic','単元・内容',cell.topic||'',cell.textStyles?.topic)}</div>`;
         if(opts.item!==false&&(p.itemDisplay||'both')!=='daily'&&cell.subjectName){const names=[...new Set([...splitItemNames(cell.item),...getList(p,date,'items')])];if(names.length)html+=`<div class="lesson-items">${text(cellKey+':itemCaption','持ち物の記号','持',{mode:'kanji'})}：${text(cellKey+':item','持ち物',names.join('、'),cell.textStyles?.item)}</div>`;}return html;};
       let html=`<div class="print-heading"><div><h1 ${printCellAttributes(design,'title','表題')}>${text('title:text','表題',week.title||p.className+' 週間予定表')}</h1>${opts.period!==false?`<div>${text('heading:period','期間',dates[0].slice(0,4)+'/'+displayDate(dates[0])+' 〜 '+displayDate(dates.at(-1)))}</div>`:''}</div><div>${opts.date!==false?`<div>${text('heading:issue','発行日','発行：'+toISO(new Date()).replaceAll('-','/'))}</div>`:''}${opts.teacher!==false?`<div>${text('heading:teacher','担任','担任：'+p.teacher)}</div>`:''}</div></div>`;
@@ -2118,7 +2123,10 @@
           if(base.id==='items'){html+=`<td ${attrs}>${dailyItemSummary(p,date).map(item=>text(cellKey+':item:'+encodeInlineName(item.name),'持ち物',item.label)).join('、')}</td>`;return;}
           if(!base.isClass){html+=`<td ${attrs}>${timeHTML}${getList(p,date,slot.id).map(name=>`<span class="routine-label">${text(cellKey+':routine:'+encodeInlineName(name),'日課',name)}</span>`).join('・')}</td>`;return;}
           const entry=getSlotEntry(p,p.currentWeekMonday,date,slot.id);
-          if(p.type==='multi'&&entry.isSplit)html+=`<td>${timeHTML}<div class="print-split-wrap">${p.grades.map(grade=>`<div class="print-split-half" ${printCellAttributes(design,key(date,slot.id,String(grade)),`${displayDate(date)} ${slot.label} ${grade}年`)}>${renderCell(entry.sub[String(grade)],key(date,slot.id,String(grade)),date)}</div>`).join('')}</div></td>`;
+          if(p.type==='multi'&&entry.isSplit){
+            const allEmpty=p.grades.length>1&&p.grades.every(grade=>emptyCell(entry.sub[String(grade)],key(date,slot.id,String(grade))));
+            html+=`<td>${timeHTML}<div class="print-split-wrap${allEmpty?' print-split-empty':''}">${p.grades.map(grade=>`<div class="print-split-half" ${printCellAttributes(design,key(date,slot.id,String(grade)),`${displayDate(date)} ${slot.label} ${grade}年`)}>${renderCell(entry.sub[String(grade)],key(date,slot.id,String(grade)),date,!allEmpty)}</div>`).join('')}${allEmpty?'<span class="print-shared-empty">—</span>':''}</div></td>`;
+          }
           else html+=`<td ${attrs}>${timeHTML}${renderCell(entry.merged||{},cellKey,date)}</td>`;
         });html+='</tr>';
       });
