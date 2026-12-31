@@ -1060,4 +1060,38 @@ test('持ち物一覧のEnter・Spaceで追加でき、種類違いのドロッ�
  context.itemKey.key=' ';run('itemPaletteKey(itemKey)');assert.equal(element('cell-item-input').value,'体操服');run("dragPayload={kind:'subject',name:'国語'}");assert.equal(run('acceptEditorItemDrop({})'),false);
  run('closeCellModalDirect()');assert.equal(run('acceptEditorItemDrop({})'),false);
 });
-console.log('時間割の回帰検証が完了しました（182グループ）。');
+
+test('持ち物はEnterで1つずつ確定し、重複・空欄は増やさず週案は未保存のまま保持する',()=>{
+ reset();run("openCellModal('2026-12-22','p1','3')");const before=run('JSON.stringify(state)');element('cell-item-input').value='';let count=0;context.itemEnter={key:'Enter',preventDefault(){count++;},stopPropagation(){}};
+ for(const name of ['鍵盤ハーモニカ','連絡帳','鍵盤ハーモニカ','']){element('cell-item-draft').value=name;run("itemDraftKey(itemEnter,'cell')");assert.equal(element('cell-item-draft').value,'');}
+ assert.equal(element('cell-item-input').value,'鍵盤ハーモニカ、連絡帳');assert.equal(count,4);assert.equal(run('JSON.stringify(state)'),before);assert.match(element('cell-item-tokens').innerHTML,/連絡帳を入力から外す/);
+});
+test('日本語変換中のEnter・229・修飾キーでは持ち物を早まって確定しない',()=>{
+ reset();run("openCellModal('2026-12-22','p1','3')");element('cell-item-input').value='';element('cell-item-draft').value='けんばん';
+ for(const flags of [{isComposing:true},{keyCode:229},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true}]){context.itemEnter={key:'Enter',...flags,preventDefault(){throw Error('should not commit');}};run("itemDraftKey(itemEnter,'cell')");assert.equal(element('cell-item-input').value,'');assert.equal(element('cell-item-draft').value,'けんばん');}
+});
+test('Enter前の入力も未保存確認に含め、保存すると既存文字列形式へ確定する',()=>{
+ reset();run("openCellModal('2026-12-22','p1','3')");const before=run('getModalCurrentSnapshot()');element('cell-item-draft').value='検証ハンカチ';assert.notEqual(run('getModalCurrentSnapshot()'),before);
+ run('saveCellModal()');assert.match(run("JSON.stringify(getSlotEntry(getActiveProfile(),getActiveProfile().currentWeekMonday,'2026-12-22','p1'))"),/検証ハンカチ/);assert.equal(run("blockNames(getActiveProfile(),'item').includes('検証ハンカチ')"),true);
+});
+test('曜日の持ち物もEnter確定でき、最後の未確定入力を含めて保存する',()=>{
+ reset();run("openListEditor('2026-12-23','items')");element('list-edit-input').value='';context.itemEnter={key:'Enter',preventDefault(){},stopPropagation(){}};element('list-item-draft').value='色鉛筆';run("itemDraftKey(itemEnter,'list')");element('list-item-draft').value='連絡帳';run('saveListEditor()');assert.equal(run("JSON.stringify(getList(getActiveProfile(),'2026-12-23','items'))"),'["色鉛筆","連絡帳"]');
+ run("openListEditor('2026-12-23','mod')");assert.equal(element('list-item-editor').classList.contains('hidden'),true);assert.equal(element('list-edit-input').classList.contains('hidden'),false);run('closeListEditor()');
+});
+test('確定済み持ち物は1つずつ外せ、保留入力と他の項目を保持する',()=>{
+ reset();run("openCellModal('2026-12-22','p1','3')");element('cell-item-input').value='鍵盤ハーモニカ、連絡帳';element('cell-item-draft').value='ハンカチ';run("removeItemToken('cell',0)");assert.equal(element('cell-item-input').value,'連絡帳');assert.equal(element('cell-item-draft').value,'ハンカチ');
+ run("appendEditorItem(encodeInlineName('体操服'))");assert.equal(element('cell-item-input').value,'連絡帳、ハンカチ、体操服');assert.equal(element('cell-item-draft').value,'');
+});
+test('複数行貼り付けは別々の持ち物として取り込み、入力文字をHTMLにしない',()=>{
+ reset();run("openListEditor('2026-12-23','items')");element('list-edit-input').value='';const input=element('list-item-draft');input.value='古い名前';input.selectionStart=0;input.selectionEnd=input.value.length;
+ context.itemPaste={currentTarget:input,clipboardData:{getData:()=> '色鉛筆\n<img src=x>\n色鉛筆'},preventDefault(){}};run("pasteItemDraft(itemPaste,'list')");assert.equal(element('list-edit-input').value,'色鉛筆\n<img src=x>');assert.equal(input.value,'');assert.ok(element('list-item-tokens').innerHTML.includes('&lt;img src=x&gt;'));assert.ok(!element('list-item-tokens').innerHTML.includes('<img'));
+});
+test('テンプレートの削除確認だけ赤い削除操作とし初期化では通常の操作へ戻す',()=>{
+ reset();run("pendingTemplateAction='delete';showTemplateAction()");assert.equal(element('template-action-confirm').classList.contains('danger-action'),true);assert.equal(element('template-action-confirm').textContent,'削除');run("pendingTemplateAction='reset';showTemplateAction()");assert.equal(element('template-action-confirm').classList.contains('danger-action'),false);assert.equal(element('template-action-confirm').textContent,'初期設定に戻す');
+});
+
+test('削除済みブロックの復元ボタンは削除色を外し、通常項目の削除は赤にする',()=>{
+ reset();const preview=context.previewBlockForm;context.previewBlockForm=()=>{};
+ try{run("registerBlock(getActiveProfile(),'item','検証用');setCatalogHidden(getActiveProfile(),'item','検証用',true)");element('block-kind').value='item';element('block-existing').value='検証用';element('block-theme').value='light';run('loadBlockForm()');assert.equal(element('block-delete').textContent,'一覧へ戻す');assert.equal(element('block-delete').classList.contains('danger-action'),false);run("setCatalogHidden(getActiveProfile(),'item','検証用',false);loadBlockForm()");assert.equal(element('block-delete').textContent,'一覧から削除');assert.equal(element('block-delete').classList.contains('danger-action'),true);}finally{context.previewBlockForm=preview;}
+});
+console.log('時間割の回帰検証が完了しました（190グループ）。');
